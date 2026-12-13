@@ -6,6 +6,271 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [5.6.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  best streak: "أطول سلسلة تقدم بمعالم السلسلة"
+  shows the longest/current run of consecutive
+  milestones comparisons where you were ahead in
+  more milestones than your classmate, highlighted
+  in the history text, its share text and its
+  printable poster. Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak` /
+  `...CompareHistoryStreakText`; a tie or loss
+  breaks the run, empty history explains how to
+  start. Local-only, no global ranking,
+  progress/history untouched.
+- 80 codes U050B-U050E, U052F-U0530, U054C-U0550,
+  U055F-U0560, U0566-U0579, U057B-U057D, U0580,
+  U0585-U0586, U058B-U058D, U05A0-U05AC,
+  U05B2-U05BA, U05BD-U05C1, U0901, U3036 and
+  U3500-U3508 (4430 -> 4510; existing codes and
+  reserved/undocumented gaps skipped): invalid
+  data from moveable roof B, door H, wireless
+  charging A/B, object detection maintenance A/B,
+  seat G/H/J/K/L, side obstacle C/D, electronic
+  brake booster A/B, image processing sensors
+  A-L, vehicle motion A/B, lighting drivers A-D,
+  battery charger C/D, off-board charger, haptic,
+  active grille shutters A-D, transmission fluid
+  pump B, EVAP leak detection, NOx A/B/C and
+  reductant quality/heater, particulate, NH3,
+  safety integration, charge air cooler pump,
+  engine disconnect clutch, thermal management,
+  comfort displays, driver monitoring, front/rear
+  radar, localization/mapping, night vision,
+  trailer backup assist, interior lighting B,
+  active radiator airflow and ion sense modules,
+  plus communication authentication signal
+  performance and control module input power
+  A/B/C circuits, with brake, HV, ADAS, lighting,
+  cooling and exhaust safety caveats. Titles
+  verified against generic U-code references;
+  original Arabic throughout.
+
+## [5.5.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  poster: "طباعة ملصق سجل مقارنات معالم السلسلة"
+  prints a one-sheet poster of the local last-20
+  dates streak milestones comparison history (latest
+  8 comparisons, overall ahead/behind/tied totals,
+  older-count line, deterministic decorative non-QR
+  pattern). Pure
+  `posterWallMilestoneDatesStreakMilestonesCompareHistoryData`;
+  empty history explains how to start. Local-only,
+  no global ranking, progress/history untouched.
+- 80 codes U0321-U032A, U0330-U0351, U049B-U04B6,
+  U04BA-U04C0 and U0500 (4350 -> 4430; U032B-U032F
+  and U0352-U0354 skipped as undocumented/conflicting
+  in the references checked, U04B7-U04B9 skipped as
+  an undocumented gap): software incompatibility
+  with ride level, body, instrument panel, HVAC,
+  auxiliary heater, immobilizer, security, steering
+  angle/column, A/C compressor, tire pressure,
+  acceleration sensor, gear shift B, radio, hybrid
+  battery pack sensor, restraints, battery charger A,
+  remote function, hybrid/EV battery interface A-P,
+  engine disconnect clutch, brake booster, battery
+  energy C, thermal management and active grille
+  shutter A-D modules, plus invalid data received
+  from tachograph, battery charger A/B, glow plug 2,
+  ozone catalyst temperature, transmission range,
+  coolant pump, hybrid/EV battery interface A-C and
+  E-P, particulate sensors A/B, planetary gear, brake
+  blending, brake system B, catalyst heater, switch
+  inputs A-C, park lock, drive motor clutch, battery
+  management and communication modules, with HV,
+  brake, steering, restraints, cooling and exhaust
+  safety caveats. Titles verified against generic
+  U-code references; original Arabic throughout.
+
+## [5.4.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history:
+  importing a classmate file now also saves the 3/5/10
+  dates ahead-streak milestones comparison to a local
+  history (newest first, capped 20), with
+  "سجل مقارنات معالم سلسلة الأسبقية" listing overall
+  ahead/behind/tied totals, a share text, and a confirmed
+  clear that leaves progress and milestones untouched.
+  Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryAdd` /
+  `...HistoryText` / `...HistoryShareText` /
+  `...HistoryClear`; history is included in progress
+  export/import/reset. Local-only, no global ranking.
+- 80 codes U0270-U027C, U0284-U0285, U028A-U0290,
+  U029F-U02C1 and U030A-U0320 (4270 -> 4350; existing
+  codes skipped, U027D-U0283 skipped with no confident
+  generic definition in the references checked): lost
+  communication with image processing sensor L, seat
+  switch/control modules, lighting drivers, haptic,
+  battery/off-board chargers, active grille shutters,
+  transmission fluid pump B, active aerodynamic modules,
+  EVAP leak detection, NOx/reductant/particulate/NH3,
+  safety integration, engine sound, charge-air cooler
+  pump, engine disconnect clutch, thermal management,
+  turbo boost control/sensors, hybrid battery coolant
+  pumps, driver monitoring, front/rear radar, EVAP purge
+  pump, localization/mapping, night vision, trailer
+  backup assist, interior lighting and active radiator
+  airflow, invalid data from hybrid battery interface D,
+  and software incompatibility with EVAP/glow plug/
+  reductant/NOx/fuel pump/drive motor/battery energy/
+  4WD clutch/ABS/dynamics/park brake/brake/steering/
+  transmission range/DC-DC/parking assist/accessory/
+  power steering modules, with HV, brake, steering,
+  lighting, cooling and driver-assistance caveats.
+
+## [5.3.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare share/poster:
+  after importing a classmate file, "مشاركة مقارنة
+  معالم سلسلة الأسبقية" shares the side-by-side 3/5/10
+  dates ahead-streak milestones comparison (earlier
+  first-earning date wins) with the code count and site
+  URL, and "طباعة ملصق مقارنة معالم سلسلة الأسبقية"
+  prints a one-sheet poster (decorative non-QR pattern).
+  Pure
+  `wallMilestoneDatesStreakMilestonesCompareShareText` /
+  `posterWallMilestoneDatesStreakMilestonesCompareData`;
+  pressing share/poster before an import shows a guard
+  message explaining how to start. Read-only, local-only,
+  no global ranking, progress/history untouched.
+- 80 codes U017B-U017F, U0180-U018A, U0190-U0198,
+  U019A-U019F, U01A0-U01BF, U020A-U020D, U022E-U022F and
+  U0265-U026F (4190 -> 4270; existing codes skipped,
+  reserved U022A-U022D/U023F skipped, nothing added
+  without a confident generic definition in the
+  references checked): lost communication with
+  restraints sensors L-N and seat belt pretensioners,
+  lighting/headlamp leveling, radio/antenna/audio/disc/
+  television/computer/entertainment/telephone/telematic,
+  tachograph, battery charger A, glow plug 2, ozone
+  catalyst temperature, transmission range and coolant
+  pump modules, hybrid/EV battery interface modules
+  A-P, battery monitor, particulate sensor B, planetary
+  gear, brake blending/brake system B, catalyst/fuel
+  heaters, switch inputs, park lock, battery charger B,
+  charge-air cooler pump B, DC/DC C, drive motor clutch,
+  battery management, moveable roof B, door H, wireless
+  charging, object detection and image processing
+  sensors A-K, with SRS, high-voltage, brake, lighting
+  and driver-assistance safety caveats.
+
+## [5.2.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones export/import/compare:
+  "تصدير معالم سلسلة الأسبقية JSON" downloads the 3/5/10
+  consecutive milestone-dates ahead-streak milestones with
+  first-earning dates (missing dates stay empty, never
+  invented), and "استيراد معالم سلسلة أسبقية زميل JSON"
+  validates a classmate file (foreign files rejected,
+  earned counts recomputed) and compares milestones side
+  by side, earlier first-earning date wins. Pure
+  `wallMilestoneDatesStreakMilestonesExport` /
+  `wallMilestoneDatesStreakMilestonesImport` /
+  `wallMilestoneDatesStreakMilestonesCompareText`; an
+  empty history explains how to start. Read-only,
+  local-only, no global ranking, progress/history
+  untouched.
+- 80 codes P2606, P2609, P2611-P2613, P264A-P264E,
+  P2655-P2659, P265A-P265E, P2660-P2669, P266A-P266E,
+  P2670-P2679, P267A-P267E, P2680-P2689, P273A-P273B,
+  P278A-P278E, U0139, U0150 and U0170-U017A
+  (4110 -> 4190; existing codes skipped, nothing added
+  without a confident generic definition in the
+  references checked): intake air heater B/system and
+  A/C refrigerant distribution valve (P2606-P2613, P2607/P2608 skipped as duplicate allocation of P0544/P0545),
+  rocker arm actuator position sensors A/B both banks
+  and bank 2 actuators (P264A-P267E), fuel shutoff
+  valve B, fuel mode lamp, actuator supply voltage B/C,
+  injection pump timing/calibration, air cleaner inlet,
+  coolant degassing/bypass valves and fuel supply
+  heater (P2665-P2689), transmission friction elements
+  G/H and kickdown switch (P273A-P278E), and lost
+  communication with suspension module B, gateway E and
+  restraints sensors A-K (U0139-U017A), with oil-level/
+  pressure, hot-heater, refrigerant, high-pressure fuel,
+  hot-coolant and SRS safety caveats.
+
+## [5.1.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones: "معالم سلسلة
+  الأسبقية بالتواريخ" shows 3/5/10 consecutive
+  milestone-dates comparisons where you were ahead in
+  more milestones, based on the best local streak, with
+  the date each milestone was first earned, remaining
+  wins, and a countdown from the current streak, plus
+  share text and a printable one-sheet poster (decorative
+  non-QR pattern). Pure
+  `wallMilestoneDatesStreakMilestones` /
+  `wallMilestoneDatesStreakMilestonesText` /
+  `wallMilestoneDatesStreakMilestonesShareText` /
+  `posterWallMilestoneDatesStreakMilestonesData`; an
+  empty history explains how to start. Local-only, no
+  global ranking, progress/history untouched.
+- 80 codes P2289-P2296, P2336-P2347, P2400-P2414,
+  P2500-P2538 and P2600-P2605 (4030 -> 4110; P2297-P2335
+  already existed and were skipped, and P2415+ was not
+  added without a confident generic definition in the
+  references checked): injector control pressure too
+  high/low/erratic and fuel pressure regulator 2
+  (P2289-P2296), cylinders 1-12 above knock threshold
+  (P2336-P2347), EVAP leak detection pump, fuel cap
+  sensor, EGR performance and O2 exhaust sample error
+  (P2400-P2414), generator lamp, charging voltage, ECM
+  power input/relay sense, event data recorder, A/C
+  pressure sensor B and requests, vacuum reservoir and
+  ignition switch positions (P2500-P2538), and coolant
+  pump control plus intake air heaters A/B
+  (P2600-P2605), with high-pressure fuel/oil, knock,
+  refrigerant, charging and hot-coolant safety caveats.
+
+## [5.0.0] - 2026-12-14
+
+### Added
+
+- Milestone dates history streak share/poster: "مشاركة
+  سلسلة الأسبقية بالتواريخ" shares the longest/current
+  run of consecutive local milestone-dates comparisons
+  where you were ahead in more milestones, and "طباعة
+  ملصق سلسلة الأسبقية بالتواريخ" prints it as a
+  one-sheet poster (decorative non-QR pattern). Pure
+  `wallMilestoneDatesHistoryStreakShareText` /
+  `posterWallMilestoneDatesHistoryStreakData`; an empty
+  history explains how to start. Local-only, no global
+  ranking, progress/history untouched.
+- 80 codes P2176, P2186 and P2205-P2288 (3950 -> 4030;
+  P2177-P2185, P2187-P2199, P2200-P2204 and P2270-P2273,
+  P2279-P2280 already existed and were skipped):
+  throttle idle position not learned (P2176), coolant
+  temperature sensor 2 intermittent (P2186), NOx sensor
+  heater/sense bank 1 and full bank 2 family
+  (P2205-P2225), barometric pressure (P2226-P2230),
+  O2 signal shorted to heater, positive/negative current
+  control and reference voltage (P2231-P2256),
+  secondary air control A/B (P2257-P2260), turbo bypass,
+  boost not detected and boost performance (P2261-P2263),
+  water in fuel sensor and condition (P2264-P2269),
+  O2 stuck lean/rich sensor 3 and swapped signals
+  (P2274-P2278), and air leaks plus injector control
+  pressure sensor/too high (P2281-P2288), with
+  hot-exhaust, pressurised-fuel and high-pressure-oil
+  safety caveats.
+
 ## [4.9.0] - 2026-12-14
 
 ### Added

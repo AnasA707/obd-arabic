@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obd-arabic"
-version = "4.9.0"
+version = "5.6.0"
 description = "Arabic OBD-II fault-code lookup tool for automotive students and technicians — شرح أكواد أعطال السيارات بالعربية"
 readme = "README.md"
 requires-python = ">=3.10"
