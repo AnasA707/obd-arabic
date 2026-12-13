@@ -11,7 +11,7 @@ from typing import Any
 
 CodeRecord = dict[str, Any]
 
-_CODE_RE = re.compile(r"^[PBCU][0-9]{4}$")
+_CODE_RE = re.compile(r"^[PBCU][0-9][0-9A-F]{3}$")
 
 SYSTEMS_AR = {
     "air_intake": "سحب الهواء",
@@ -137,12 +137,12 @@ def related_codes(
     pool = records if records is not None else load_codes()
     code = record["code"]
     family = code[:3]
-    number = int(code[1:])
+    number = int(code[1:], 16)  # hex: hybrid codes look like P0A00
 
     def score(other: CodeRecord) -> tuple[int, int, str]:
         same_family = 0 if other["code"][:3] == family else 1
         same_system = 0 if other["system"] == record["system"] else 1
-        distance = abs(int(other["code"][1:]) - number)
+        distance = abs(int(other["code"][1:], 16) - number)
         return (same_family + same_system, distance, other["code"])
 
     candidates = [other for other in pool if other["code"] != code]
