@@ -102,6 +102,20 @@ def test_creative_web_features() -> None:
         "obd-daily-history", "دون كشف الإجابة",  # daily streak/share
         "posterData", "posterShareText", "posterPattern", "طباعة الملصق",
         "ليست رمز QR",  # printable poster, decorative pattern only
+        "best3", "seriesWinner", "الأول إلى 3 انتصارات", "duelFormat",
+        "posterDailyData", "posterDailyShareText", "ملصق كود اليوم",
+        "makeTournament", "recordTournamentMatch", "tournamentMatch",
+        "بطولة الأسبوع", "obd-tournament",  # weekly local bracket
+        "tourSize", "tourName8", "ربع النهائي", "8 لاعبين",  # 8-player bracket
+        "weekCodes", "posterWeekData", "posterWeekShareText",
+        "ملصق أكواد الأسبوع", "posterWeekBtn",  # week codes archive poster
+        "recordChampion", "championStats", "obd-champions",
+        "سجل أبطال الأسابيع", "الأكثر تتويجا",  # champion history
+        "monthCodes", "posterMonthData", "posterMonthShareText",
+        "تقويم أكواد الشهر", "posterMonthBtn",  # month calendar poster
+        "seasonStandings", "ترتيب الموسم",  # season standings
+        "yearCodes", "posterYearData", "posterYearShareText",
+        "تقويم أكواد السنة", "posterYearBtn",  # year calendar poster
     ]:
         assert marker in html, marker
     # Still self-contained: no external scripts/styles.
