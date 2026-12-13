@@ -53,6 +53,34 @@ def test_creative_web_features() -> None:
         "obd-favs", "obd-history", "obd-report",  # localStorage state
         "location.hash",  # shareable code links
         "CHECKLISTS", "قائمة فحص الإطار المجمد",  # embedded checklists
+        "مستكشف السيارة", "svg.car", "SYSTEM_GUIDES",  # car explorer
+        "كود اليوم", "codeOfDay", "تحدي اليوم", "updateStreak", "obd-streak",
+        "بطاقات مذاكرة", "makeFlashcard", "flashCard",
+        "قارن كودين", "compareCodes",
+        "بحث صوتي", "SpeechRecognition", "ar-SA",
+        "محاكاة محول ELM327", "demoElmText", "ليست اتصالا حقيقيا",
+        "navigator.share",
+        "مسار تعلم", "LESSONS", "lessonProgress", "obd-lessons",  # learning path
+        "شجرة تشخيص", "TREES", "treeNode", "إرشاد لا تشخيص نهائي",
+        "بطاقة عمل ورشة", "jobCard", "maskVinText",  # workshop job card
+        "flashcardDeck", "طباعة البطاقات", "ورقة مذاكرة",  # printable deck
+        "makeQuizForSystem", "اختبار مصغر",  # per-system mini-quiz
+        "obd-theme", "data-theme", "الوضع الليلي",  # dark mode toggle
+        "skip", "prefers-reduced-motion", "focus-visible",  # accessibility
+        "makeLessonQuiz", "scoreLessonQuiz", "LESSON_PASS_PERCENT",  # lesson quizzes
+        "completionSummary", "ليس شهادة رسمية", "obd-lesson-quiz",
+        "makeSession", "sessionToJob", "obd-sessions", "حفظ الجلسة",  # sessions
+        "كراجي", "garageStats", "weeklyChallenge", "obd-garage-board",  # garage
+        "لوحة محلية على هذا الجهاز فقط",
+        "GLOSSARY", "searchGlossary", "glossaryTermsForRecord", "مسرد المصطلحات",
+        "searchCodes", "moreBtn", "عرض المزيد",  # lazy search
+        "beforeinstallprompt", "installBtn", "ثبّت التطبيق",  # PWA install
+        "gradeSrs", "srsDueQueue", "srsStats", "obd-srs", "مراجعة متباعدة",
+        "exportProgress", "validateProgress", "PROGRESS_KEYS", "نسخة احتياطية",
+        "makeExam", "examAnswerKey", "وضع المعلم", "مفتاح الإجابة",
+        "ليس اختبارا رسميا", "page-break",
+        "DIALECT_ALIASES", "dialectMatches", "بواجي", "بلف الحرارة",
+        "طرمبة بنزين", "دبة التلوث", "جرّب بالعامية",
     ]:
         assert marker in html, marker
     # Still self-contained: no external scripts/styles.
