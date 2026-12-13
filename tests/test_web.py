@@ -122,6 +122,13 @@ def test_creative_web_features() -> None:
         "championPosterBtn", "طباعة ملصق بطل الموسم",  # champion poster
         "hallOfFame", "hallShareText", "hallShareBtn", "قاعة المشاهير", "نقاط القاعة",
         "posterHallData", "hallPosterBtn", "طباعة ملصق قاعة المشاهير",
+        "achievementWall", "achievementWallShareText", "wallShareBtn",
+        "جدار الإنجازات", "مشاركة جدار الإنجازات", "الهدف التالي",
+        "posterAchievementData", "wallPosterBtn", "طباعة ملصق الإنجازات",
+        "wallProgressExport", "wallExportBtn", "تصدير تقدم الجدار",
+        "wallProgressImport", "wallImportSummary", "wallImportBtn",
+        "استيراد تقدم الجدار",
+        "wallCompare", "wallCompareText", "مقارنة الجدارين",
         # season standings share text
     ]:
         assert marker in html, marker
