@@ -124,6 +124,12 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 .demo-log{background:#0d1512;color:#b7f0d2;border-radius:.7rem;padding:.8rem 1rem;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;min-height:5rem}
 .gauge{display:inline-block;background:var(--chip);border-radius:.8rem;padding:.5rem 1rem;margin:.25rem;text-align:center}
 .gauge b{display:block;font-size:1.35rem;direction:ltr}
+.sim-gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:.8rem 0}
+.sim-gauge{background:var(--chip);border-radius:.8rem;padding:.7rem .9rem;text-align:center}
+.sim-gauge b{display:block;font-size:1.5rem;direction:ltr}
+.sim-gauge .bar{margin-top:.4rem}
+.sim-gauge.bad{outline:3px solid var(--high)}
+.case-step{border-inline-start:4px solid var(--accent);padding:.4rem .9rem;margin:.7rem 0;background:var(--chip);border-radius:.4rem}
 @media print{
   body>*{display:none!important}
   #printReport{display:block!important;color:#000;background:#fff;padding:1rem}
@@ -136,6 +142,13 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
   #printReport td,#printReport th{border:1px solid #999;padding:.45rem .6rem;text-align:right}
   #printReport .page-break{page-break-before:always}
   #printReport .sign{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2.5rem}
+  #printReport .poster{border:4px solid #0b6e4f;border-radius:1rem;padding:2rem;text-align:center}
+  #printReport .poster h1{font-size:2.2rem;margin:.4rem 0}
+  #printReport .poster .big{font-size:1.35rem;line-height:1.9}
+  #printReport .poster .url{direction:ltr;font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;font-weight:700}
+  #printReport .poster-pattern{display:grid;grid-template-columns:repeat(12,1.1rem);gap:2px;justify-content:center;margin:1rem auto}
+  #printReport .poster-pattern i{width:1.1rem;height:1.1rem;background:#fff;border:1px solid #ccc}
+  #printReport .poster-pattern i.on{background:#0b6e4f}
 }
 </style>
 </head>
@@ -158,6 +171,9 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <button type="button" data-tab="tree">شجرة تشخيص</button>
 <button type="button" data-tab="job">بطاقة عمل ورشة</button>
 <button type="button" data-tab="teacher">وضع المعلم 📝</button>
+<button type="button" data-tab="cases">حالات تدريبية 🕵️</button>
+<button type="button" data-tab="sim">محاكي البيانات الحية 📈</button>
+<button type="button" data-tab="game">خمّن العطل 🎯</button>
 <button type="button" data-tab="garage">كراجي 🏆</button>
 <button type="button" data-tab="glossary">مسرد المصطلحات</button>
 <button type="button" data-tab="report">تقريري</button>
@@ -176,6 +192,7 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <p id="voiceMsg" aria-live="polite"></p>
 <p>جرّب بالعامية السعودية: <span id="aliasChips"></span></p>
 <p id="aliasNote" aria-live="polite"></p>
+<p id="didYouMean" aria-live="polite"></p>
 <div class="panel"><h3>كود اليوم</h3><div id="dailyCode"></div></div>
 <div class="panel"><h3>قارن كودين جنبا إلى جنب</h3>
 <div class="controls"><input id="cmpA" placeholder="P0171" aria-label="الكود الأول" style="direction:ltr;text-align:left">
@@ -238,6 +255,15 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <p id="streakLine"></p>
 <p><button class="btn" id="dailyQuizBtn" type="button">تحدي اليوم</button>
 <button class="btn" id="quizStart" type="button">سؤال جديد</button></p>
+<h3>تحدي لاعبين على جهاز واحد 👥</h3>
+<p>مرّر الجهاز بينكما: يتناوب لاعبان على أسئلة من قاعدة الأكواد، 10 نقاط للإجابة الصحيحة، والنتيجة محلية على هذا الجهاز فقط لا ترتيب عالمي. اختر نظاما واحدا للتركيز عليه أو اترك كل الأنظمة، وبعد النهاية زر «مباراة إعادة» يبدأ جولة جديدة بنفس اللاعبين والنظام مع تتبع انتصارات السلسلة.</p>
+<div class="controls"><input id="duelNameA" placeholder="اسم اللاعب الأول" aria-label="اسم اللاعب الأول">
+<input id="duelNameB" placeholder="اسم اللاعب الثاني" aria-label="اسم اللاعب الثاني">
+<label>أسئلة لكل لاعب <select id="duelRounds" aria-label="عدد أسئلة كل لاعب">
+<option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select></label>
+<label>نظام الأسئلة <select id="duelSystem" aria-label="نظام أسئلة التحدي"><option value="">كل الأنظمة</option></select></label>
+<button class="btn" id="duelStart" type="button">ابدأ تحدي اللاعبين</button></div>
+<div id="duelBox"></div>
 <h3>بطاقات مذاكرة</h3>
 <div class="flash" id="flashCard"><div class="flash-inner">
 <div class="flash-face" id="flashFront">اضغط «بطاقة جديدة» ثم اضغط البطاقة لقلبها</div>
@@ -372,8 +398,56 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 </div>
 <p><button class="btn" id="examGen" type="button">ولّد الاختبار</button>
 <button class="btn ghost" id="examPrint" type="button">طباعة ورقة الأسئلة</button>
-<button class="btn ghost" id="examKeyPrint" type="button">طباعة مفتاح الإجابة (صفحة مستقلة)</button></p>
+<button class="btn ghost" id="examKeyPrint" type="button">طباعة مفتاح الإجابة (صفحة مستقلة)</button>
+<button class="btn ghost" id="examExplainPrint" type="button">طباعة ورقة الشرح</button></p>
+<p>الخيارات المشتتة تُرشّح آليا لاستبعاد العناوين شديدة التشابه مع الإجابة حتى لا يكون السؤال غامضا، وورقة الشرح تشرح كل إجابة بسببها وفحصها الأول بعد الاختبار.</p>
 <div id="examOut"></div>
+</div>
+</section>
+
+<section id="tab-cases" class="tab">
+<div class="panel">
+<h2>مكتبة حالات تشخيص تدريبية</h2>
+<p class="warn"><strong>حالات تدريبية توضيحية مخترعة للتعليم، ليست حالات عملاء حقيقية.</strong> اقرأ الشكوى، ثم اكشف الخطوات واحدة واحدة: الأكواد، الفحوصات، السبب الجذري، والدرس. فكّر في خطوتك التالية قبل كشفها.</p>
+<div id="caseChips"></div>
+<div id="caseBox"></div>
+<h3>اختبار الحالة</h3>
+<p>ثلاثة أسئلة مرتبطة بهذه الحالة: الأكواد المتوقعة، أسلم فحص أول، والدرس المستفاد. درجة النجاح 70٪.</p>
+<p><button class="btn" id="caseQuizBtn" type="button">ابدأ اختبار الحالة</button></p>
+<div id="caseQuizBox"></div>
+</div>
+</section>
+
+<section id="tab-sim" class="tab">
+<div class="panel">
+<h2>محاكي البيانات الحية مع حقن أعطال</h2>
+<p class="warn"><strong>محاكاة تعليمية بقيم نموذجية، ليست اتصالا حقيقيا بالمركبة.</strong> اختر سيناريو عطل وراقب كيف تتغير سرعة المحرك وحرارة سائل التبريد وتدفق الهواء وتصحيح الوقود، ثم قارنها بالسليم لتتعلم قراءة البيانات الحية قبل لمس أي قطعة.</p>
+<div class="controls"><select id="simScenario" aria-label="سيناريو المحاكاة"></select>
+<button class="btn" id="simStart" type="button">تشغيل المحاكاة</button>
+<button class="btn ghost" id="simStop" type="button">إيقاف</button>
+<button class="btn ghost" id="simSnapJob" type="button">لقطة إطار مجمد إلى بطاقة العمل</button>
+<button class="btn ghost" id="simSnapReport" type="button">لقطة إطار مجمد إلى التقرير</button></div>
+<div id="simSnapOut"></div>
+<div id="simGauges" class="sim-gauges" aria-live="polite"></div>
+<div id="simNote"></div>
+</div>
+</section>
+
+<section id="tab-game" class="tab">
+<div class="panel">
+<h2>خمّن العطل 🎯</h2>
+<p>لعبة تدريب: شكوى عميل وقيم بيانات حية من محاكاة تعليمية، وعليك اختيار مجموعة الأكواد الأرجح قبل كشف الإجابة. اختر مستوى الصعوبة: السهل يعرض كل القرائن وتلميح النظام، والمتوسط يخفي المركبة، والصعب يعرض الشكوى فقط ونقاطه أعلى. الوضع المؤقت اختياري: عدّاد تنازلي ومكافأة سرعة، وانتهاء الوقت يحسب إجابة خاطئة. سلسلة الإجابات الصحيحة تضيف مكافأة أيضا. الحالات توضيحية مخترعة للتعليم، والنقاط محلية على جهازك.</p>
+<div class="controls"><label>مستوى الصعوبة <select id="guessLevel" aria-label="مستوى صعوبة اللعبة">
+<option value="easy">سهل — كل القرائن + تلميح (10 نقاط)</option>
+<option value="medium">متوسط — دون مركبة (15 نقطة)</option>
+<option value="hard">صعب — الشكوى فقط (25 نقطة)</option></select></label>
+<label><input type="checkbox" id="guessTimed"> وضع مؤقت ⏱</label>
+<button class="btn" id="guessBtn" type="button">جولة جديدة</button>
+<button class="btn ghost" id="guessDailyBtn" type="button">جولة اليوم 📅</button></div>
+<p id="guessDailyNote" aria-live="polite">جولة اليوم ببذرة ثابتة من التاريخ: نفس الحالة والخيارات لكل من يفتح الموقع اليوم، بمستوى متوسط، ومحاولة واحدة محسوبة في اليوم.</p>
+<p id="guessTimer" aria-live="polite"></p>
+<p id="guessShareRow"></p>
+<div id="guessBox"></div>
 </div>
 </section>
 
@@ -389,6 +463,11 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <div class="controls"><input id="playerName" placeholder="اسمك أو لقبك في الكراج" aria-label="اسم اللاعب">
 <button class="btn" id="boardBtn" type="button">سجّل نقاطي محليا</button></div>
 <div id="boardOut"></div>
+<h3>ملصق وبطاقة مشاركة للطباعة 🖨️</h3>
+<p>اطبع ملصقا عربيا تعرّف به زملاءك بالمشروع (للوحة المعهد أو الورشة) أو انسخ نص مشاركة جاهزا. النقشة المربعة على الملصق زخرفية فقط وليست رمز QR ولا تُمسح؛ الرابط مكتوب نصا واضحا تحتها.</p>
+<p><button class="btn" id="posterBtn" type="button">طباعة الملصق</button>
+<button class="btn ghost" id="posterCopyBtn" type="button">نسخ نص المشاركة</button></p>
+<p id="posterMsg" aria-live="polite"></p>
 <h3>نسخة احتياطية من تقدمي</h3>
 <p>صدّر تقدمك المحلي (مفضلة، دروس، اختبارات، بطاقات التكرار المتباعد، جلسات، نقاط) إلى ملف JSON تنقله لجوال آخر أو تحفظه قبل مسح بيانات المتصفح. لا يرسل أي شيء لأي خادم؛ الملف يبقى عندك.</p>
 <p><button class="btn" id="exportBtn" type="button">تصدير تقدمي JSON</button>
@@ -951,6 +1030,38 @@ function weeklyChallenge(dateStr) {
     text: "تحدي أسبوع " + weekKey + ": أجب عن 15 سؤالا وراجع أكواد نظام " +
       SYSTEMS[system] + " في مستكشف السيارة واختباره المصغر."};
 }
+// --- Arabic typo-tolerant (fuzzy) search ---
+function foldArabic(s) {
+  return norm(s).replace(/[ؤ]/g, "و").replace(/[ئ]/g, "ي")
+    .replace(/[ءـ]/g, "").replace(/(.)\1{2,}/g, "$1$1");
+}
+function editDistance(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > limit) return limit + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function fuzzyWordMatch(token, word) {
+  const t = foldArabic(token), w = foldArabic(word);
+  if (!t || !w) return false;
+  if (w.includes(t) || t.includes(w)) return true;
+  const limit = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+  return limit > 0 && editDistance(t, w, limit) <= limit;
+}
+function fuzzyTokenInHay(token, hay) {
+  if (hay.includes(token)) return true;
+  if (token.length < 4) return false;
+  return hay.split(/\s+/).some(w => w.length >= 3 && fuzzyWordMatch(token, w));
+}
 function searchCodes(query, system, severity, limit, offset) {
   const aliases = dialectMatches(query);
   const aliasCodes = new Set(aliases.flatMap(a => a.codes));
@@ -977,11 +1088,29 @@ function searchCodes(query, system, severity, limit, offset) {
     } else if (!tokens.length || tokens.every(t => hay.includes(t)))
       scored.push([0, r]);
   }
+  let fuzzy = false;
+  const codeLike = tokens.some(t => /^[pbcu][0-9a-f]{3,4}$/.test(t));
+  if (!aliases.length && tokens.length && scored.length < 5 && !codeLike) {
+    // Typo pass: only when exact search is nearly empty, so normal
+    // searches stay fast and exact results always rank first.
+    const seen = new Set(scored.map(x => x[1].code));
+    for (const r of DATA) {
+      if (seen.has(r.code)) continue;
+      if (system && r.system !== system) continue;
+      if (severity && r.severity !== severity) continue;
+      const hay = r._h || norm([r.code, r.title_en, r.title_ar, r.system,
+        SYSTEMS[r.system] || "", r.common_causes.join(" "),
+        r.suggested_first_checks.join(" ")].join(" "));
+      if (tokens.every(t => fuzzyTokenInHay(t, hay))) {
+        scored.push([-1, r]); fuzzy = true;
+      }
+    }
+  }
   const hits = scored.sort((a, b) => b[0] - a[0] ||
     a[1].code.localeCompare(b[1].code)).map(x => x[1]);
   const off = offset || 0, lim = limit || 60;
   return {total: hits.length, shown: hits.slice(off, off + lim),
-    hasMore: hits.length > off + lim, aliases};
+    hasMore: hits.length > off + lim, aliases, fuzzy};
 }
 
 
@@ -1034,7 +1163,15 @@ function dialectMatches(query) {
   if (!q) return [];
   return DIALECT_ALIASES.filter(a => {
     const slang = norm(a.slang);
-    return q.includes(slang) || (q.length >= 3 && slang.includes(q));
+    if (q.includes(slang) || (q.length >= 3 && slang.includes(q))) return true;
+    // Typo in the slang itself, e.g. بواجيي or طرمبه بنزينن.
+    // Every slang word must match a query token, so بنزينن alone
+    // does not pull in every alias containing بنزين.
+    const qTokens = q.split(/\s+/).filter(t => t.length >= 3);
+    return slang.split(/\s+/).every(w => qTokens.some(t =>
+      fuzzyWordMatch(t, w) &&
+      editDistance(foldArabic(t), foldArabic(w), 2) <=
+        (Math.max(t.length, w.length) >= 7 ? 2 : 1)));
   });
 }
 // --- Spaced repetition (SM-2 lite) for flashcards ---
@@ -1082,7 +1219,8 @@ function flashcardFor(code) {
 // --- Local progress export / import / reset (whitelisted keys only) ---
 const PROGRESS_KEYS = ["obd-favs","obd-history","obd-report","obd-quiz",
   "obd-streak","obd-flash","obd-lessons","obd-lesson-quiz","obd-sessions",
-  "obd-garage-board","obd-theme","obd-srs"];
+  "obd-garage-board","obd-theme","obd-srs","obd-snapshot","obd-guess",
+  "obd-duel","obd-daily-guess","obd-daily-history"];
 function exportProgress(data, dateStr) {
   const out = {};
   for (const k of PROGRESS_KEYS)
@@ -1101,7 +1239,7 @@ function validateProgress(obj) {
   const data = {};
   if (!errors.length) {
     const arrayKeys = ["obd-favs","obd-history","obd-report","obd-lessons",
-      "obd-sessions","obd-garage-board"];
+      "obd-sessions","obd-garage-board","obd-daily-history"];
     for (const k of PROGRESS_KEYS) {
       if (obj.data[k] === undefined) continue;
       if (arrayKeys.includes(k) && !Array.isArray(obj.data[k])) {
@@ -1146,9 +1284,13 @@ function makeExam(opts) {
       type === "check" ? r.suggested_first_checks[0] : r.common_causes[0];
     const answer = pick(rec), options = [answer];
     let g2 = 0;
-    while (options.length < 4 && g2++ < 300) {
-      const cand = pick(pool[Math.floor(rand() * pool.length)]);
-      if (cand && !options.includes(cand)) options.push(cand);
+    while (options.length < 4 && g2++ < 600) {
+      const candRec = pool[Math.floor(rand() * pool.length)];
+      const cand = pick(candRec);
+      // Quality pass: same-code-family near-duplicates (e.g. low vs high
+      // titles sharing almost every word) make ambiguous questions.
+      if (cand && candRec.code !== rec.code && !options.includes(cand) &&
+          !options.some(o => tooSimilar(o, cand))) options.push(cand);
     }
     if (options.length < 4) continue;
     for (let i = options.length - 1; i > 0; i--) {
@@ -1159,7 +1301,10 @@ function makeExam(opts) {
       question: type === "meaning" ? "ما معنى الكود " + rec.code + "؟" :
         type === "check" ? "ما أول فحص مقترح للكود " + rec.code + " (" + rec.title_ar + ")؟" :
         "ما سبب شائع للكود " + rec.code + " (" + rec.title_ar + ")؟",
-      options, answer});
+      options, answer,
+      explanation: rec.code + " — " + rec.title_ar + ". سبب شائع: " +
+        rec.common_causes[0] + ". أول فحص مقترح: " +
+        rec.suggested_first_checks[0] + "."});
   }
   return {title, count: questions.length, questions,
     disclaimer: "اختبار تدريب صفي ودراسة ذاتية مولّد من موقع OBD Arabic، وليس اختبارا رسميا ولا معتمدا من SJAHI أو أي جهة."};
@@ -1168,6 +1313,496 @@ function examAnswerKey(exam) {
   if (!exam) return [];
   return exam.questions.map((q, i) => ({n: i + 1, code: q.code,
     answer: q.answer, letter: "أبجد"[q.options.indexOf(q.answer)] || "?"}));
+}
+
+
+// --- Exam quality: reject ambiguous (near-duplicate) distractors ---
+function textSimilarity(a, b) {
+  const toks = t => new Set(norm(String(t || "")).split(/\s+/).filter(w => w.length > 1));
+  const A = toks(a), B = toks(b);
+  if (!A.size || !B.size) return 0;
+  let both = 0;
+  for (const w of A) if (B.has(w)) both++;
+  return both / Math.min(A.size, B.size);
+}
+function tooSimilar(a, b) {
+  const na = norm(String(a || "")), nb = norm(String(b || ""));
+  if (!na || !nb) return true;
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+  return textSimilarity(a, b) >= 0.6;
+}
+function examExplanations(exam) {
+  if (!exam) return [];
+  return exam.questions.map((q, i) => ({n: i + 1, code: q.code,
+    answer: q.answer, explanation: q.explanation || ""}));
+}
+// --- Illustrative diagnostic case studies (training fiction, labelled) ---
+const CASES = [
+ {id:"lean-vacuum", title:"تقطيع عند الوقوف وخليط فقير في الصفين", vehicle:"سيدان V6 تدريبية",
+  complaint:"العميل: المحرك يهتز عند الوقوف ويتحسن مع السرعة، ولمبة فحص المحرك مضيئة.",
+  codes:["P0171","P0174"],
+  steps:[
+   {h:"الأكواد", t:"P0171 وP0174 معا: الخليط فقير في الصفين. سبب مشترك قبل الصفين أرجح من عطلين منفصلين: هواء غير مقاس، ضغط وقود، أو قراءة MAF."},
+   {h:"الفحوصات", t:"تصحيح الوقود الطويل +18٪ عند الخمول وينخفض إلى +4٪ عند 2500 دورة. النمط يصرخ تسرب هواء: عند الخمول نسبة التسرب أكبر. فحص الدخان أظهر تسربا من خرطوم تهوية علبة المرافق المتشقق."},
+   {h:"السبب الجذري", t:"خرطوم PCV متشقق يدخل هواء غير مقاس بعد حساس MAF. استُبدل الخرطوم، وعاد التصحيح قرب الصفر، ولم تعد الأكواد بعد رحلة اختبار."},
+   {h:"الدرس", t:"قارن تصحيح الوقود عند الخمول والحمل قبل استبدال الحساسات؛ اتجاه التغير يفرّق تسرب الهواء عن ضعف الوقود."}]},
+ {id:"misfire-coil", title:"اهتزاز ووميض لمبة: اختلال أسطوانة واحدة", vehicle:"هاتشباك 4 أسطوانات تدريبية",
+  complaint:"العميل: اهتزاز واضح وفقدان عزم، ولمبة فحص المحرك تومض أحيانا.",
+  codes:["P0302"],
+  steps:[
+   {h:"الأكواد", t:"P0302 اختلال في الأسطوانة 2 فقط، والوميض يعني اختلالا شديدا يهدد المحفز: خفف الحمل وتوقف بأمان."},
+   {h:"الفحوصات", t:"عدادات الاختلال تتراكم في الأسطوانة 2 فقط. بُدّل ملف الإشعال 2 مع 3 فانتقل الاختلال إلى الأسطوانة 3، فثبت أن الملف هو المتهم لا الشمعة ولا البخاخ."},
+   {h:"السبب الجذري", t:"ملف إشعال ضعيف تحت الحمل. استُبدل مع فحص الشمعة، واختفى الاختلال وعداداته."},
+   {h:"الدرس", t:"التبديل بين الأسطوانات أرخص اختبار تأكيد: إن انتقل العطل مع القطعة فقد وجدتها دون تخمين."}]},
+ {id:"thermostat", title:"حرارة لا تصل للطبيعي وصرفية مرتفعة", vehicle:"بيك أب تدريبي",
+  complaint:"العميل: مؤشر الحرارة منخفض دائما في الشتاء والمدفأة ضعيفة.",
+  codes:["P0128"],
+  steps:[
+   {h:"الأكواد", t:"P0128: حرارة سائل التبريد أقل من حرارة تنظيم الثرموستات بعد زمن كافٍ."},
+   {h:"الفحوصات", t:"البيانات الحية: الحرارة تستقر عند 64°م في الطريق السريع وتنخفض مع السرعة، والمراوح لا تعمل. الحساس يقرأ بسلاسة فليس مقطوعا."},
+   {h:"السبب الجذري", t:"ثرموستات عالق مفتوحا جزئيا. استُبدل مع سائل تبريد مطابق، واستقرت الحرارة قرب 90°م."},
+   {h:"الدرس", t:"الحرارة المنخفضة عطل أيضا: ترفع الصرفية والانبعاثات وتؤخر دخول الحلقة المغلقة."}]},
+ {id:"evap-cap", title:"لمبة بعد تعبئة الوقود", vehicle:"سيدان تدريبية",
+  complaint:"العميل: ظهرت اللمبة بعد يوم من تعبئة الوقود، ولا أعراض قيادة.",
+  codes:["P0455"],
+  steps:[
+   {h:"الأكواد", t:"P0455 تسرب كبير في نظام تبخر الوقود EVAP. أبسط سبب وأشهره: غطاء خزان غير محكم."},
+   {h:"الفحوصات", t:"الغطاء وُجد غير مغلق حتى النقرة وحشوته متشققة. أُحكم الغطاء ومسح الكود بعد توثيقه، ثم أكملت المركبة دورات قيادة دون عودة."},
+   {h:"السبب الجذري", t:"حشوة غطاء خزان تالفة. استُبدل الغطاء بمطابق، ولم يحتج النظام فكّا."},
+   {h:"الدرس", t:"ابدأ بالأرخص والأسهل في EVAP: الغطاء أولا، ثم فحص الدخان إن عاد الكود."}]},
+ {id:"catalyst", title:"كفاءة محفز منخفضة بعد إهمال تقطيع", vehicle:"SUV تدريبي",
+  complaint:"العميل: لمبة مضيئة منذ أشهر، وقبلها كان تقطيع أُصلح متأخرا.",
+  codes:["P0420","P0300"],
+  steps:[
+   {h:"الأكواد", t:"P0420 كفاءة محفز الصف 1 دون الحد، وفي السجل اختلال سابق P0300. الوقود غير المحترق يسخّن المحفز ويدمره."},
+   {h:"الفحوصات", t:"لا تسرب عادم، والحساس الخلفي يتذبذب كالأمامي تقريبا بدل الثبات، وتصحيحات الوقود طبيعية: المحفز نفسه فقد قدرته."},
+   {h:"السبب الجذري", t:"محفز تالف من اختلال مهمل. أُصلح سبب الاختلال أولا ثم استُبدل المحفز، وإلا تلف الجديد أيضا."},
+   {h:"الدرس", t:"لا تستبدل المحفز قبل إصلاح ما قتله: تقطيع، خليط غني، أو زيت يحترق."}]},
+ {id:"no-start-crank", title:"يدور ولا يشتغل فجأة", vehicle:"سيدان تدريبية",
+  complaint:"العميل: المحرك يدور بالمبدئ ولا يشتغل، وكان سليما أمس.",
+  codes:["P0335"],
+  steps:[
+   {h:"الأكواد", t:"P0335 دائرة حساس موضع عمود المرفق. دون إشارته لا تعرف وحدة التحكم موضع المحرك فلا إشعال ولا حقن."},
+   {h:"الفحوصات", t:"أثناء التدوير سرعة المحرك في البيانات الحية صفر رغم دوران المحرك فعليا. الفيش سليم والتغذية موجودة، ومقاومة الحساس مفتوحة."},
+   {h:"السبب الجذري", t:"حساس عمود مرفق تالف داخليا. استُبدل واشتغل المحرك فورا."},
+   {h:"الدرس", t:"في عدم التشغيل راقب RPM أثناء التدوير: صفر مع دوران فعلي يوجهك لحساس الكرنك ودائرته."}]},
+ {id:"charging", title:"أضواء تخفت وبطارية تفرغ", vehicle:"بيك أب تدريبي",
+  complaint:"العميل: البطارية تفرغ كل يومين رغم أنها جديدة.",
+  codes:["P0562"],
+  steps:[
+   {h:"الأكواد", t:"P0562 جهد نظام منخفض. البطارية الجديدة ضحية غالبا لا متهم."},
+   {h:"الفحوصات", t:"جهد الشحن 12.1 فولت والمحرك يعمل بدل نحو 14. سير الملحقات مرتخٍ ومتشقق وينزلق تحت الحمل."},
+   {h:"السبب الجذري", t:"سير منزلق لا يدير الدينمو بكفاءة. استُبدل السير والشداد، وعاد الشحن طبيعيا."},
+   {h:"الدرس", t:"قس جهد الشحن قبل الحكم على البطارية، وافحص السير والشداد والأرضي."}]},
+ {id:"trans-solenoid", title:"نتعة قوية وبقاء في غيار واحد", vehicle:"سيدان أوتوماتيك تدريبية",
+  complaint:"العميل: نتعة عند التعشيق والقير لا يبدل فوق الثالث.",
+  codes:["P0755","P0700"],
+  steps:[
+   {h:"الأكواد", t:"P0700 طلب لمبة من وحدة القير، وP0755 ملف تبديل B. الوضع الطارئ يثبّت غيارا لحماية القير."},
+   {h:"الفحوصات", t:"مستوى الزيت وحالته سليمان. مقاومة ملف B مفتوحة مقارنة بمواصفة الدليل وبقية الملفات."},
+   {h:"السبب الجذري", t:"ملف تبديل B تالف كهربائيا. استُبدل مع فلتر وزيت مطابق، وعاد التبديل طبيعيا."},
+   {h:"الدرس", t:"P0700 وحده لا يشخص؛ اقرأ أكواد وحدة القير نفسها وافحص الزيت قبل فك أي شيء."}]},
+ {id:"abs-wheel", title:"لمبة ABS بعد تغيير إطار", vehicle:"هاتشباك تدريبية",
+  complaint:"العميل: لمبة ABS ظهرت بعد تركيب إطارات جديدة.",
+  codes:["C0035"],
+  steps:[
+   {h:"الأكواد", t:"C0035 دائرة حساس سرعة العجلة الأمامية اليسرى. توقيت الظهور بعد عمل قرب العجلة دليل مهم."},
+   {h:"الفحوصات", t:"سرعة العجلة اليسرى صفر في البيانات الحية والبقية متساوية. سلك الحساس مضغوط ومقطوع جزئيا قرب المساعد."},
+   {h:"السبب الجذري", t:"سلك حساس تضرر أثناء العمل السابق. أُصلح السلك وثُبّت مساره، واختفت اللمبة."},
+   {h:"الدرس", t:"اسأل دائما: ما آخر عمل أُجري على المركبة؟ كثير من الأعطال تبدأ من آخر يد لمستها."}]},
+ {id:"maf-dirty", title:"ضعف عزم وخليط فقير تحت الحمل", vehicle:"SUV تدريبي",
+  complaint:"العميل: ضعف تسارع في الطلوع وصرفية مرتفعة.",
+  codes:["P0101","P0171"],
+  steps:[
+   {h:"الأكواد", t:"P0101 أداء حساس تدفق الهواء خارج النطاق مع خليط فقير: الهواء المقاس أقل من الحقيقي غالبا."},
+   {h:"الفحوصات", t:"قراءة MAF عند الخمول معقولة لكنها لا تصعد بما يكفي مع الحمل، وعنصر الحساس مغطى بطبقة زيت من فلتر هواء مزيّت."},
+   {h:"السبب الجذري", t:"حساس MAF ملوث. نُظّف بمنظف مخصص أو استُبدل حسب الدليل، وعادت القراءات والتصحيحات طبيعية."},
+   {h:"الدرس", t:"قارن MAF المتوقع بحجم المحرك والدورات؛ قراءة خمول سليمة لا تبرئ الحساس تحت الحمل."}]},
+ {id:"overheat-fan", title:"حرارة ترتفع في الزحام فقط", vehicle:"سيدان تدريبية",
+  complaint:"العميل: الحرارة طبيعية في السريع وترتفع عند الوقوف في الزحام.",
+  codes:["P0480"],
+  steps:[
+   {h:"الأكواد", t:"P0480 دائرة مرحل مروحة التبريد. النمط (زحام فقط) يشير لتدفق هواء لا لمضخة أو ثرموستات."},
+   {h:"الفحوصات", t:"الحرارة 108°م والمروحة لا تدور. التغذية تصل للمرحل وأمر التشغيل موجود، لكن المرحل لا يمرر التيار للمروحة."},
+   {h:"السبب الجذري", t:"مرحل مروحة تالف. استُبدل بمطابق، وعملت المروحة واستقرت الحرارة. تحذير: لا تفتح غطاء الرديتر والمحرك ساخن أبدا."},
+   {h:"الدرس", t:"ظرف ظهور الحرارة نصف التشخيص: زحام فقط هواء، سريع فقط سائل أو انسداد غالبا."}]},
+ {id:"network-battery", title:"أكواد شبكة كثيرة بعد بطارية ضعيفة", vehicle:"سيدان حديثة تدريبية",
+  complaint:"العميل: لمبات كثيرة ظهرت معا بعد تشغيل بوصلة خارجية.",
+  codes:["U0100","P0562"],
+  steps:[
+   {h:"الأكواد", t:"U0100 فقدان اتصال بوحدة المحرك مع جهد منخفض P0562. أكواد شبكة متزامنة كثيرة تشير لسبب مشترك: الجهد."},
+   {h:"الفحوصات", t:"البطارية 10.8 فولت وأطرافها متأكسدة. بعد شحنها وتنظيف الأطراف ومسح الأكواد الموثقة لم يعد أي كود شبكة."},
+   {h:"السبب الجذري", t:"جهد منخفض أسقط وحدات عن الشبكة لحظيا. البطارية استُبدلت لضعفها في اختبار الحمل."},
+   {h:"الدرس", t:"قبل مطاردة أكواد U افحص البطارية والشحن والأرضي؛ الجهد الضعيف يصنع أشباحا شبكية."}]}
+];
+function caseById(id) { return CASES.find(c => c.id === id) || null; }
+// --- Live-data simulator with fault injection (educational, deterministic) ---
+const SIM_SCENARIOS = [
+ {id:"normal", title:"سليم (مرجع)", note:"قيم مرجعية تقريبية لمحرك بنزين ساخن عند الخمول: دورات ثابتة، حرارة قرب 90، تصحيح وقود قرب الصفر.",
+  base:{rpm:750, coolant:90, maf:3.2, stft:1, ltft:2}},
+ {id:"vacuum-leak", title:"تسرب هواء سحب", note:"تصحيح وقود موجب كبير عند الخمول ودورات مرتفعة متذبذبة: هواء غير مقاس. قارن بسيناريو ضعف الوقود تحت الحمل في الحالات التدريبية.",
+  base:{rpm:920, coolant:90, maf:2.6, stft:16, ltft:14}},
+ {id:"misfire", title:"اختلال احتراق", note:"الدورات تهبط بانتظام مع كل اختلال، وتصحيح الوقود يرتفع لأن أكسجين غير محترق يصل للحساس. الوميض الحقيقي يستدعي التوقف بأمان.",
+  base:{rpm:700, coolant:91, maf:3.0, stft:9, ltft:5}},
+ {id:"rich", title:"خليط غني", note:"تصحيح وقود سالب كبير: وحدة التحكم تسحب وقودا. فكر في ضغط وقود زائد أو بخاخ يسرب أو قراءة هواء مبالغ فيها.",
+  base:{rpm:730, coolant:89, maf:3.6, stft:-17, ltft:-13}},
+ {id:"thermostat-open", title:"ثرموستات عالق مفتوحا", note:"الحرارة تستقر منخفضة ولا تصل لحرارة التشغيل: صرفية أعلى ومدفأة ضعيفة، كما في حالة P0128.",
+  base:{rpm:760, coolant:64, maf:3.3, stft:3, ltft:4}},
+ {id:"overheating", title:"سخونة زائدة (مروحة لا تعمل)", note:"الحرارة تصعد باستمرار فوق 105: في الحقيقة أوقف بأمان ولا تفتح غطاء الرديتر ساخنا أبدا.",
+  base:{rpm:800, coolant:112, maf:3.4, stft:2, ltft:3}}
+];
+function simScenario(id) { return SIM_SCENARIOS.find(x => x.id === id) || SIM_SCENARIOS[0]; }
+function simulateLive(id, tick) {
+  const sc = simScenario(id), t = Number(tick) || 0, b = sc.base;
+  const wob = Math.sin(t / 3);
+  let rpm = b.rpm + wob * 18;
+  if (sc.id === "misfire" && t % 8 < 2) rpm -= 130;
+  if (sc.id === "vacuum-leak") rpm += Math.sin(t / 1.7) * 45;
+  const coolant = sc.id === "overheating"
+    ? Math.min(121, b.coolant + t * 0.15)
+    : b.coolant + Math.sin(t / 9) * 1.5;
+  return {scenario: sc.id, tick: t,
+    rpm: Math.round(rpm),
+    coolant: Math.round(coolant * 10) / 10,
+    maf: Math.round((b.maf + wob * 0.15) * 100) / 100,
+    stft: Math.round((b.stft + Math.sin(t / 2.3) * 2.5) * 10) / 10,
+    ltft: b.ltft,
+    warn: coolant >= 105 ? "حرارة خطرة: أوقف بأمان" :
+      (sc.id === "misfire" ? "اختلال: خفف الحمل" : "")};
+}
+
+
+// --- Case-linked quiz, freeze snapshot, guess game, Arabic TTS text ---
+function shuffleWith(options, rand) {
+  const out = options.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function pickOptions(answer, candidates, rand) {
+  const options = [answer];
+  for (const cand of shuffleWith(candidates, rand)) {
+    if (options.length >= 4) break;
+    if (cand && !options.includes(cand) &&
+        !options.some(o => tooSimilar(o, cand))) options.push(cand);
+  }
+  return shuffleWith(options, rand);
+}
+function makeCaseQuiz(caseId, rand) {
+  const c = caseById(caseId);
+  if (!c) return null;
+  rand = rand || Math.random;
+  const others = CASES.filter(x => x.id !== c.id);
+  const first = DATA.find(r => r.code === c.codes[0]);
+  const root = c.steps.find(st => st.h === "السبب الجذري") || c.steps[2];
+  const lesson = c.steps[c.steps.length - 1];
+  const questions = [
+    {question: "في حالة «" + c.title + "»، ما مجموعة الأكواد المتوقعة؟",
+     answer: c.codes.join(" + "),
+     options: pickOptions(c.codes.join(" + "),
+       others.map(x => x.codes.join(" + ")), rand),
+     explanation: c.steps[0].t},
+    {question: "ما أسلم فحص أول للكود " + c.codes[0] + " قبل استبدال أي قطعة؟",
+     answer: first ? first.suggested_first_checks[0] : "",
+     options: pickOptions(first ? first.suggested_first_checks[0] : "",
+       DATA.filter(r => r.system === (first || {}).system)
+         .map(r => r.suggested_first_checks[0]), rand),
+     explanation: root ? root.t : ""},
+    {question: "ما الدرس التشخيصي الأهم من هذه الحالة؟",
+     answer: lesson.t,
+     options: pickOptions(lesson.t,
+       others.map(x => x.steps[x.steps.length - 1].t), rand),
+     explanation: lesson.t}
+  ].filter(q => q.answer && q.options.length >= 2);
+  return {caseId: c.id, title: c.title, questions, passPercent: 70};
+}
+function scoreCaseQuiz(quiz, answers) {
+  if (!quiz) return {correct: 0, total: 0, percent: 0, passed: false};
+  const total = quiz.questions.length;
+  const correct = quiz.questions.filter((q, i) =>
+    answers && answers[i] === q.answer).length;
+  const percent = total ? Math.round(correct * 100 / total) : 0;
+  return {correct, total, percent, passed: percent >= (quiz.passPercent || 70)};
+}
+const SIM_CODES = {normal: [], "vacuum-leak": ["P0171"], misfire: ["P0300"],
+  rich: ["P0172"], "thermostat-open": ["P0128"], overheating: ["P0217"]};
+function freezeSnapshot(scenarioId, tick) {
+  const sc = simScenario(scenarioId);
+  const v = simulateLive(sc.id, tick);
+  const lines = [
+    "سرعة المحرك RPM: " + v.rpm,
+    "حرارة سائل التبريد: " + v.coolant + " °C",
+    "تدفق الهواء MAF: " + v.maf + " g/s",
+    "تصحيح وقود قصير STFT: " + v.stft + "٪",
+    "تصحيح وقود طويل LTFT: " + v.ltft + "٪"];
+  return {scenario: sc.id, title: sc.title, tick: v.tick, values: v,
+    codes: (SIM_CODES[sc.id] || []).slice(), lines,
+    warn: v.warn || "",
+    note: "لقطة إطار مجمد من محاكاة تعليمية بقيم نموذجية، ليست قراءة من مركبة حقيقية.",
+    text: "لقطة إطار مجمد (محاكاة تعليمية) — سيناريو: " + sc.title +
+      " | " + lines.join(" | ") +
+      (v.warn ? " | تحذير: " + v.warn : "")};
+}
+function snapshotToJob(snap) {
+  if (!snap) return {complaint: "", codes: "", checks: ""};
+  return {complaint: "محاكاة تعليمية: " + snap.title,
+    codes: snap.codes.join(" "),
+    checks: snap.text};
+}
+const CASE_SIM = {"lean-vacuum": "vacuum-leak", "misfire-coil": "misfire",
+  thermostat: "thermostat-open", "overheat-fan": "overheating",
+  "maf-dirty": "vacuum-leak", catalyst: "rich"};
+const GUESS_LEVELS = {
+  easy: {id: "easy", label: "سهل", points: 10, seconds: 60, clues: "full"},
+  medium: {id: "medium", label: "متوسط", points: 15, seconds: 45, clues: "no-vehicle"},
+  hard: {id: "hard", label: "صعب", points: 25, seconds: 30, clues: "complaint-only"}
+};
+function guessLevel(id) { return GUESS_LEVELS[id] || GUESS_LEVELS.easy; }
+function makeGuessRound(rand, levelId) {
+  rand = rand || Math.random;
+  const level = guessLevel(levelId);
+  const c = CASES[Math.floor(rand() * CASES.length)];
+  const simId = CASE_SIM[c.id] || "normal";
+  const snap = freezeSnapshot(simId, 6);
+  const answer = c.codes.join(" + ");
+  const options = pickOptions(answer,
+    CASES.filter(x => x.id !== c.id).map(x => x.codes.join(" + ")), rand);
+  const first = DATA.find(r => r.code === c.codes[0]);
+  const allClues = [c.complaint, "المركبة: " + c.vehicle,
+    "بيانات حية (محاكاة): " + snap.lines.join(" | ")];
+  const clues = level.clues === "complaint-only" ? [allClues[0]] :
+    level.clues === "no-vehicle" ? [allClues[0], allClues[2]] : allClues;
+  return {caseId: c.id, title: c.title, level: level.id,
+    levelLabel: level.label, points: level.points, seconds: level.seconds,
+    clues, hint: level.id === "easy" && first ?
+      "تلميح: الكود الرئيسي من نظام " + (SYSTEMS[first.system] || first.system) : "",
+    options, answer,
+    explanation: (c.steps.find(st => st.h === "السبب الجذري") || {}).t || "",
+    lesson: c.steps[c.steps.length - 1].t};
+}
+function scoreGuess(state, correct, opts) {
+  state = state || {score: 0, streak: 0, best: 0, rounds: 0};
+  opts = opts || {};
+  const streak = correct ? (state.streak || 0) + 1 : 0;
+  const base = opts.points || 10;
+  const timeBonus = correct && opts.timed ?
+    Math.min(10, Math.ceil(Math.max(0, opts.secondsLeft || 0) / 5)) : 0;
+  const gained = correct ?
+    base + Math.min(10, (streak - 1) * 2) + timeBonus : 0;
+  return {...state, score: (state.score || 0) + gained, streak,
+    best: Math.max(state.best || 0, streak),
+    rounds: (state.rounds || 0) + 1, gained, timeBonus,
+    timedOut: !!opts.timedOut};
+}
+function speechTextForCode(rec) {
+  if (!rec) return "";
+  return "الكود " + rec.code.split("").join(" ") + ". " + rec.title_ar +
+    ". أسباب شائعة: " + rec.common_causes.join("، ") +
+    ". فحوصات أولية مقترحة: " + rec.suggested_first_checks.join("، ") +
+    ". تنبيه: الكود يحدد الدائرة المشتبه بها ولا يعني أن القطعة تالفة حتما.";
+}
+function speechTextForLesson(lesson) {
+  if (!lesson) return "";
+  const codeText = (lesson.codes || []).map(code => {
+    const rec = DATA.find(r => r.code === code);
+    return rec ? "الكود " + code.split("").join(" ") + ": " + rec.title_ar : code;
+  }).join(". ");
+  return "درس: " + lesson.title + ". ملخص الدرس ودليله: " + lesson.goal +
+    ". أكواد للتجربة: " + codeText +
+    ". نقطة اختبار لنفسك: " + lesson.checkpoint +
+    ". تنبيه: هذا ملخص صوتي تعليمي، والدليل المكتوب في المستودع هو المرجع، ولا يغني عن دليل الصانع وإجراءات السلامة.";
+}
+function pickArabicVoice(voices) {
+  const list = voices || [];
+  return list.find(v => /^ar([-_]|$)/i.test(v.lang || "")) || null;
+}
+
+
+// --- v1.6: daily seeded guess round, did-you-mean, 2-player duel ---
+function seededRandom(seedStr) {
+  let h = 2166136261;
+  for (const ch of String(seedStr)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822519);
+    h ^= h >>> 13;
+    return ((h >>> 0) % 100000) / 100000;
+  };
+}
+function dailyGuessRound(dateStr) {
+  // Same case/options for everyone on that date: seed is the date only,
+  // level fixed to medium so scores are comparable between friends.
+  const round = makeGuessRound(seededRandom("guess-daily-" + dateStr), "medium");
+  return {...round, daily: true, date: String(dateStr)};
+}
+function dailyGuessStatus(state, dateStr) {
+  if (!state || state.date !== dateStr) return {played: false, correct: false};
+  return {played: true, correct: !!state.correct};
+}
+let _vocabCache = null;
+function searchVocabulary() {
+  if (_vocabCache) return _vocabCache;
+  const freq = new Map();
+  const addText = (text, weight) => norm(text || "")
+    .split(/[^a-z0-9\u0621-\u064A\u066E-\u06D3]+/)
+    .forEach(w => { if (w.length >= 3 && !w.includes("ـ"))
+      freq.set(w, (freq.get(w) || 0) + (weight || 1)); });
+  for (const r of DATA) {
+    addText(r.title_ar, 3);
+    r.common_causes.forEach(c => addText(c, 1));
+    r.suggested_first_checks.forEach(c => addText(c, 1));
+  }
+  Object.values(SYSTEMS).forEach(t => addText(t, 5));
+  for (const a of DIALECT_ALIASES) {
+    addText(a.slang, 20); a.terms.forEach(t => addText(t, 10));
+  }
+  for (const g of GLOSSARY) { addText(g.ar, 10); addText(g.term, 10); }
+  _vocabCache = [...freq.entries()].map(([word, count]) => ({word, count}));
+  return _vocabCache;
+}
+function didYouMean(query, limit) {
+  const tokens = norm(query || "").split(/\s+/).filter(Boolean);
+  if (!tokens.length || tokens.some(t => /^[pbcu][0-9a-f]{3,4}$/.test(t)))
+    return [];
+  const vocab = searchVocabulary();
+  const out = [], seen = new Set();
+  tokens.forEach((token, idx) => {
+    if (token.length < 3) return;
+    const folded = foldArabic(token);
+    const maxDist = token.length >= 7 ? 2 : 1;
+    const cands = [];
+    for (const entry of vocab) {
+      const word = entry.word;
+      if (Math.abs(word.length - token.length) > maxDist + 1) continue;
+      const fw = foldArabic(word);
+      if (fw === folded || fw.endsWith(folded)) continue;
+      const d = editDistance(folded, fw, maxDist);
+      if (d <= maxDist)
+        cands.push([d, -entry.count, Math.abs(word.length - token.length), word]);
+    }
+    cands.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] ||
+      a[3].localeCompare(b[3]));
+    for (const cand of cands.slice(0, 3)) {
+      const fixed = tokens.slice(); fixed[idx] = cand[3];
+      const fixedQuery = fixed.join(" ");
+      if (seen.has(fixedQuery)) continue;
+      seen.add(fixedQuery);
+      out.push({label: cand[3], query: fixedQuery, distance: cand[0]});
+    }
+  });
+  return out.sort((a, b) => a.distance - b.distance).slice(0, limit || 5);
+}
+function makeDuel(nameA, nameB, roundsPerPlayer, system, series) {
+  const rounds = Math.max(1, Math.min(20, Math.round(roundsPerPlayer) || 5));
+  const clean = (name, fallback) => String(name || "").trim().slice(0, 24) || fallback;
+  const sys = SYSTEMS[system] ? system : "";
+  const ser = series && Array.isArray(series.wins) ?
+    {wins: [series.wins[0] || 0, series.wins[1] || 0],
+     ties: series.ties || 0, played: series.played || 0} :
+    {wins: [0, 0], ties: 0, played: 0};
+  return {players: [
+      {name: clean(nameA, "اللاعب الأول"), score: 0, correct: 0, answered: 0},
+      {name: clean(nameB, "اللاعب الثاني"), score: 0, correct: 0, answered: 0}],
+    turn: 0, roundsPerPlayer: rounds, totalQuestions: rounds * 2,
+    system: sys, series: ser,
+    answeredTotal: 0, finished: false, winner: null, tie: false};
+}
+function duelRematch(state) {
+  // New match, same players/rounds/system; series record carries over.
+  if (!state || !state.players) return makeDuel("", "", 5, "");
+  return makeDuel(state.players[0].name, state.players[1].name,
+    state.roundsPerPlayer, state.system, state.series);
+}
+function duelQuestionFor(state, rand) {
+  // System picker: questions (and their codes) stay inside the system.
+  if (state && state.system) {
+    const q = makeQuizForSystem(state.system, rand);
+    if (q) return q;
+  }
+  return makeQuiz(rand);
+}
+function duelAnswer(state, correct) {
+  if (!state || state.finished) return state;
+  const players = state.players.map(pl => ({...pl}));
+  const current = players[state.turn];
+  current.answered++;
+  if (correct) { current.correct++; current.score += 10; }
+  const answeredTotal = state.answeredTotal + 1;
+  const finished = answeredTotal >= state.totalQuestions;
+  let winner = null, tie = false;
+  const series = state.series ?
+    {wins: [...state.series.wins], ties: state.series.ties || 0,
+     played: state.series.played || 0} : {wins: [0, 0], ties: 0, played: 0};
+  if (finished) {
+    series.played++;
+    if (players[0].score === players[1].score) { tie = true; series.ties++; }
+    else {
+      const wi = players[0].score > players[1].score ? 0 : 1;
+      winner = players[wi].name; series.wins[wi]++;
+    }
+  }
+  return {...state, players, answeredTotal, finished, winner, tie, series,
+    turn: finished ? state.turn : 1 - state.turn};
+}
+
+// --- v1.7: daily streak/share, printable poster/share card ---
+function recordDailyGuess(history, dateStr, correct) {
+  // One entry per date; replaying a date never overwrites the first result.
+  const list = (Array.isArray(history) ? history : [])
+    .filter(h => h && h.date).map(h => ({date: h.date, correct: !!h.correct}));
+  if (!list.some(h => h.date === dateStr))
+    list.push({date: String(dateStr), correct: !!correct});
+  return list.sort((a, b) => a.date.localeCompare(b.date)).slice(-90);
+}
+function dailyStreak(history, todayStr) {
+  // Consecutive correct days ending today, or yesterday if today unplayed.
+  const byDate = {};
+  for (const h of (Array.isArray(history) ? history : []))
+    if (h && h.date) byDate[h.date] = !!h.correct;
+  const dayMs = 86400000;
+  let cursor = Date.parse(todayStr + "T00:00:00Z");
+  if (Number.isNaN(cursor)) return {streak: 0, played: 0, correctDays: 0};
+  if (!(todayStr in byDate)) cursor -= dayMs;  // today not played yet
+  let streak = 0;
+  while (true) {
+    const key = new Date(cursor).toISOString().slice(0, 10);
+    if (!byDate[key]) break;
+    streak++; cursor -= dayMs;
+  }
+  const dates = Object.keys(byDate);
+  return {streak, played: dates.length,
+    correctDays: dates.filter(d => byDate[d]).length};
+}
+function dailyShareText(dateStr, correct, streak) {
+  // Spoiler-free: never includes the answer, so friends can still play today.
+  return "🎯 جولة اليوم في «خمّن العطل» — OBD Arabic (" + dateStr + ")\n" +
+    (correct ? "✅ خمّنت مجموعة الأكواد صح" : "❌ لم أخمّنها اليوم") +
+    (streak > 1 ? "\n🔥 سلسلة إجابات صحيحة: " + streak + " أيام" : "") +
+    "\nنفس الحالة عند الجميع اليوم، جرّبها: https://anasa707.github.io/obd-arabic/";
+}
+const SITE_URL = "https://anasa707.github.io/obd-arabic/";
+function posterShareText(count) {
+  return "🔧 OBD Arabic — أكواد أعطال OBD-II بالعربية\n" +
+    count + " كودا مشروحا: المعنى والأسباب والفحوصات الأولية الآمنة، " +
+    "معالج أعراض، فك ردود ELM327، مسار تعلم وألعاب مذاكرة — يعمل دون إنترنت.\n" +
+    SITE_URL;
+}
+function posterPattern(seedStr, size) {
+  // Decorative deterministic squares ONLY: not a QR code, carries no data.
+  const n = Math.max(4, Math.min(24, Math.round(size) || 12));
+  const rand = seededRandom("poster-" + String(seedStr || "obd-arabic"));
+  return Array.from({length: n * n}, () => rand() < 0.42);
+}
+function posterData(count) {
+  return {title: "OBD Arabic", count,
+    tagline: "أكواد أعطال OBD-II مشروحة بالعربية",
+    features: ["المعنى والأسباب والفحوصات الأولية الآمنة لكل كود",
+      "معالج أعراض وفك ردود ELM327 داخل المتصفح",
+      "مسار تعلم وألعاب مذاكرة لطلاب وفنيي السيارات",
+      "يعمل دون إنترنت بعد أول فتح — ثبّته كتطبيق"],
+    url: SITE_URL, pattern: posterPattern("obd-arabic-" + count, 12),
+    note: "النقشة المربعة زخرفية فقط وليست رمز QR؛ اكتب الرابط كما هو."};
 }
 
 // __PURE_END__
@@ -1221,6 +1856,9 @@ function showDetail(r, pushHash) {
     '<p><button class="btn" id="favBtn" type="button">' + (favs.includes(r.code) ? "إزالة من المفضلة" : "أضف للمفضلة") + "</button>" +
     '<button class="btn" id="repBtn" type="button">' + (report.includes(r.code) ? "في التقرير" : "أضف للتقرير") + "</button>" +
     '<button class="btn ghost" id="shareBtn" type="button">نسخ رابط الكود</button>' +
+    '<button class="btn ghost" id="speakBtn" type="button">🔊 استمع للشرح بالعربية</button>' +
+    '<button class="btn ghost" id="speakStop" type="button">إيقاف الصوت</button>' +
+    '<span id="speakMsg" aria-live="polite"></span>' +
     '<button class="btn ghost" id="closeBtn" type="button">إغلاق</button></p>';
   $("detail").classList.add("open");
   if (pushHash !== false) history.replaceState(null, "", "#" + r.code);
@@ -1234,6 +1872,22 @@ function showDetail(r, pushHash) {
   $("repBtn").onclick = () => {
     if (!report.includes(r.code)) report = [...report, r.code];
     store.set("obd-report", report); renderReport(); showDetail(r, false);
+  };
+  $("speakBtn").onclick = () => {
+    if (!("speechSynthesis" in window)) {
+      $("speakMsg").textContent = " النطق الصوتي غير مدعوم في هذا المتصفح؛ اقرأ الشرح نصيا أعلاه.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(speechTextForCode(r));
+    utter.lang = "ar-SA";
+    const voice = pickArabicVoice(window.speechSynthesis.getVoices());
+    if (voice) utter.voice = voice;
+    else $("speakMsg").textContent = " لا يوجد صوت عربي مثبت؛ سيحاول المتصفح بصوته الافتراضي وقد لا ينطق العربية جيدا.";
+    window.speechSynthesis.speak(utter);
+  };
+  $("speakStop").onclick = () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   };
   $("shareBtn").onclick = ev => {
     const url = location.origin + location.pathname + "#" + r.code;
@@ -1283,8 +1937,18 @@ function render(resetLimit) {
   const res = searchCodes(q.value, systemSel.value, severitySel.value, shownLimit, 0);
   $("count").textContent = "النتائج: " + res.total + " من " + DATA.length + " كودا" +
     (res.hasMore ? " (يعرض أول " + res.shown.length + ")" : "");
-  $("aliasNote").textContent = res.aliases && res.aliases.length ?
-    res.aliases.map(a => "«" + a.slang + "»: " + a.note).join(" ") : "";
+  $("aliasNote").textContent = (res.aliases && res.aliases.length ?
+    res.aliases.map(a => "«" + a.slang + "»: " + a.note).join(" ") : "") +
+    (res.fuzzy ? " نتائج تقريبية: صحّحنا احتمال خطأ إملائي في بحثك، تأكد من الكود قبل أي فحص." : "");
+  const suggestions = (q.value.trim() && res.total < 5) ?
+    didYouMean(q.value) : [];
+  $("didYouMean").innerHTML = suggestions.length ?
+    "هل تقصد: " + suggestions.map(sg =>
+      '<button type="button" class="chip dym-chip" data-q="' + esc(sg.query) +
+      '">' + esc(sg.query) + "</button>").join("") : "";
+  $("didYouMean").querySelectorAll(".dym-chip").forEach(ch => {
+    ch.onclick = () => { q.value = ch.dataset.q; render(); };
+  });
   $("empty").hidden = res.total > 0;
   $("moreBtn").hidden = !res.hasMore;
   $("results").innerHTML = res.shown.map(cardHtml).join("");
@@ -1409,6 +2073,10 @@ function renderReport() {
     "<p>تاريخ الإنشاء: " + new Date().toLocaleDateString("ar") + " | عدد الأكواد: " + recs.length + "</p>" +
     (recs.length > 1 ? "<h2>تلميحات السبب المشترك</h2><ul>" +
       multiHints(recs.map(r => r.code)).map(h => "<li>" + esc(h) + "</li>").join("") + "</ul>" : "") +
+    (store.get("obd-snapshot", null) ?
+      "<h2>لقطة إطار مجمد مرفقة</h2><p>" +
+      esc(store.get("obd-snapshot", {}).text || "") + "</p><p>" +
+      esc(store.get("obd-snapshot", {}).note || "") + "</p>" : "") +
     recs.map(r => '<div class="rep-code"><p><span class="code">' + esc(r.code) + "</span> — " +
       esc(r.title_ar) + " (" + esc(SYSTEMS[r.system] || r.system) + "، خطورة " +
       esc(SEVERITY[r.severity] || r.severity) + ")</p>" +
@@ -1448,7 +2116,7 @@ renderReport();
     $("voiceMsg").textContent = "استمع… قل كودا أو كلمة مثل «ثرموستات».";
     rec2.onresult = ev => {
       const text = ev.results[0][0].transcript;
-      const m = text.toUpperCase().replace(/\s+/g, "").match(/[PBCU][0-9]{4}/);
+      const m = text.toUpperCase().replace(/\s+/g, "").match(/[PBCU][0-9A-F]{4}/);
       q.value = m ? m[0] : text; render();
       $("voiceMsg").textContent = "سمعت: " + text;
     };
@@ -1624,6 +2292,22 @@ $("printStudyBtn").onclick = () => {
   window.print();
 };
 // Learning path
+function speakArabic(text, msgEl) {
+  if (!("speechSynthesis" in window)) {
+    if (msgEl) msgEl.textContent =
+      " النطق الصوتي غير مدعوم في هذا المتصفح؛ اقرأ النص أعلاه.";
+    return false;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ar-SA";
+  const voice = pickArabicVoice(window.speechSynthesis.getVoices());
+  if (voice) utter.voice = voice;
+  else if (msgEl) msgEl.textContent =
+    " لا يوجد صوت عربي مثبت؛ سيحاول المتصفح بصوته الافتراضي وقد لا ينطق العربية جيدا.";
+  window.speechSynthesis.speak(utter);
+  return true;
+}
 let lessonsDone = store.get("obd-lessons", []);
 let lessonResults = store.get("obd-lesson-quiz", {});
 function renderLessons() {
@@ -1646,7 +2330,11 @@ function renderLessons() {
       '<button type="button" class="btn' + (done ? " ghost" : "") + '" data-lesson="' +
       esc(l.id) + '">' + (done ? "إلغاء الإنجاز" : "علّمه منجزا") + "</button>" +
       '<button type="button" class="btn ghost" data-lesson-quiz="' + esc(l.id) +
-      '">اختبار الدرس (النجاح من 70٪)</button></div>';
+      '">اختبار الدرس (النجاح من 70٪)</button>' +
+      '<button type="button" class="btn ghost" data-lesson-speak="' + esc(l.id) +
+      '">🔊 استمع لملخص الدرس والدليل</button>' +
+      '<button type="button" class="btn ghost" data-speak-stop="1">إيقاف الصوت</button>' +
+      '<span class="lesson-speak-msg" aria-live="polite"></span></div>';
   }).join("");
   $("lessonList").querySelectorAll("[data-lesson]").forEach(btn => {
     btn.onclick = () => {
@@ -1659,6 +2347,18 @@ function renderLessons() {
   });
   $("lessonList").querySelectorAll("[data-lesson-quiz]").forEach(btn => {
     btn.onclick = () => startLessonQuiz(btn.dataset.lessonQuiz);
+  });
+  $("lessonList").querySelectorAll("[data-lesson-speak]").forEach(btn => {
+    btn.onclick = () => {
+      const lesson = LESSONS.find(l => l.id === btn.dataset.lessonSpeak);
+      speakArabic(speechTextForLesson(lesson),
+        btn.parentElement.querySelector(".lesson-speak-msg"));
+    };
+  });
+  $("lessonList").querySelectorAll("[data-speak-stop]").forEach(btn => {
+    btn.onclick = () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
   });
   renderCertSummary();
 }
@@ -2104,6 +2804,332 @@ $("resetBtn").onclick = () => {
   setTimeout(() => location.reload(), 600);
 };
 
+
+function examExplainHtml(exam) {
+  return "<h1>ورقة شرح: " + esc(exam.title) + "</h1>" +
+    "<p>توزع بعد الاختبار فقط؛ تشرح كل إجابة بسببها الشائع وفحصها الأول.</p>" +
+    examExplanations(exam).map(k =>
+      '<div class="rep-code"><p><strong>' + k.n + ". <span class='code'>" +
+      esc(k.code) + "</span> — " + esc(k.answer) + "</strong></p><p>" +
+      esc(k.explanation) + "</p></div>").join("") +
+    "<p>" + esc(exam.disclaimer) + "</p>";
+}
+$("examExplainPrint").onclick = () => {
+  if (!currentExam) $ ("examGen").click();
+  if (!currentExam) return;
+  $("printReport").innerHTML = examExplainHtml(currentExam);
+  window.print();
+};
+// Case studies: reveal steps one at a time
+let caseState = {id: CASES[0].id, shown: 0};
+function renderCase() {
+  const c = caseById(caseState.id);
+  $("caseChips").innerHTML = CASES.map(x =>
+    '<button type="button" class="chip' + (x.id === c.id ? " on" : "") +
+    '" data-case="' + x.id + '">' + esc(x.title) + "</button>").join("");
+  $("caseChips").querySelectorAll("[data-case]").forEach(ch => {
+    ch.onclick = () => { caseState = {id: ch.dataset.case, shown: 0}; renderCase(); };
+  });
+  let html = "<h3>" + esc(c.title) + "</h3><p><strong>المركبة:</strong> " +
+    esc(c.vehicle) + "</p><p><strong>الشكوى:</strong> " + esc(c.complaint) + "</p><p>" +
+    c.codes.filter(x => byCode[x]).map(x =>
+      '<button type="button" class="chip" data-code="' + x +
+      '"><span class="code">' + x + "</span></button>").join("") + "</p>";
+  html += c.steps.slice(0, caseState.shown).map(st =>
+    '<div class="case-step"><strong>' + esc(st.h) + ":</strong> " +
+    esc(st.t) + "</div>").join("");
+  if (caseState.shown < c.steps.length)
+    html += '<p><button class="btn" id="caseNext" type="button">اكشف الخطوة التالية (' +
+      (caseState.shown + 1) + " من " + c.steps.length + ")</button></p>";
+  else
+    html += '<p><button class="btn ghost" id="caseAgain" type="button">إعادة الحالة من البداية</button></p>';
+  $("caseBox").innerHTML = html;
+  $("caseBox").querySelectorAll("[data-code]").forEach(ch => {
+    ch.onclick = () => showDetail(byCode[ch.dataset.code]);
+  });
+  const next = $("caseNext"), again = $("caseAgain");
+  if (next) next.onclick = () => { caseState.shown++; renderCase(); };
+  if (again) again.onclick = () => { caseState.shown = 0; renderCase(); };
+}
+renderCase();
+// Live-data simulator gauges
+for (const sc of SIM_SCENARIOS) {
+  const o = document.createElement("option");
+  o.value = sc.id; o.textContent = sc.title; $("simScenario").appendChild(o);
+}
+let simTimer = null, simTick = 0;
+function renderSim() {
+  const v = simulateLive($("simScenario").value, simTick);
+  const gauge = (label, val, unit, pct, bad) =>
+    '<div class="sim-gauge' + (bad ? " bad" : "") + '">' + label + "<b>" +
+    val + " " + unit + '</b><div class="bar"><i style="width:' +
+    Math.max(2, Math.min(100, pct)) + '%"></i></div></div>';
+  $("simGauges").innerHTML =
+    gauge("سرعة المحرك RPM", v.rpm, "rpm", v.rpm / 30, v.rpm < 600) +
+    gauge("حرارة سائل التبريد", v.coolant, "°C", v.coolant / 1.3, v.coolant >= 105 || v.coolant < 75) +
+    gauge("تدفق الهواء MAF", v.maf, "g/s", v.maf * 12, false) +
+    gauge("تصحيح وقود قصير STFT", v.stft, "%", 50 + v.stft * 2, Math.abs(v.stft) > 10) +
+    gauge("تصحيح وقود طويل LTFT", v.ltft, "%", 50 + v.ltft * 2, Math.abs(v.ltft) > 10);
+  $("simNote").innerHTML = "<p>" + esc(simScenario(v.scenario).note) + "</p>" +
+    (v.warn ? '<p class="warn"><strong>' + esc(v.warn) + "</strong></p>" : "");
+}
+$("simScenario").onchange = () => { simTick = 0; renderSim(); };
+$("simStart").onclick = () => {
+  if (simTimer) return;
+  renderSim();
+  simTimer = setInterval(() => { simTick++; renderSim(); }, 600);
+};
+$("simStop").onclick = () => { clearInterval(simTimer); simTimer = null; };
+renderSim();
+
+
+// Case quiz
+let currentCaseQuiz = null;
+$("caseQuizBtn").onclick = () => {
+  currentCaseQuiz = makeCaseQuiz(caseState.id);
+  if (!currentCaseQuiz) return;
+  $("caseQuizBox").innerHTML = currentCaseQuiz.questions.map((q, i) =>
+    "<div class='case-step'><p><strong>" + (i + 1) + ". " + esc(q.question) +
+    "</strong></p>" + q.options.map(o =>
+      '<label style="display:block"><input type="radio" name="cq' + i +
+      '" value="' + esc(o) + '"> ' + esc(o) + "</label>").join("") +
+    "</div>").join("") +
+    '<p><button class="btn" id="caseQuizScore" type="button">صحّح الاختبار</button></p>' +
+    '<div id="caseQuizResult"></div>';
+  $("caseQuizScore").onclick = () => {
+    const answers = currentCaseQuiz.questions.map((q, i) => {
+      const picked = document.querySelector('input[name="cq' + i + '"]:checked');
+      return picked ? picked.value : "";
+    });
+    const res = scoreCaseQuiz(currentCaseQuiz, answers);
+    $("caseQuizResult").innerHTML = "<p><strong>نتيجتك: " + res.correct +
+      " من " + res.total + " (" + res.percent + "٪) — " +
+      (res.passed ? "ناجح 🎉" : "لم تصل لدرجة النجاح 70٪، أعد قراءة خطوات الحالة") +
+      "</strong></p>" + currentCaseQuiz.questions.map((q, i) =>
+        "<p>" + (i + 1) + ". الإجابة: " + esc(q.answer) + "<br>" +
+        esc(q.explanation) + "</p>").join("");
+  };
+};
+// Freeze-frame snapshot export
+function currentSnapshot() {
+  return freezeSnapshot($("simScenario").value, simTick);
+}
+$("simSnapJob").onclick = () => {
+  const snap = currentSnapshot(), fields = snapshotToJob(snap);
+  $("jobComplaint").value = fields.complaint;
+  $("jobCodes").value = fields.codes;
+  $("jobChecks").value = fields.checks;
+  $("simSnapOut").innerHTML = "<p>نُقلت اللقطة إلى بطاقة عمل الورشة: " +
+    esc(snap.text) + "</p><p>" + esc(snap.note) + "</p>";
+  openTab("job");
+};
+$("simSnapReport").onclick = () => {
+  const snap = currentSnapshot();
+  store.set("obd-snapshot", snap);
+  for (const c of snap.codes)
+    if (byCode[c] && !report.includes(c)) report = [...report, c];
+  store.set("obd-report", report); renderReport();
+  $("simSnapOut").innerHTML = "<p>أُرفقت اللقطة بتقريرك التشخيصي وتظهر عند الطباعة: " +
+    esc(snap.text) + "</p><p>" + esc(snap.note) + "</p>";
+};
+// Guess the fault game (local score only, optional timer)
+let guessState = store.get("obd-guess", {score: 0, streak: 0, best: 0, rounds: 0});
+let currentGuess = null, guessTimerId = null, guessSecondsLeft = 0;
+let currentGuessDaily = false;
+function stopGuessTimer() {
+  if (guessTimerId) { clearInterval(guessTimerId); guessTimerId = null; }
+  $("guessTimer").textContent = "";
+}
+function finishGuess(correct, timedOut) {
+  if (!currentGuess) return;
+  const round = currentGuess; currentGuess = null;
+  const wasDaily = currentGuessDaily; currentGuessDaily = false;
+  const timed = !wasDaily && $("guessTimed").checked;
+  if (wasDaily) {
+    store.set("obd-daily-guess",
+      {date: round.date, correct: !!correct, answer: round.answer});
+    const history = recordDailyGuess(
+      store.get("obd-daily-history", []), round.date, correct);
+    store.set("obd-daily-history", history);
+    const streakInfo = dailyStreak(history, round.date);
+    $("guessDailyNote").textContent = "لعبت جولة اليوم (" + round.date +
+      "): " + (correct ? "إجابة صحيحة 🎯" : "الإجابة كانت " + round.answer) +
+      ". سلسلة أيامك الصحيحة: " + streakInfo.streak +
+      ". جولة جديدة غدا، ونفس جولة اليوم عند أصدقائك للمقارنة.";
+    renderDailyShare(round.date, correct, streakInfo.streak);
+  }
+  stopGuessTimer();
+  guessState = scoreGuess(guessState, correct,
+    {points: round.points, timed, secondsLeft: guessSecondsLeft, timedOut});
+  store.set("obd-guess", guessState);
+  $("guessResult").innerHTML = "<p><strong>" +
+    (timedOut ? "انتهى الوقت ⏱ الإجابة: " + esc(round.answer) :
+      correct ? "صحيح 🎯 +" + guessState.gained + " نقطة" +
+        (guessState.timeBonus ? " (منها مكافأة سرعة " +
+          guessState.timeBonus + ")" : "") :
+      "ليست هي؛ الإجابة: " + esc(round.answer)) +
+    "</strong></p><p>" + esc(round.explanation) + "</p><p>" +
+    esc(round.lesson) + "</p><p>مجموع نقاطك: " +
+    guessState.score + " | السلسلة: " + guessState.streak + "</p>";
+}
+function startGuess(round, isDaily) {
+  stopGuessTimer();
+  currentGuess = round;
+  currentGuessDaily = !!isDaily;
+  const timed = !isDaily && $("guessTimed").checked;
+  guessSecondsLeft = currentGuess.seconds;
+  $("guessBox").innerHTML =
+    "<p><strong>نقاطك: " + guessState.score + " | السلسلة الحالية: " +
+    guessState.streak + " | أفضل سلسلة: " + guessState.best +
+    " | الجولات: " + guessState.rounds + " | المستوى: " +
+    esc(currentGuess.levelLabel) + " (" + currentGuess.points +
+    " نقطة" + (timed ? "، مؤقت " + currentGuess.seconds + " ثانية" : "") +
+    ")</strong></p>" +
+    currentGuess.clues.map(cl => '<div class="case-step">' + esc(cl) + "</div>").join("") +
+    (currentGuess.hint ? "<p>" + esc(currentGuess.hint) + "</p>" : "") +
+    "<p><strong>ما مجموعة الأكواد الأرجح؟</strong></p><p>" +
+    currentGuess.options.map(o =>
+      '<button type="button" class="chip guess-opt" data-opt="' + esc(o) +
+      '"><span class="code">' + esc(o) + "</span></button>").join("") +
+    '</p><div id="guessResult"></div>';
+  $("guessBox").querySelectorAll(".guess-opt").forEach(btn => {
+    btn.onclick = () => finishGuess(
+      btn.dataset.opt === (currentGuess || {}).answer, false);
+  });
+  if (timed) {
+    $("guessTimer").textContent = "⏱ الوقت المتبقي: " + guessSecondsLeft + " ثانية";
+    guessTimerId = setInterval(() => {
+      guessSecondsLeft--;
+      if (guessSecondsLeft <= 0) { finishGuess(false, true); return; }
+      $("guessTimer").textContent =
+        "⏱ الوقت المتبقي: " + guessSecondsLeft + " ثانية";
+    }, 1000);
+  }
+}
+function renderDailyShare(dateStr, correct, streak) {
+  const text = dailyShareText(dateStr, correct, streak);
+  $("guessShareRow").innerHTML =
+    '<button type="button" class="btn ghost" id="guessShareBtn">' +
+    "شارك نتيجة اليوم (دون كشف الإجابة)</button> " +
+    '<span id="guessShareMsg" aria-live="polite"></span>';
+  $("guessShareBtn").onclick = () => {
+    if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+    if (navigator.clipboard)
+      navigator.clipboard.writeText(text).then(() => {
+        $("guessShareMsg").textContent = "نُسخ نص المشاركة ✓";
+      }).catch(() => { $("guessShareMsg").textContent = text; });
+    else $("guessShareMsg").textContent = text;
+  };
+}
+$("guessBtn").onclick = () =>
+  startGuess(makeGuessRound(Math.random, $("guessLevel").value), false);
+$("guessDailyBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const status = dailyGuessStatus(store.get("obd-daily-guess", null), today);
+  if (status.played) {
+    const streakInfo = dailyStreak(store.get("obd-daily-history", []), today);
+    $("guessDailyNote").textContent = "لعبت جولة اليوم (" + today +
+      ") بالفعل: " + (status.correct ? "إجابة صحيحة 🎯" : "لم تكن صحيحة") +
+      ". سلسلة أيامك الصحيحة: " + streakInfo.streak +
+      ". محاولة واحدة محسوبة في اليوم؛ جرّب جولة عادية أو عد غدا.";
+    renderDailyShare(today, status.correct, streakInfo.streak);
+    return;
+  }
+  startGuess(dailyGuessRound(today), true);
+};
+
+
+// 2-player pass-and-play quiz (local only)
+for (const [key, name] of Object.entries(SYSTEMS)) {
+  const o = document.createElement("option"); o.value = key; o.textContent = name;
+  $("duelSystem").appendChild(o);
+}
+let duelState = null, duelQuestion = null;
+function renderDuelQuestion() {
+  if (!duelState) return;
+  if (duelState.finished) {
+    const [a, b] = duelState.players;
+    store.set("obd-duel", {players: duelState.players, winner: duelState.winner,
+      tie: duelState.tie, system: duelState.system, series: duelState.series,
+      date: new Date().toISOString().slice(0, 10)});
+    $("duelBox").innerHTML = "<p><strong>انتهى التحدي 🏁 " +
+      (duelState.tie ? "تعادل!" : "الفائز: " + esc(duelState.winner)) +
+      "</strong></p><p>" + esc(a.name) + ": " + a.score + " نقطة (" +
+      a.correct + " صحيحة) | " + esc(b.name) + ": " + b.score +
+      " نقطة (" + b.correct + " صحيحة)</p>" +
+      "<p>سلسلة المواجهات: " + esc(a.name) + " " + duelState.series.wins[0] +
+      " — " + duelState.series.wins[1] + " " + esc(b.name) +
+      (duelState.series.ties ? " (تعادل " + duelState.series.ties + ")" : "") +
+      (duelState.system ? " | النظام: " + esc(SYSTEMS[duelState.system]) : "") +
+      "</p><p>النتيجة محلية على هذا الجهاز فقط.</p>" +
+      '<p><button type="button" class="btn" id="duelRematch">مباراة إعادة 🔁</button></p>';
+    $("duelRematch").onclick = () => {
+      duelState = duelRematch(duelState); renderDuelQuestion();
+    };
+    return;
+  }
+  duelQuestion = duelQuestionFor(duelState);
+  const current = duelState.players[duelState.turn];
+  $("duelBox").innerHTML = "<p><strong>دور " + esc(current.name) +
+    "</strong> — السؤال " + (duelState.answeredTotal + 1) + " من " +
+    duelState.totalQuestions + " | " +
+    duelState.players.map(pl => esc(pl.name) + ": " + pl.score).join(" | ") +
+    (duelState.system ? " | النظام: " + esc(SYSTEMS[duelState.system]) : "") +
+    "</p><h4>" + esc(duelQuestion.question) + "</h4>" +
+    duelQuestion.options.map((o, i) =>
+      '<button type="button" class="btn ghost duel-opt" data-i="' + i + '">' +
+      esc(o) + "</button>").join("") + '<p id="duelFb"></p>';
+  $("duelBox").querySelectorAll(".duel-opt").forEach(btn => {
+    btn.onclick = () => {
+      const right = duelQuestion.options[Number(btn.dataset.i)] ===
+        duelQuestion.answer;
+      duelState = duelAnswer(duelState, right);
+      $("duelBox").querySelectorAll(".duel-opt").forEach(b2 => {
+        b2.disabled = true;
+        if (duelQuestion.options[Number(b2.dataset.i)] === duelQuestion.answer)
+          b2.classList.add("right");
+        else if (b2 === btn) b2.classList.add("wrong");
+      });
+      $("duelFb").innerHTML = (right ? "إجابة صحيحة +10. " :
+        "ليست الصحيحة؛ الصحيحة مظللة بالأخضر. ") +
+        '<button type="button" class="btn" id="duelNext">' +
+        (duelState.finished ? "عرض النتيجة" :
+          "مرّر الجهاز إلى " + esc(duelState.players[duelState.turn].name)) +
+        "</button>";
+      $("duelNext").onclick = renderDuelQuestion;
+    };
+  });
+}
+$("duelStart").onclick = () => {
+  duelState = makeDuel($("duelNameA").value, $("duelNameB").value,
+    Number($("duelRounds").value), $("duelSystem").value);
+  renderDuelQuestion();
+};
+
+// Printable poster / share card (decorative pattern, explicitly not QR)
+$("posterBtn").onclick = () => {
+  const poster = posterData(DATA.length);
+  $("printReport").innerHTML = '<div class="poster"><h1>🔧 ' +
+    esc(poster.title) + "</h1><p class='big'><strong>" +
+    esc(poster.tagline) + "</strong></p><p class='big'>" + poster.count +
+    " كودا قياسيا مشروحا</p><ul style='text-align:right;display:inline-block'>" +
+    poster.features.map(f => "<li>" + esc(f) + "</li>").join("") +
+    '</ul><div class="poster-pattern" aria-hidden="true">' +
+    poster.pattern.map(on => '<i class="' + (on ? "on" : "") + '"></i>').join("") +
+    "</div><p>" + esc(poster.note) + "</p><p class='url'>" + esc(poster.url) +
+    "</p><p>مشروع مفتوح المصدر برخصة MIT — المعلومات تعليمية ولا تغني عن دليل الصانع.</p></div>";
+  window.print();
+};
+$("posterCopyBtn").onclick = () => {
+  const text = posterShareText(DATA.length);
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("posterMsg").textContent = "نُسخ نص المشاركة ✓ الصقه لأصدقائك.";
+    }).catch(() => { $("posterMsg").textContent = text; });
+  else $("posterMsg").textContent = text;
+};
+
 // Shareable hash link: #P0300 opens that code
 if (/^#[PBCU][0-9A-F]{4}$/.test(location.hash) && byCode[location.hash.slice(1)])
   showDetail(byCode[location.hash.slice(1)], false);
@@ -2182,7 +3208,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v1.2.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v1.7.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
