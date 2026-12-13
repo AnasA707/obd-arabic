@@ -6,6 +6,140 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  streak milestones compare share/poster: after
+  importing a classmate's milestones file, "مشاركة
+  مقارنة معالم سلسلة تقدم معالم السلسلة" shares
+  the side-by-side comparison (earlier
+  first-earning date wins, missing dates stated
+  never invented) and "طباعة ملصق مقارنة معالم
+  سلسلة تقدم معالم السلسلة" prints a one-sheet
+  poster (mine/theirs earned counts, per-milestone
+  verdicts, decorative non-QR pattern). Before any
+  import both buttons explain to import first.
+  Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareShareText`
+  / `posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareData`.
+  Local-only, no global ranking, progress/history
+  untouched.
+- 80 codes (4750 -> 4830): P2694-P269E (cylinder
+  9/10 and generic injector data incompatible,
+  exhaust aftertreatment fuel injector A and glow
+  plug circuits, with hot-exhaust and pressurised
+  fuel fire-risk caveats) and P2831-P2875
+  (shift fork A-E position circuits, incorrect
+  neutral, stuck and unrequested movement,
+  position correlation, clutch A/B pressure
+  discharge/charge/engagement/disengagement,
+  shift fork A/B actuators, clutch pressure too
+  high, engagement/disengagement timing and stuck
+  clutch, with limp-mode, creep and
+  qualified-technician caveats). Existing codes
+  skipped; no reserved/undocumented codes added.
+
+## [5.9.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  streak milestones export/import/compare: "تصدير
+  معالم سلسلة تقدم معالم السلسلة JSON" downloads
+  the 3/5/10 milestones with first-earning dates,
+  remaining wins and countdown; importing a
+  classmate's file validates it (foreign/invalid
+  files rejected, earned counts recomputed, dates
+  never invented) and compares side by side,
+  earlier first-earning date wins. Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesExport`
+  / `...Import` / `...CompareText`; empty history
+  explains how to start. Local-only, no global
+  ranking, progress/history untouched.
+- 80 codes (4670 -> 4750): P2554-P2590
+  (throttle/fuel inhibit low/high, coolant level
+  sensor and low level, PTO speed selector 2,
+  A/C module MIL request, turbo boost position
+  A/B, direct ozone reduction catalyst
+  temperature/deterioration/efficiency, idle speed
+  selector, turbo speed, vacuum reservoir, hood
+  switch, cruise front distance, fuel additive
+  module requests; ISO/SAE reserved P255F/P256F
+  skipped), P260A-P260D/P260F (PTO control and
+  engaged lamp, EVAP monitoring processor),
+  P261A-P261D (coolant pump B), P262A-P263B
+  (pilot injection learning, power off timer,
+  sensor reference voltage G, MIL control low/
+  high), and P268A-P2693 (injector and high
+  pressure fuel pump calibration not learned,
+  cylinder 1-8 injector data incompatible), with
+  hot coolant/exhaust, turbo, pressurised fuel
+  and injector-coding safety caveats.
+
+## [5.8.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  streak milestones 3/5/10: "معالم سلسلة تقدم
+  معالم السلسلة" with share text and printable
+  poster shows 3/5/10 consecutive milestones
+  comparisons where you were ahead in more
+  milestones, based on the best local streak, with
+  first-earning dates, remaining wins and countdown
+  from the current streak. Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones`
+  / `...Text` / `...ShareText` /
+  `posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesData`;
+  empty history explains how to start. Local-only,
+  no global ranking, progress/history untouched.
+- 80 codes (4590 -> 4670): fuel-cell U3559-U3576
+  (air inlet/charge-air cooler/expander sensors,
+  cathode backpressure/bypass valves, hydrogen
+  supply and anode inlet pressure sensors, anode
+  multifunction/drain/header-drain valves and
+  heaters, stack coolant temperature/mixing valve/
+  differential pressure), emissions P2415-P2447
+  (O2 sample error/swapped signals, EVAP switching/
+  vent valves, HC adsorption catalyst, EGR cooling
+  valve, exhaust temperature too high, secondary
+  air sensors/valves/pumps both banks), particulate
+  trap P2453/P2455, and P2539-P2553 (low pressure
+  fuel sensor, torque management request A/B,
+  throttle/fuel inhibit), with hydrogen (flammable,
+  ventilated area, no flame leak test, qualified
+  technician), hot exhaust and pressurised fuel
+  safety caveats. P2448-P2452/P2454 and P2456+
+  skipped (not in the generic list checked).
+
+## [5.7.0] - 2026-12-14
+
+### Added
+
+- Milestone dates streak milestones compare history
+  streak share text and printable poster:
+  "مشاركة سلسلة تقدم معالم السلسلة" and
+  "طباعة ملصق سلسلة تقدم معالم السلسلة" share/print
+  the longest/current run of consecutive milestones
+  comparisons where you were ahead in more milestones
+  than your classmate. Pure
+  `wallMilestoneDatesStreakMilestonesCompareHistoryStreakShareText` /
+  `posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakData`;
+  empty history explains how to start. Local-only,
+  no global ranking, progress/history untouched.
+- 80 codes U3509-U3558 (4510 -> 4590, contiguous):
+  control module input power C circuit low/high/
+  intermittent, control module cooling fan circuit,
+  control module missing calibration, high voltage
+  system interlock circuits B-P, and hydrogen tank
+  high pressure/temperature sensors and tank A/B/C
+  valves, with HV interlock (never bypass the loop,
+  qualified technician) and hydrogen (flammable,
+  ventilated area, no flame leak test, qualified
+  technician) safety caveats.
+
 ## [5.6.0] - 2026-12-14
 
 ### Added
