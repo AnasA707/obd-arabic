@@ -6,7 +6,7 @@ where it is going; items move up only when they are actually done.
 ## Done
 
 - [x] CLI lookup, Arabic/English search, list by system, `--json` output (v0.1.0)
-- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0)
+- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0)
 - [x] `export` command (CSV/JSON), Arabic glossary, no-start/ABS/transmission guides (v0.3.0)
 - [x] Self-contained Arabic RTL web lookup for phones (`docs/index.html`)
 - [x] `stats` command and severity filtering
@@ -17,8 +17,14 @@ where it is going; items move up only when they are actually done.
 - [x] ELM327 raw-response decoding (Mode 03/07/0A DTCs + Mode 01 PIDs, parsing only) and Arabic ELM327 guide (v0.6.0)
 - [x] Offline PWA manifest/service worker for the web lookup on GitHub Pages (v0.6.0)
 - [x] Freeze-frame (Mode 02), readiness monitors (PID 01), masked VIN (Mode 09), whole-log analysis, readiness guide (v0.7.0)
-- [x] Mode 06 monitor test results with margin, CAL ID/CVN (Mode 09), per-code freeze-frame checklists, Mode 06 guide (v0.8.0)
-- [x] Creative web tools: symptom wizard, multi-code analyser, in-browser ELM327 decoder, quiz, dashboard, favourites/history, shareable links, printable report (v0.8.0)
+- [x] Mode 06 monitor test results with margin, CAL ID/CVN (Mode 09), per-code freeze-frame checklists, Mode 06 guide (v0.9.0)
+- [x] Creative web tools: symptom wizard, multi-code analyser, in-browser ELM327 decoder, quiz, dashboard, favourites/history, shareable links, printable report (v0.9.0)
+- [x] Interactive SVG car explorer, code/daily challenge + streak, flashcards, code comparison, Arabic voice search, ELM327 demo simulator (v0.9.0)
+- [x] SJAHI learning path, diagnostic decision trees, workshop job-card generator, printable flashcard deck/study sheet, per-system mini-quizzes, dark mode + accessibility polish (v1.0.0)
+- [x] Dataset quality audit script in CI (v1.0.0)
+- [x] Lesson quizzes with 70% pass mark + honest self-study completion summary, saved/resumable diagnostic sessions with job-card/report export, gamified local garage (XP/badges/weekly challenge/local-only board), interactive glossary with term chips in code detail, lazy-render search + PWA install prompt (v1.1.0)
+- [x] Duplicate English titles from audit fixed (P0185-P0188 shift, P0631 TCM, U0119 fuel-cell module, EBCM second circuits) — audit now warning-free (v1.1.0)
+- [x] Spaced-repetition flashcards (SM-2 lite due queue), local progress export/import/reset JSON backup, teacher mode printable exam with separate answer-key page, Saudi dialect search aliases (v1.2.0)
 
 ## Next
 

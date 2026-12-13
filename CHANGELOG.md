@@ -6,6 +6,142 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- Spaced-repetition flashcards (SM-2 lite) in the web quiz tab:
+  again/hard/good/easy grading, intervals of 1 day, 6 days, then
+  ease-scaled, lapse handling, a daily due queue with stats, and the
+  existing flashcard know/miss buttons feeding the same schedule
+  (`obd-srs`, on-device only).
+- Local progress backup in the garage tab: export all whitelisted
+  on-device progress (favourites, lessons, quizzes, SRS schedule,
+  sessions, board, theme) to a JSON file or copyable text, import
+  from file or pasted text with validation and a confirm-before-
+  overwrite step, and a double-confirmed reset. Nothing is sent to
+  any server.
+- Teacher/classroom mode: printable multiple-choice exam (5-30
+  questions, meaning/first-check/cause) generated from a system or a
+  learning-path lesson, optional fixed seed for reproducible papers,
+  and an answer key printed on its own separate page. Labelled
+  plainly as classroom practice/self-study, not an official exam or
+  accreditation from SJAHI or any body.
+- Saudi workshop dialect search: 41 curated slang aliases (بواجي,
+  بلف الحرارة, طرمبة بنزين, دبة التلوث, حساس القربة, نتعة القير,
+  لمبة المكينة, سخانات الديزل…) mapped to standard terms, systems
+  and suggested codes, ranked first with an explanatory note; example
+  chips under the search box.
+- Dataset expanded from 1067 to 1137 codes: fuel volume/shutoff and
+  engine-position (P0001-P0009), HO2S heater bank 1 sensor 3 and
+  boost control A with turbine overspeed (P0042-P0049), HO2S heater
+  bank 2 sensor 3 and air-assisted injector (P0063-P0067), oxygen
+  sensor 3 families for both banks plus fuel delivery/timing and
+  fuel temperature/composition (P0142-P0149, P0162-P0169), timing
+  reference signal B and glow-plug module low (P0375-P0379, P0383),
+  glow-plug module and cylinders 1-12 with module communication
+  (P0670-P0684), and transmission brake-switch, gear 6 ratio, TCM
+  engine-speed output, mode switch and intermediate shaft speed
+  (P0719, P0724, P0729, P0737-P0739, P0790-P0794).
+  Validation/audit floor raised to 1120+; web/PWA cache bumped.
+- Arabic guide `docs/guides/study-and-classroom.md` (19 guides total).
+
+### Fixed
+
+- P0062 corrected to HO2S heater control circuit (bank 2 sensor 3);
+  it was mislabelled as heater resistance bank 2 sensor 4.
+- P0384 corrected to glow plug control module control circuit high;
+  it duplicated P0683's communication-circuit title. Audit is
+  warning-free again.
+
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- Lesson-linked quizzes in the learning path: five questions per lesson
+  drawn from its try-it codes and system, 70% pass mark, results stored
+  on-device, passing marks the lesson done. Printable completion summary
+  that states plainly it is a self-study summary, not an official
+  certificate or accreditation from SJAHI or any body.
+- Diagnostic sessions: save a decision-tree result locally, resume it,
+  delete it, or send it to the workshop job card / diagnostic report.
+- Gamified garage («كراجي»): XP and levels from lessons, quiz answers,
+  flashcards, streak, saved sessions and favourites; nine badges;
+  deterministic weekly challenge; leaderboard that is explicitly
+  local-only on the device.
+- Interactive Arabic glossary tab (42 terms) searchable by scan-tool
+  abbreviation or Arabic word, plus tappable term chips in code detail
+  that jump to the term's explanation.
+- Search performance: tokenised AND search with debounced input and
+  lazy rendering (60 cards, "show more"), and a PWA install-prompt
+  helper with manual-install fallback text.
+- Dataset expanded from 985 to 1067 codes: transmission clutch/gear-lever
+  position, clutch-pedal switches A/B, fluid-pressure sensors B/C/D,
+  park/neutral and drive switches, traction-control input, TCM
+  communication/power-relay families, reverse/upsift/downshift switches.
+  Validation floor 1030+; web/PWA cache bumped.
+- Arabic guide `docs/guides/garage-and-glossary.md` (18 guides total).
+
+### Fixed
+
+- All six duplicate-English-title audit warnings: P0185-P0188 titles
+  corrected to circuit/range/low/high, P0631 is the TCM VIN code,
+  U0119 is the fuel-cell control module (with high-voltage caution),
+  and EBCM second-circuit/malfunction records are now distinct.
+  `scripts/audit_data.py` now reports no warnings.
+
+## [1.0.0] - 2026-12-13
+
+### Added
+
+- Learning path for SJAHI students in the web page: ten ordered lessons
+  linking Arabic guides, try-it codes and a checkpoint question each,
+  with progress bar and completion stored only on the device.
+- Interactive diagnostic decision trees (misfire, lean mixture, no-start,
+  overheating): one question per step, back/restart, explicit safety
+  stops, ending in the safest next check — guidance, never a definitive
+  diagnosis.
+- Printable Arabic workshop job-card generator: vehicle, complaint,
+  codes with meanings and first checks, checks done, result, technician,
+  odometer and signature lines. VIN is optional and masked in preview
+  and print.
+- Printable flashcard deck (cut-out cards) and study sheet from
+  favourites, history, or a chosen system; per-system mini-quiz launched
+  from the car explorer.
+- Persisted dark-mode toggle (defaults to the system preference) and
+  accessibility polish: skip link, visible focus, 44px touch targets,
+  reduced-motion support, mobile layout fixes.
+- `scripts/audit_data.py`: dataset quality audit (duplicates, ordering,
+  field completeness, Arabic titles, terminology consistency, checklist
+  references, safety caveats) with `--json`, wired into CI.
+- Dataset expanded from 925 to 985 codes: turbo bypass valve, swapped O2
+  signals, HO2S heater low/high/resistance completion, IAT sensor 2,
+  barometric pressure, injector circuit/contribution for cylinders 2-12,
+  and transmission brake/clutch switch, speed-sensor, shift-solenoid and
+  shift-timing families. Validation floor 970+; web/PWA cache bumped.
+- Arabic guide `docs/guides/learning-and-workshop.md` (17 guides total).
+
+## [0.9.0] - 2026-12-13
+
+### Added
+
+- Creative offline web features: interactive SVG car/system explorer
+  (click a system to filter its codes and see its guide), deterministic
+  code of the day, daily quiz challenge with a localStorage study streak,
+  flip flashcards with known/review tracking, side-by-side comparison of
+  two codes with shared-root-cause hints, Arabic voice search via the Web
+  Speech API with graceful fallback, Web Share API sharing, and a clearly
+  labelled ELM327 adapter simulator with sample data (demo only, no real
+  connection, never sends code-clearing commands). Arabic guide in
+  `docs/guides/web-features.md`. Still one self-contained page plus PWA
+  companions, no external dependencies.
+- Dataset expanded from 875 to 925 codes: wastegate solenoid B,
+  injection-pump fuel metering A/B, camshaft sensor B bank 2, cruise
+  control input/vacuum/vent/servo families, alternative-fuel module
+  memory, VIN programming and module-temperature codes, power-steering
+  control, and intermittent-circuit variants. Validation floor 920+;
+  web/PWA cache bumped.
+
 ## [0.8.0] - 2026-12-13
 
 ### Added
