@@ -49,3 +49,31 @@ def test_cli_list_filtered_by_system(capsys):
 def test_cli_list_unknown_system(capsys):
     assert main(["list", "--system", "nope"]) == 1
     assert "نظام غير معروف" in capsys.readouterr().err
+
+
+def test_cli_stats_text_and_json(capsys):
+    assert main(["stats"]) == 0
+    out = capsys.readouterr().out
+    assert "إجمالي الأكواد" in out
+    assert main(["stats", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["total"] >= 200
+    assert sum(payload["by_system"].values()) == payload["total"]
+    assert sum(payload["by_severity"].values()) == payload["total"]
+
+
+def test_cli_list_filtered_by_severity(capsys):
+    assert main(["list", "--severity", "critical", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload
+    assert all(record["severity"] == "critical" for record in payload)
+
+
+def test_cli_list_system_and_severity_combined(capsys):
+    assert main(["list", "--system", "cooling", "--severity", "high", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload
+    assert all(
+        record["system"] == "cooling" and record["severity"] == "high"
+        for record in payload
+    )
