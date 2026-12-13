@@ -80,3 +80,21 @@ def test_related_codes_same_family_first():
     assert all(other["code"] != "P0300" for other in related)
     assert related[0]["code"].startswith("P03")
     assert related_codes(record, limit=0) == []
+
+
+def test_checklists_cover_high_frequency_codes() -> None:
+    from obd_arabic import load_checklists, lookup_checklist
+
+    codes = {item["code"] for item in load_checklists()}
+    assert codes == {
+        "P0300", "P0171", "P0174", "P0420",
+        "P0128", "P0442", "P0455", "P0016",
+    }
+    for item in load_checklists():
+        assert len(item["record_pids"]) >= 3
+        assert len(item["steps_ar"]) >= 3
+        assert item["traps_ar"]
+        for entry in item["record_pids"]:
+            assert entry["pid"] and entry["name_ar"] and entry["interpret_ar"]
+    assert lookup_checklist("p0300")["code"] == "P0300"
+    assert lookup_checklist("P9999") is None

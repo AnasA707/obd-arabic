@@ -162,3 +162,17 @@ def test_quiz_modes_and_explanations():
         assert all(q["prompt"] and q["explanation"] for q in questions)
     mixed = make_quiz(count=3, seed=3, mode="mixed")
     assert [q["kind"] for q in mixed] == ["meaning", "check", "cause"]
+
+
+def test_cli_decode_mode06_and_cvn(capsys) -> None:
+    assert main(["decode", "46 21 80 05 25 24 20 05 FF FF", "49 06 01 1A 2B 3C 4D"]) == 0
+    out = capsys.readouterr().out
+    assert "Mode 06" in out and "قريب من الحد" in out
+    assert "CVN" in out and "1A2B3C4D" in out
+
+
+def test_cli_lookup_shows_checklist(capsys) -> None:
+    assert main(["lookup", "P0300"]) == 0
+    out = capsys.readouterr().out
+    assert "قائمة فحص الإطار المجمد" in out
+    assert "PID 0C" in out
