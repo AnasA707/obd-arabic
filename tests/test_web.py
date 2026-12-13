@@ -129,6 +129,21 @@ def test_creative_web_features() -> None:
         "wallProgressImport", "wallImportSummary", "wallImportBtn",
         "استيراد تقدم الجدار",
         "wallCompare", "wallCompareText", "مقارنة الجدارين",
+        "wallCompareShareText", "posterWallCompareData",
+        "wallCompareShareBtn", "wallComparePosterBtn",
+        "مشاركة مقارنة الجدارين", "طباعة ملصق مقارنة الجدارين",
+        "wallCompareHistoryAdd", "wallCompareHistoryText",
+        "wallHistoryBtn", "سجل مقارنات الجدارين",
+        "wallHistoryShareText", "wallHistoryClear",
+        "wallHistoryShareBtn", "wallHistoryClearBtn",
+        "مشاركة سجل المقارنات", "مسح سجل المقارنات",
+        "posterWallHistoryData", "wallHistoryPosterBtn",
+        "wallHistoryBestStreak", "wallHistoryStreakText",
+        "wallHistoryStreakBtn", "أطول سلسلة تقدم",
+        "wallHistoryStreakShareText", "posterWallStreakData",
+        "wallHistoryStreakShareBtn", "wallHistoryStreakPosterBtn",
+        "مشاركة سلسلة التقدم", "طباعة ملصق سلسلة التقدم",
+        "طباعة ملصق سجل المقارنات",
         # season standings share text
     ]:
         assert marker in html, marker
