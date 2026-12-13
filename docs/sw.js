@@ -1,6 +1,6 @@
 // OBD Arabic offline cache: the page embeds the full dataset and tools,
 // so caching these few files makes everything work without internet.
-const CACHE = "obd-arabic-875-v0.8.0";
+const CACHE = "obd-arabic-1137-v1.2.0";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
