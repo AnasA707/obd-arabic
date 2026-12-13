@@ -535,7 +535,17 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryShareBtn" type="button">مشاركة سجل مقارنات معالم السلسلة 🗂️</button>
 <button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryClearBtn" type="button">مسح سجل مقارنات معالم السلسلة 🗑️</button>
 <button class="btn" id="wallMilestoneDatesStreakMilestonesCompareHistoryPosterBtn" type="button">طباعة ملصق سجل مقارنات معالم السلسلة 🖨️</button>
-<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakBtn" type="button">أطول سلسلة تقدم بمعالم السلسلة 🔥</button></p>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakBtn" type="button">أطول سلسلة تقدم بمعالم السلسلة 🔥</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakShareBtn" type="button">مشاركة سلسلة تقدم معالم السلسلة 🔥</button>
+<button class="btn" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakPosterBtn" type="button">طباعة ملصق سلسلة تقدم معالم السلسلة 🖨️</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesBtn" type="button">معالم سلسلة تقدم معالم السلسلة 🏅</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesShareBtn" type="button">مشاركة معالم سلسلة تقدم معالم السلسلة 🏅</button>
+<button class="btn" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesPosterBtn" type="button">طباعة ملصق معالم سلسلة تقدم معالم السلسلة 🖨️</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesExportBtn" type="button">تصدير معالم سلسلة تقدم معالم السلسلة JSON ⬇️</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImportBtn" type="button">استيراد معالم سلسلة تقدم زميل JSON ⬆️</button>
+<button class="btn ghost" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareShareBtn" type="button">مشاركة مقارنة معالم سلسلة تقدم معالم السلسلة 🏅</button>
+<button class="btn" id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesComparePosterBtn" type="button">طباعة ملصق مقارنة معالم سلسلة تقدم معالم السلسلة 🖨️</button>
+<input id="wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImportFile" type="file" accept="application/json,.json" hidden></p>
 <p id="wallMsg" aria-live="polite" style="white-space:pre-line"></p>
 <h3>تحدي الأسبوع</h3>
 <div id="weeklyOut"></div>
@@ -2294,6 +2304,259 @@ function wallMilestoneDatesStreakMilestonesCompareHistoryStreakText(
       "، ولا سلسلة حالية") +
     " (أسبق في " + s.wins + " من " + s.total + " مقارنة).\n" +
     "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي.";
+}
+// --- v5.7: dates streak milestones history streak share/poster ---
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakShareText(
+    history, count) {
+  // Shareable streak summary; empty history returns "".
+  if (!wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(
+      history)) return "";
+  return wallMilestoneDatesStreakMilestonesCompareHistoryStreakText(
+      history) + "\n" + count +
+    " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+function posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakData(
+    count, history) {
+  // One-sheet printable poster of the local milestones
+  // comparison history streak. Local-only, no global
+  // ranking; decorative non-QR pattern. Empty/invalid
+  // history returns null.
+  const s =
+    wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(history);
+  if (!s) return null;
+  const base = posterData(count);
+  const features = ["🔥 أطول سلسلة تقدم: " + s.best +
+      " مقارنة متتالية كنت فيها أسبق في معالم أكثر",
+    s.current ? "⏳ سلسلتك الحالية: " + s.current +
+      " مقارنة متتالية، واصل التقدم" :
+      "⏳ لا سلسلة حالية: المقارنة التالية بداية جديدة",
+    "🏆 أسبق في " + s.wins + " من " + s.total + " مقارنة محفوظة",
+    "🏅 الأسبق تاريخا في تحقيق معلم سلسلة 3/5/10 لأول مرة يتقدم",
+    "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي",
+    count + " كودا مشروحا بالعربية، يعمل دون إنترنت"];
+  return {...base,
+    variant: "wall-milestone-dates-streak-milestones-compare-history-streak",
+    streak: s,
+    tagline: "🔥 أطول سلسلة تقدم بمعالم السلسلة: " + s.best +
+      " مقارنة متتالية",
+    features,
+    pattern: posterPattern(
+      "poster-wall-milestone-dates-streak-milestones-" +
+      "compare-history-streak-" + s.best + "-" + s.current +
+      "-" + s.wins + "-" + s.total, 12)};
+}
+// --- v5.8: milestones history streak milestones 3/5/10 ---
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history) {
+  // Milestone badges for consecutive milestones comparisons
+  // where you were ahead in more milestones, based on the
+  // best local streak, with the date each milestone was
+  // first earned (chronological scan; entries without a
+  // valid date report earnedDate ""). Pure; empty/invalid
+  // history returns null. Local-only, no global ranking.
+  const s =
+    wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(history);
+  if (!s) return null;
+  const list = (Array.isArray(history) ? history : []).filter(e =>
+    e && Number.isFinite(e.mineEarned) &&
+    Number.isFinite(e.snapEarned) && Number.isFinite(e.ahead) &&
+    Number.isFinite(e.behind));
+  const dates = {};
+  let run = 0;
+  [...list].reverse().forEach(e => {
+    run = e.ahead > e.behind ? run + 1 : 0;
+    [3, 5, 10].forEach(t => {
+      if (run === t && !(t in dates))
+        dates[t] = /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") ?
+          e.date : "";
+    });
+  });
+  return [3, 5, 10].map(target => ({target,
+    label: "سلسلة تقدم معالم " + target + " متتالية",
+    earned: s.best >= target,
+    earnedDate: s.best >= target ? (dates[target] || "") : "",
+    remaining: Math.max(0, target - s.best),
+    countdown: s.best >= target ? 0 :
+      Math.max(0, target - s.current)}));
+}
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText(history) {
+  const list = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history);
+  if (!list)
+    return "🏅 لا معالم سلسلة تقدم معالم بعد: استورد " +
+      "ملف معالم سلسلة أسبقية زميل وستُحفظ المقارنة " +
+      "في سجلك المحلي وتبدأ سلسلتك.";
+  const s =
+    wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(history);
+  const lines = list.map(m => (m.earned ? "🏅 " : "🔒 ") +
+    m.label + (m.earned ? wallMilestoneEarnedSuffix(m) :
+      " — باقي " + m.remaining + " تقدم متتالٍ لأطول سلسلة" +
+      (m.countdown ? "، ومن سلسلتك الحالية " + s.current +
+        " باقي " + m.countdown : "")));
+  const next = list.find(m => !m.earned);
+  return "🏅 معالم سلسلة التقدم في سجل مقارنات معالم " +
+    "سلسلة الأسبقية (أطول سلسلة " + s.best +
+    "، الحالية " + s.current + "):\n" +
+    lines.join("\n") + "\n" +
+    (next ? "⏳ المعلم القادم: " + next.label + " — باقي " +
+      next.countdown + " تقدم متتالٍ من سلسلتك الحالية.\n" :
+      "🎉 حققت كل معالم سلسلة تقدم معالم السلسلة.\n") +
+    "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي.";
+}
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesShareText(history, count) {
+  // Shareable milestones summary; empty history returns "".
+  if (!wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history)) return "";
+  return wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText(history) + "\n" +
+    count + " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+function posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesData(
+    count, history) {
+  // One-sheet printable milestones poster. Local-only, no
+  // global ranking; decorative non-QR pattern. Empty or
+  // invalid history returns null.
+  const list = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history);
+  if (!list) return null;
+  const s =
+    wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(history);
+  const earned = list.filter(m => m.earned).length;
+  const base = posterData(count);
+  const features = list.map(m => (m.earned ? "🏅 " : "🔒 ") +
+      m.label + (m.earned ? wallMilestoneEarnedSuffix(m) :
+        " — باقي " + m.remaining + " تقدم متتالٍ"))
+    .concat(["🔥 أطول سلسلة تقدم: " + s.best +
+        " مقارنة متتالية، والحالية " + s.current,
+      "🏅 الأسبق تاريخا في تحقيق المعلم لأول مرة يتقدم",
+      "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي",
+      count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]);
+  return {...base,
+    variant: "wall-milestone-dates-streak-milestones-compare-history-streak-milestones",
+    milestones: list,
+    tagline: "🏅 معالم سلسلة تقدم معالم السلسلة: " + earned +
+      " من 3 محققة (3/5/10)",
+    features,
+    pattern: posterPattern(
+      "poster-wall-milestone-dates-streak-milestones-" +
+      "compare-history-streak-milestones-" +
+      earned + "-" + s.best + "-" + s.current, 12)};
+}
+// --- v5.9: milestones history streak milestones export/import/compare ---
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesExport(history, count, dateStr) {
+  // Downloadable JSON of 3/5/10 milestones-history streak
+  // milestones. Pure; empty/invalid history returns "".
+  // Missing earning dates stay "" with dateRecorded false,
+  // never invented.
+  const list = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history);
+  if (!list) return "";
+  const st = wallMilestoneDatesStreakMilestonesCompareHistoryBestStreak(history);
+  return JSON.stringify({app: "obd-arabic",
+    kind: "wall-milestone-dates-streak-milestones-compare-history-streak-milestones",
+    exported: dateStr || "", codes: count, localOnly: true,
+    bestStreak: st.best, currentStreak: st.current,
+    wins: st.wins, comparisons: st.total,
+    earned: list.filter(m => m.earned).length, total: 3,
+    milestones: list.map(m => ({target: m.target,
+      label: m.label, earned: !!m.earned,
+      earnedDate: m.earned ? (m.earnedDate || "") : "",
+      dateRecorded: !!(m.earned && m.earnedDate),
+      remaining: m.remaining, countdown: m.countdown}))}, null, 2);
+}
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImport(text) {
+  // Validate an exported milestones-history streak
+  // milestones JSON file. Pure; foreign/invalid files
+  // return null. Earned counts recomputed; dates never
+  // invented. Read-only.
+  let o; try { o = JSON.parse(text); } catch (e) { return null; }
+  if (!o || o.app !== "obd-arabic" ||
+      o.kind !== "wall-milestone-dates-streak-milestones-compare-history-streak-milestones" ||
+      o.localOnly !== true || !Array.isArray(o.milestones))
+    return null;
+  const byTarget = {};
+  o.milestones.forEach(m => {
+    if (m && [3, 5, 10].includes(m.target)) byTarget[m.target] = m;
+  });
+  if (![3, 5, 10].every(x => byTarget[x])) return null;
+  const milestones = [3, 5, 10].map(target => {
+    const m = byTarget[target];
+    const date = (typeof m.earnedDate === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(m.earnedDate)) ? m.earnedDate : "";
+    return {target, label: "سلسلة تقدم معالم " + target + " متتالية",
+      earned: !!m.earned, earnedDate: m.earned ? date : "",
+      dateRecorded: !!(m.earned && date),
+      remaining: Math.max(0, Number(m.remaining) || 0),
+      countdown: Math.max(0, Number(m.countdown) || 0)};
+  });
+  return {exported: typeof o.exported === "string" ? o.exported : "",
+    bestStreak: Math.max(0, Number(o.bestStreak) || 0),
+    currentStreak: Math.max(0, Number(o.currentStreak) || 0),
+    earned: milestones.filter(m => m.earned).length, total: 3,
+    milestones};
+}
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareText(history, snap) {
+  // Side-by-side milestones-history streak milestones vs
+  // classmate. Earlier first-earning date wins; missing
+  // dates stated, never invented. Local-only, progress
+  // and history untouched.
+  if (!snap) return "";
+  const mine = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history);
+  const lines = snap.milestones.map((m, i) => {
+    const a = mine ? mine[i] : null;
+    const mineTxt = !a ? "لا سجل بعد" : a.earned ?
+      (a.earnedDate || "محققة (تاريخ غير مسجل)") :
+      "لم تُحقق (باقي " + a.remaining + ")";
+    const theirTxt = m.earned ?
+      (m.earnedDate || "محققة (تاريخ غير مسجل)") :
+      "لم تُحقق (باقي " + m.remaining + ")";
+    let verdict = "تعادل 🤝";
+    if (a && a.earned && m.earned && a.earnedDate && m.earnedDate)
+      verdict = a.earnedDate < m.earnedDate ? "أنت أسبق 🏆" :
+        a.earnedDate > m.earnedDate ? "زميلك أسبق 🏆" : verdict;
+    else if ((a && a.earned) !== m.earned)
+      verdict = (a && a.earned) ? "أنت أسبق 🏆" : "زميلك أسبق 🏆";
+    return "🏅 " + m.label + ": أنت " + mineTxt +
+      " | زميلك " + theirTxt + " — " + verdict;
+  });
+  const mineEarned = mine ? mine.filter(m => m.earned).length : 0;
+  return "🏅 مقارنة معالم سلسلة تقدم معالم السلسلة جنبا إلى جنب:\n" +
+    "معالم محققة: أنت " + mineEarned + " من 3 | زميلك " +
+    snap.earned + " من 3\n" + lines.join("\n") +
+    "\nمقارنة محلية للعرض فقط، لا ترتيب عالمي، " +
+    "ولم يُمس تقدمك أو سجل مقارناتك.";
+}
+// --- v6.0: milestones compare share text + poster ---
+function wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareShareText(history, snap, count) {
+  // Shareable side-by-side comparison; no imported snapshot
+  // returns "" so the handler can ask for an import first.
+  // Missing dates stated, never invented. Local-only.
+  if (!snap) return "";
+  return wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareText(history, snap) +
+    "\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+function posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareData(
+    count, history, snap) {
+  // One-sheet printable comparison poster. Local-only, no
+  // global ranking; decorative non-QR pattern. No imported
+  // snapshot returns null.
+  if (!snap) return null;
+  const mine = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestones(history);
+  const mineEarned = mine ? mine.filter(m => m.earned).length : 0;
+  const lines = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareText(history, snap)
+    .split("\n").slice(2, 5);
+  const base = posterData(count);
+  const features = lines.concat([
+    "🏅 الأسبق تاريخا في تحقيق المعلم لأول مرة يتقدم",
+    "مقارنة محلية للعرض فقط، لا ترتيب عالمي، ولم يُمس تقدمك",
+    count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]);
+  return {...base,
+    variant: "wall-milestone-dates-streak-milestones-compare-history-streak-milestones-compare",
+    milestones: snap.milestones,
+    tagline: "🏅 مقارنة معالم سلسلة تقدم معالم السلسلة: أنت " +
+      mineEarned + " من 3 | زميلك " + snap.earned + " من 3",
+    features,
+    pattern: posterPattern(
+      "poster-wall-milestone-dates-streak-milestones-" +
+      "compare-history-streak-milestones-compare-" +
+      mineEarned + "-" + snap.earned, 12)};
 }
 function wallStreakMilestonesText(history) {
   const list = wallStreakMilestones(history);
@@ -4982,6 +5245,168 @@ $("wallMilestoneDatesStreakMilestonesCompareHistoryStreakBtn")
     wallMilestoneDatesStreakMilestonesCompareHistoryStreakText(
       store.get("obd-dates-streak-milestones-compare-history", []));
 };
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakShareBtn")
+  .onclick = () => {
+  const text =
+    wallMilestoneDatesStreakMilestonesCompareHistoryStreakShareText(
+      store.get("obd-dates-streak-milestones-compare-history", []),
+      DATA.length);
+  if (!text) {
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakText([]);
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent =
+        "نُسخ نص سلسلة تقدم معالم السلسلة ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakPosterBtn")
+  .onclick = () => {
+  const poster =
+    posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakData(
+      DATA.length,
+      store.get("obd-dates-streak-milestones-compare-history", []));
+  if (!poster) {
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakText([]);
+    return;
+  }
+  printPoster(poster);
+};
+let lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare = null;
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesBtn")
+  .onclick = () => {
+  $("wallMsg").textContent =
+    wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText(
+      store.get("obd-dates-streak-milestones-compare-history", []));
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesShareBtn")
+  .onclick = () => {
+  const text =
+    wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesShareText(
+      store.get("obd-dates-streak-milestones-compare-history", []),
+      DATA.length);
+  if (!text) {
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText([]);
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent =
+        "نُسخ نص معالم سلسلة تقدم معالم السلسلة ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesPosterBtn")
+  .onclick = () => {
+  const poster =
+    posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesData(
+      DATA.length,
+      store.get("obd-dates-streak-milestones-compare-history", []));
+  if (!poster) {
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText([]);
+    return;
+  }
+  printPoster(poster);
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesExportBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const text = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesExport(
+    store.get("obd-dates-streak-milestones-compare-history", []),
+    DATA.length, today);
+  if (!text) {
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesText([]);
+    return;
+  }
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text],
+      {type: "application/json"}));
+    a.download = "obd-arabic-milestones-history-streak-milestones-" +
+      today + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    $("wallMsg").textContent =
+      "نُزّل ملف معالم سلسلة تقدم معالم السلسلة JSON ✓ محلي فقط، لا ترتيب عالمي.";
+  } catch (e) { $("wallMsg").textContent = text; }
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImportBtn").onclick = () => {
+  $("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImportFile").click();
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImportFile").onchange = (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const snap = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesImport(
+      reader.result);
+    if (!snap) {
+      $("wallMsg").textContent =
+        "ملف غير صالح: اختر ملف معالم سلسلة تقدم معالم السلسلة JSON صدّره زميلك من OBD Arabic.";
+      return;
+    }
+    lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare = {
+      history: store.get("obd-dates-streak-milestones-compare-history", []),
+      snap};
+    $("wallMsg").textContent =
+      wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareText(
+        lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare.history,
+        snap);
+  };
+  reader.onerror = () => {
+    $("wallMsg").textContent = "تعذرت قراءة الملف؛ حاول مجددا.";
+  };
+  reader.readAsText(file);
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareShareBtn").onclick = () => {
+  if (!lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare) {
+    $("wallMsg").textContent =
+      "استورد أولا ملف معالم سلسلة تقدم زميل JSON لتظهر المقارنة هنا، ثم شاركها.";
+    return;
+  }
+  const text = wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareShareText(
+    lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare.history,
+    lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare.snap,
+    DATA.length);
+  if (!text) {
+    $("wallMsg").textContent =
+      "استورد أولا ملف معالم سلسلة تقدم زميل JSON لتظهر المقارنة هنا، ثم شاركها.";
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent =
+        "نُسخ نص مقارنة معالم سلسلة تقدم معالم السلسلة ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesComparePosterBtn").onclick = () => {
+  if (!lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare) {
+    $("wallMsg").textContent =
+      "استورد أولا ملف معالم سلسلة تقدم زميل JSON لتظهر المقارنة هنا، ثم اطبع ملصقها.";
+    return;
+  }
+  const poster =
+    posterWallMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompareData(
+      DATA.length,
+      lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare.history,
+      lastMilestoneDatesStreakMilestonesCompareHistoryStreakMilestonesCompare.snap);
+  if (!poster) {
+    $("wallMsg").textContent =
+      "استورد أولا ملف معالم سلسلة تقدم زميل JSON لتظهر المقارنة هنا، ثم اطبع ملصقها.";
+    return;
+  }
+  printPoster(poster);
+};
 $("hallPosterBtn").onclick = () => {
   const today = new Date().toISOString().slice(0, 10);
   const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
@@ -5817,7 +6242,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v5.6.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v6.0.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
