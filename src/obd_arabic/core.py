@@ -53,6 +53,23 @@ def load_codes() -> tuple[CodeRecord, ...]:
     return tuple(records)
 
 
+@lru_cache(maxsize=1)
+def load_checklists() -> tuple[CodeRecord, ...]:
+    """Per-code freeze-frame/live-data checklists for high-frequency codes."""
+    resource = resources.files("obd_arabic").joinpath("data/checklists.json")
+    with resource.open(encoding="utf-8") as handle:
+        return tuple(json.load(handle))
+
+
+def lookup_checklist(code: str) -> CodeRecord | None:
+    """Return the freeze-frame checklist for ``code``, or ``None``."""
+    wanted = normalise_code(code)
+    for item in load_checklists():
+        if item["code"] == wanted:
+            return item
+    return None
+
+
 def lookup_code(code: str, records: tuple[CodeRecord, ...] | None = None) -> CodeRecord | None:
     """Return the record for an exact code, or ``None`` if not in the dataset."""
     wanted = normalise_code(code)

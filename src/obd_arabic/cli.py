@@ -9,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 
+from .elm327 import analyse_log, parse_elm327
 from .core import (
     SEVERITY_AR,
     SYSTEMS_AR,
@@ -17,6 +18,7 @@ from .core import (
     known_systems,
     cooccurrence_hints,
     load_codes,
+    lookup_checklist,
     make_quiz,
     lookup_code,
     normalise_code,
@@ -42,6 +44,20 @@ def format_record(record: dict) -> str:
         "  فحوصات أولية مقترحة:",
         *[f"    - {check}" for check in record["suggested_first_checks"]],
     ]
+    return "\n".join(lines)
+
+
+def format_checklist(item: dict) -> str:
+    lines = [f"قائمة فحص الإطار المجمد والبيانات الحية لـ{item['code']}:"]
+    for entry in item["record_pids"]:
+        lines.append(
+            f"  - سجل PID {entry['pid']} ({entry['name_ar']}): {entry['why_ar']}؛ "
+            f"{entry['interpret_ar']}"
+        )
+    lines.append("  خطوات مقترحة:")
+    lines.extend(f"    {i}. {step}" for i, step in enumerate(item["steps_ar"], 1))
+    lines.append("  فخاخ شائعة:")
+    lines.extend(f"    - {trap}" for trap in item["traps_ar"])
     return "\n".join(lines)
 
 
@@ -104,7 +120,190 @@ def build_parser() -> argparse.ArgumentParser:
         "--answers",
         help="إجابات غير تفاعلية مفصولة بفواصل مثل 1,3,2,4,1 (للاختبار والتصحيح الآلي)",
     )
+
+    decode = sub.add_parser(
+        "decode",
+        help="فك ردود ELM327 الخام: أكواد، بيانات حية، إطار مجمد، جاهزية، نتائج مراقبات Mode 06، VIN/CAL ID/CVN، أو ملف سجل كامل",
+    )
+    decode.add_argument(
+        "response",
+        nargs="*",
+        help='سطور الرد كما طبعها المحول، مثل "43 03 00 01 71" و"41 0C 1A F8"؛ '
+        "بدونها أو مع - يقرأ من الإدخال القياسي",
+    )
+    decode.add_argument("--json", action="store_true", help="إخراج بصيغة JSON")
+    decode.add_argument(
+        "--file",
+        metavar="LOG",
+        help="تحليل ملف سجل ELM327 كامل وتلخيصه (أكواد، نطاقات PID، أخطاء المحول)",
+    )
+    decode.add_argument(
+        "--show-vin",
+        action="store_true",
+        help="إظهار رقم الهيكل VIN كاملا محليا (افتراضيا يخفى؛ لا تشاركه علنا)",
+    )
     return parser
+
+
+_DTC_KIND_AR = {
+    "stored": "مخزن (Mode 03)",
+    "pending": "معلق لم يؤكد بعد (Mode 07)",
+    "permanent": "دائم لا يمسح يدويا (Mode 0A)",
+}
+
+
+def format_decoded(result: dict, show_vin: bool = False) -> str:
+    """Render a parse_elm327() result with Arabic labels."""
+    lines: list[str] = []
+    if result["dtcs"]:
+        lines.append("أكواد الأعطال المفكوكة:")
+        for entry in result["dtcs"]:
+            record = lookup_code(entry["code"])
+            kind_ar = _DTC_KIND_AR.get(entry["kind"], entry["kind"])
+            if record is not None:
+                lines.append(f"  {entry['code']} [{kind_ar}] — {record['title_ar']}")
+            else:
+                lines.append(
+                    f"  {entry['code']} [{kind_ar}] — غير موجود في قاعدة البيانات الحالية؛ "
+                    "قد يكون خاصا بالصانع، راجع دليل الصيانة."
+                )
+    if result["pids"]:
+        lines.append("البيانات الحية المفكوكة (Mode 01):")
+        for pid in result["pids"]:
+            line = f"  {pid['name_ar']}: {pid['value']} {pid['unit']} (PID {pid['pid']})"
+            if "fuel_trim_percent" in pid:
+                line += f" | تصحيح وقود مرتبط: {pid['fuel_trim_percent']} %"
+            lines.append(line)
+    freeze = result.get("freeze_frame")
+    if freeze:
+        lines.append(f"الإطار المجمد (Mode 02، إطار {freeze['frame']}):")
+        if freeze.get("dtc"):
+            record = lookup_code(freeze["dtc"])
+            title = f" — {record['title_ar']}" if record else ""
+            lines.append(f"  الكود المرتبط بالإطار المجمد: {freeze['dtc']}{title}")
+        else:
+            lines.append("  لا كود مرتبط بالإطار المجمد (PID 02 = 0000).")
+        for pid in freeze.get("pids", []):
+            lines.append(
+                f"  {pid['name_ar']}: {pid['value']} {pid['unit']} (PID {pid['pid']})"
+            )
+        if freeze.get("readiness"):
+            lines.extend(_format_readiness(freeze["readiness"]))
+    if result.get("readiness"):
+        lines.extend(_format_readiness(result["readiness"]))
+    if result.get("mode06"):
+        lines.append("نتائج اختبارات المراقبات (Mode 06):")
+        for test in result["mode06"]:
+            lines.append(
+                f"  {test['monitor_ar']} — {test['test_ar']}: {test['status_ar']}"
+            )
+            if test["value"] is not None:
+                unit = f" {test['unit']}" if test["unit"] else ""
+                lines.append(
+                    f"    القيمة: {test['value']}{unit} | الحد الأدنى: {test['minimum']}{unit} "
+                    f"| الحد الأقصى: {test['maximum']}{unit}"
+                    + (f" | هامش متبق: {test['margin_percent']}%" if test["margin_percent"] is not None else "")
+                )
+            else:
+                lines.append(
+                    f"    قيمة خام: {test['raw_value']} | حد خام أدنى: {test['raw_minimum']} "
+                    f"| حد خام أقصى: {test['raw_maximum']} (بلا وحدة قياسية معروفة)"
+                )
+        lines.append(
+            "  ملاحظة: حدود واختبارات كثيرة معرفة من الصانع؛ لا تقارن القيم بين مركبات مختلفة."
+        )
+    if result.get("supported_mids"):
+        lines.append(
+            "مراقبات Mode 06 المدعومة (MID): " + ", ".join(result["supported_mids"])
+        )
+    if result.get("calibration_ids"):
+        lines.append("معرفات المعايرة (CAL ID، Mode 09): " + ", ".join(result["calibration_ids"]))
+    if result.get("cvns"):
+        lines.append(
+            "أرقام التحقق من المعايرة (CVN، Mode 09): " + ", ".join(result["cvns"])
+            + " — تقارن بمرجع الصانع لمعايرتك، لا برقم عالمي."
+        )
+    if result.get("vin"):
+        shown = result["vin"] if show_vin else result["vin_masked"]
+        lines.append(f"رقم الهيكل (VIN، Mode 09): {shown}")
+        lines.append(
+            "  خصوصية: رقم الهيكل معرف خاص بمركبتك؛ لا تشاركه كاملا علنا "
+            "في المنتديات أو لقطات الشاشة."
+        )
+    if result["adapter_voltage"] is not None:
+        lines.append(f"جهد المحول/البطارية (ATRV): {result['adapter_voltage']} V")
+    for message in result["messages"]:
+        lines.append(f"رسالة المحول: {message}")
+    for line in result["unparsed"]:
+        lines.append(f"سطر لم يفهم: {line}")
+    return "\n".join(lines)
+
+
+
+def _format_readiness(readiness: dict) -> list[str]:
+    lines = [
+        "حالة الجاهزية والمراقبات (Readiness، PID 01):",
+        f"  {readiness['mil_ar']} | عدد الأكواد المخزنة: {readiness['dtc_count']} | "
+        f"{readiness['ignition_type_ar']}",
+        f"  المراقبات المدعومة: {readiness['supported_count']}، "
+        f"المكتملة: {readiness['complete_count']}، "
+        f"غير المكتملة: {readiness['incomplete_count']}",
+    ]
+    for monitor in readiness["monitors"]:
+        if monitor["supported"]:
+            lines.append(f"    - {monitor['name_ar']}: {monitor['status_ar']}")
+    return lines
+
+
+def format_log_summary(summary: dict) -> str:
+    """Render an analyse_log() summary with Arabic labels."""
+    lines = [f"ملخص سجل ELM327 ({summary['lines']} سطرا):"]
+    if summary["dtcs"]:
+        lines.append("أكواد الأعطال:")
+        for entry in summary["dtcs"]:
+            record = lookup_code(entry["code"])
+            kind_ar = _DTC_KIND_AR.get(entry["kind"], entry["kind"])
+            title = record["title_ar"] if record else "غير موجود في قاعدة البيانات الحالية"
+            lines.append(f"  {entry['code']} [{kind_ar}] — {title}")
+    else:
+        lines.append("أكواد الأعطال: لا أكواد مفكوكة في السجل.")
+    if summary["freeze_frame_dtc"]:
+        lines.append(f"كود الإطار المجمد المرتبط: {summary['freeze_frame_dtc']}")
+    if summary["pid_ranges"]:
+        lines.append("نطاقات البيانات الحية:")
+        for entry in summary["pid_ranges"]:
+            lines.append(
+                f"  {entry['name_ar']} (PID {entry['pid']}): "
+                f"{entry['min']}–{entry['max']} {entry['unit']} "
+                f"({entry['count']} قراءة)"
+            )
+    if summary.get("mode06"):
+        counts = summary["mode06_counts"]
+        lines.append(
+            f"نتائج Mode 06: {counts['total']} اختبارا "
+            f"({counts['passed']} ناجح، {counts['failed']} راسب، {counts['not_run']} لم يكتمل)"
+        )
+        for test in summary["mode06"]:
+            if test["passed"] is not True:
+                lines.append(f"  {test['monitor_ar']} — {test['test_ar']}: {test['status_ar']}")
+    if summary.get("calibration_ids"):
+        lines.append("معرفات المعايرة (CAL ID): " + ", ".join(summary["calibration_ids"]))
+    if summary.get("cvns"):
+        lines.append("أرقام التحقق من المعايرة (CVN): " + ", ".join(summary["cvns"]))
+    if summary["readiness"]:
+        lines.extend(_format_readiness(summary["readiness"]))
+    if summary["adapter_voltage"] is not None:
+        lines.append(f"جهد المحول/البطارية (ATRV): {summary['adapter_voltage']} V")
+    if summary["vin_masked"]:
+        lines.append(
+            f"رقم الهيكل (VIN) مخفيا: {summary['vin_masked']} "
+            "(لا تشارك الرقم الكامل علنا)"
+        )
+    for error in summary["adapter_errors"]:
+        lines.append(f"خطأ/رسالة محول: {error}")
+    if summary["unparsed_count"]:
+        lines.append(f"سطور لم تفهم: {summary['unparsed_count']}")
+    return "\n".join(lines)
 
 
 def dataset_stats() -> dict:
@@ -170,6 +369,12 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             records.append(record)
         _emit(records, parsed.json)
+        if not parsed.json:
+            for record in records:
+                checklist = lookup_checklist(record["code"])
+                if checklist is not None:
+                    print()
+                    print(format_checklist(checklist))
         if not parsed.json and len(records) > 1:
             hints = cooccurrence_hints([r["code"] for r in records])
             if hints:
@@ -292,6 +497,77 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print(f"النتيجة: {score} من {len(questions)}")
         return 0
+
+    if parsed.command == "decode":
+        if parsed.file and parsed.response:
+            print("اختر إما --file أو ردودا ملصقة، لا كليهما.", file=sys.stderr)
+            return 2
+        if parsed.file:
+            try:
+                text = Path(parsed.file).read_text(encoding="utf-8", errors="replace")
+            except OSError as exc:
+                print(f"تعذر قراءة ملف السجل: {exc}", file=sys.stderr)
+                return 2
+            if not text.strip():
+                print("ملف السجل فارغ.", file=sys.stderr)
+                return 2
+            summary = analyse_log(text)
+            if parsed.show_vin:
+                summary = {**summary, "vin": parse_elm327(text)["vin"]}
+            if parsed.json:
+                print(json.dumps(summary, ensure_ascii=False, indent=2))
+            else:
+                print(format_log_summary(summary))
+                if parsed.show_vin and summary.get("vin"):
+                    print(f"رقم الهيكل الكامل (محليا فقط): {summary['vin']}")
+                print()
+                print(DISCLAIMER)
+            decoded_anything = bool(
+                summary["dtcs"] or summary["pid_ranges"] or summary["readiness"]
+                or summary["freeze_frame_dtc"] or summary["vin_masked"]
+                or summary.get("mode06") or summary.get("calibration_ids")
+                or summary.get("cvns") or summary.get("supported_mids")
+                or summary["adapter_voltage"] is not None
+            )
+            return 0 if decoded_anything else 1
+        if not parsed.response or parsed.response == ["-"]:
+            text = sys.stdin.read()
+        else:
+            text = "\n".join(parsed.response)
+        if not text.strip():
+            print(
+                'لا إدخال. الصق ردود المحول، مثال: obd-arabic decode "43 03 00 01 71" "41 0C 1A F8"',
+                file=sys.stderr,
+            )
+            return 2
+        result = parse_elm327(text)
+        if parsed.json:
+            enriched = dict(result)
+            if not parsed.show_vin:
+                enriched["vin"] = None  # masked by default; see vin_masked
+            enriched["dtcs"] = [
+                {**entry, "record": lookup_code(entry["code"])} for entry in result["dtcs"]
+            ]
+            print(json.dumps(enriched, ensure_ascii=False, indent=2))
+        else:
+            print(format_decoded(result, show_vin=parsed.show_vin))
+            known = [entry["code"] for entry in result["dtcs"] if lookup_code(entry["code"])]
+            if len(known) > 1:
+                hints = cooccurrence_hints(known)
+                if hints:
+                    print()
+                    print("تلميحات سبب مشترك محتمل:")
+                    for hint in hints:
+                        print(f"  - {hint}")
+            print()
+            print(DISCLAIMER)
+        decoded_anything = bool(
+            result["dtcs"] or result["pids"] or result["adapter_voltage"] is not None
+            or result["readiness"] or result["freeze_frame"] or result["vin"]
+            or result.get("mode06") or result.get("calibration_ids")
+            or result.get("cvns") or result.get("supported_mids")
+        )
+        return 0 if decoded_anything else 1
 
     parser.print_help()
     return 0
