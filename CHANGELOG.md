@@ -6,6 +6,159 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-12-14
+
+### Added
+
+- Milestone dates history best streak: "أطول سلسلة أسبقية
+  بالتواريخ" shows the longest run of consecutive local
+  milestone-dates comparisons where you were ahead in more
+  milestones than your classmate, plus the current run and
+  wins of total; the streak is also highlighted in the
+  history text, its share text, and its printable poster.
+  Pure `wallMilestoneDatesHistoryBestStreak` /
+  `wallMilestoneDatesHistoryStreakText`; an empty history
+  explains how to start. Local-only, no global ranking,
+  progress/history untouched.
+- 80 codes P2092-P2095 and P2100-P2175 (3870 -> 3950;
+  P2096-P2099 already existed and were skipped):
+  camshaft position actuator A/B control bank 2
+  (P2092-P2095), throttle actuator motor, forced
+  idle/shutdown/limited-power/limited-RPM protection,
+  control module, stuck open (critical) / stuck closed,
+  sensor minimum/maximum stop performance, motor current
+  and throttle body range (P2100-P2119), throttle/pedal
+  position sensors D/E/F and A-F voltage correlations
+  (P2120-P2140), EGR throttle/vent control
+  (P2141-P2145), fuel injector group A-D supply voltage
+  (P2146-P2157), vehicle speed sensor B and A/B
+  correlation (P2158-P2162), exhaust pressure regulator
+  vent (P2169-P2171), and sudden/steady high/low airflow
+  (P2172-P2175, sudden high airflow critical), with
+  stuck-throttle, hot-exhaust, and pressurised-fuel
+  safety caveats.
+
+## [4.8.0] - 2026-12-14
+
+### Added
+
+- Milestone dates compare history poster: "طباعة ملصق سجل
+  مقارنات التواريخ" prints the local history of the last 20
+  milestone-dates comparisons as a one-sheet poster (overall
+  ahead/behind/tied milestone totals plus the latest 8
+  comparisons, decorative non-QR pattern). Pure
+  `posterWallMilestoneDatesHistoryData`; an empty history
+  explains how to start. Local-only, no global ranking,
+  progress/history untouched.
+- 80 codes P2009-P2091 (3790 -> 3870, skipping P2072-P2074
+  whose generic definitions conflict between references):
+  intake manifold runner control/position circuits both banks
+  (P2009-P2023), EVAP fuel vapor temperature sensor
+  (P2024-P2028), fuel fired heater (P2029-P2030), exhaust
+  gas temperature sensors (P2031-P2036, P2080-P2087),
+  reductant (AdBlue) pressure/temperature sensors, injectors,
+  air pump and supply control (P2037-P2064), fuel level
+  sensor B (P2065-P2069), intake manifold tuning valve and
+  its position sensor (P2070-P2071, P2075-P2079), and
+  camshaft position actuator control bank 1 (P2088-P2091),
+  with aftertreatment/AdBlue and hot-exhaust safety caveats.
+
+## [4.7.0] - 2026-12-14
+
+### Added
+
+- Milestone dates compare history: importing a classmate's
+  milestone-dates JSON now also saves the comparison to a
+  local history (newest first, capped at 20) with a saved-
+  count confirmation. "سجل مقارنات تواريخ المعالم" lists
+  past comparisons (date, earned milestones each side,
+  ahead/behind/tied per milestone) with an overall summary;
+  share text and confirmed clear buttons beside it; the
+  history is included in progress export/import/reset.
+  Pure `wallMilestoneDatesHistoryAdd` /
+  `wallMilestoneDatesHistoryText` /
+  `wallMilestoneDatesHistoryShareText` /
+  `wallMilestoneDatesHistoryClear`. Local-only, no global
+  ranking, progress untouched.
+- 80 codes (3710 -> 3790): hybrid/EV battery modules
+  186-256 performance P0FB9-P0FFF, completing the
+  sequential module allocation that started at module 1
+  (P0F00); P1xxx codes are manufacturer-specific and are
+  not added as generic. Plus documented generic
+  P2000-P2008 (NOx adsorber and particulate filter
+  efficiency below threshold both banks, intake manifold
+  runner control stuck open/closed both banks and circuit
+  open bank 1), with HV and aftertreatment safety caveats.
+
+## [4.6.0] - 2026-12-14
+
+### Added
+
+- Milestone dates compare share/poster: after importing a
+  classmate's milestone-dates JSON, "مشاركة مقارنة تواريخ
+  المعالم" shares the side-by-side first-earning-date
+  comparison (3/5/10 milestones, earlier date wins) with
+  site URL and code count, and "طباعة ملصق مقارنة تواريخ
+  المعالم" prints it as a one-sheet poster (decorative
+  non-QR pattern). Pure
+  `wallMilestoneDatesCompareShareText` /
+  `posterWallMilestoneDatesCompareData`; pressing either
+  before an import explains how to start. Local-only, no
+  global ranking, progress/history untouched.
+- 80 codes P0F69-P0FB8 (3630 -> 3710, no skips): hybrid/EV
+  battery modules 106-185 performance, continuing the
+  sequential module allocation from modules 1-105, with HV
+  caveats (compare module voltage/capacity/temperature
+  live against the rest of the pack before any verdict).
+
+## [4.5.0] - 2026-12-14
+
+### Added
+
+- Milestone dates import/compare: "استيراد تواريخ معالم
+  زميل JSON" validates a classmate's exported milestone-
+  dates file (foreign/invalid files rejected, earned counts
+  recomputed, missing dates never invented) and compares
+  first-earning dates of the 3/5/10 streak milestones side
+  by side (earlier date wins, locked remaining wins shown).
+  Pure `wallMilestoneDatesImport` /
+  `wallMilestoneDatesCompareText`; read-only, local-only,
+  no global ranking, progress/history untouched.
+- 80 codes P0F19-P0F68 (3550 -> 3630, no skips): hybrid/EV
+  battery modules 26-105 performance, continuing the
+  sequential module allocation from modules 1-25, with HV
+  caveats (compare module voltage/capacity/temperature
+  live against the rest of the pack before any verdict).
+
+## [4.4.0] - 2026-12-14
+
+### Added
+
+- Milestone dates JSON export: "تصدير تواريخ المعالم
+  JSON" downloads a local JSON file with the
+  first-earning date of each 3/5/10 streak milestone
+  (earned/locked, remaining wins, best/current streak,
+  wins of comparisons; missing dates exported as empty
+  with `dateRecorded: false`, never invented). Pure
+  `wallMilestoneDatesExport`; empty history explains how
+  to start instead of downloading. Local-only, no global
+  ranking, progress/history untouched.
+- 80 codes P0EC9-P0F18 (3470 -> 3550, no skips):
+  refrigerant distribution valve A stuck open and
+  valve B stuck/control/over-temperature, battery
+  temperature and voltage multiple-sensor correlation,
+  hybrid battery E/F voltage, generator phase X/Y/Z
+  current, battery pack B-F deterioration, charger
+  coupler temperature sensor B and coupler temperature
+  too high (critical: stop charging), battery energy
+  control module B, discharge performance, drive motor
+  A control module and motor C over-temperature
+  (critical), coupler unlock disabled with high voltage
+  present (critical: never force the coupler), drive
+  motor C temperature sensor, charger input voltage
+  sensors B/C, serial data gateway MIL request, and
+  battery modules 1-25 performance, with HV caveats.
+
 ## [4.3.0] - 2026-12-14
 
 ### Added
