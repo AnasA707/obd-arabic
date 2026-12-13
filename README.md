@@ -3,33 +3,38 @@
 [![CI](https://github.com/AnasA707/obd-arabic/actions/workflows/ci.yml/badge.svg)](https://github.com/AnasA707/obd-arabic/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
-[![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-orange.svg)](CHANGELOG.md)
+[![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-orange.svg)](CHANGELOG.md)
 
 **لماذا؟** أغلب مراجع أكواد الأعطال بالإنجليزية، فيضطر طالب وفني السيارات
 الناطق بالعربية لفك اللغة قبل تعلم التشخيص نفسه. هذا المشروع يخدم التعليم
 الفني العربي والورش المستقلة الناطقة بالعربية، وهي فئة كبيرة تفتقر لأدوات
 تشخيص مفتوحة بلغتها: بيانات منظمة قابلة للتحقق آليا، اختبارات وCI،
 ومصطلحات موحدة تقابل أسماء أجهزة الفحص الإنجليزية. **OBD Arabic** يشرح
-**660 كودا قياسيا شائعا** بالعربية: المعنى، النظام المتأثر، مستوى الخطورة،
+**875 كودا قياسيا شائعا** بالعربية: المعنى، النظام المتأثر، مستوى الخطورة،
 الأسباب الشائعة، والفحوصات الأولية الآمنة قبل استبدال أي قطعة — من سطر
 الأوامر أو من صفحة ويب عربية تعمل على الجوال دون إنترنت.
 
 **Why?** Most fault-code references are English-only, so Arabic-speaking
 automotive students must decode the language before learning diagnosis
-itself. OBD Arabic explains **660 common generic OBD-II codes** in Arabic —
+itself. OBD Arabic explains **875 common generic OBD-II codes** in Arabic —
 meaning, system, severity, common causes, and safe first checks — from the
 CLI or an offline Arabic web page for phones.
 
 ## المزايا
 
 - 🔎 بحث فوري بالكود أو بكلمة عربية/إنجليزية، مع تطبيع الحروف العربية في الويب
-- 🗂️ 660 كودا عبر 11 نظاما، مع تصفية حسب النظام والخطورة
+- 🗂️ 875 كودا عبر 11 نظاما، مع تصفية حسب النظام والخطورة
 - 📱 صفحة ويب عربية RTL مكتملة ذاتيا للجوال والورشة: [docs/index.html](docs/index.html)
-- 📚 10 أدلة تشخيص بالعربية ومسرد مصطلحات: [docs/guides/](docs/guides/)، [docs/glossary.md](docs/glossary.md)
+- 🧭 أدوات ويب إبداعية دون إنترنت: معالج أعراض، تحليل عدة أكواد معا، فك ردود ELM327 داخل المتصفح، اختبار مذاكرة، لوحة إحصاءات وعائلات أكواد، مفضلة وسجل، روابط مشاركة لكل كود، وتقرير تشخيصي قابل للطباعة
+- 📚 15 دليل تشخيص بالعربية ومسرد مصطلحات: [docs/guides/](docs/guides/)، [docs/glossary.md](docs/glossary.md)
 - 📤 تصدير CSV/JSON وإخراج JSON لكل الأوامر، وإحصاءات `stats`
 - 🎓 وضع مذاكرة `quiz`: اختبار اختيار من متعدد لمعاني الأكواد مع بذرة قابلة للمشاركة
 - 🛡️ أكواد هيكل وجسم (ABS/TPMS/وسائد هوائية SRS) مع تنبيهات سلامة صريحة
 - 🔗 اقتراح أكواد ذات صلة عند البحث عن كود، وورقة ورشة قابلة للطباعة: [docs/workshop-sheet.md](docs/workshop-sheet.md)
+- 🔌 فك ردود ELM327 الخام بأمر `decode`: أكواد Mode 03/07/0A، بيانات حية Mode 01، إطار مجمد Mode 02، جاهزية المراقبات PID 01، نتائج اختبارات المراقبات Mode 06 بالهامش المتبقي، ومعرف المعايرة CAL ID ورقم التحقق CVN ورقم هيكل مخفيا افتراضيا (Mode 09)، دون أي اتصال بالمركبة
+- 📋 قوائم فحص إطار مجمد وبيانات حية لأكواد شائعة (P0300، P0171/P0174، P0420، P0128، P0442/P0455، P0016) تظهر مع نتيجة البحث
+- 🧾 تحليل ملف سجل ELM327 كامل بـ`decode --file`: الأكواد، نطاقات البيانات الحية، وأخطاء المحول ملخصة بالعربية
+- 📲 صفحة الويب قابلة للتثبيت كتطبيق (PWA) وتعمل دون إنترنت بعد أول زيارة عبر GitHub Pages
 - ✅ اختبارات تحقق من البيانات وCI على Python 3.11 و3.12
 
 ## مثال سريع
@@ -120,6 +125,16 @@ obd-arabic quiz --count 5 --seed 7 --system chassis
 obd-arabic P0300 P0171   # أكواد معا: تلميحات سبب مشترك محتمل
 ```
 
+فك ردود محول ELM327 الخام الملصقة (أكواد وبيانات حية) بالعربية:
+
+```bash
+obd-arabic decode "43 03 00 01 71" "41 0C 1A F8"
+obd-arabic decode "42 02 00 03 00" "42 0C 00 1A F8"   # إطار مجمد
+obd-arabic decode "41 01 82 07 65 04"                 # جاهزية المراقبات
+obd-arabic decode --file elm327-log.txt                # ملخص سجل كامل
+cat elm327-log.txt | obd-arabic decode -
+```
+
 تصدير الأكواد إلى ملف CSV (يفتح في جداول البيانات) أو JSON، مع إمكان
 التصفية حسب النظام والخطورة:
 
@@ -133,7 +148,9 @@ obd-arabic export --format json --system cooling --output cooling.json
 صفحة بحث عربية كاملة في [docs/index.html](docs/index.html): بحث فوري بالكود أو
 الكلمة، تصفية حسب النظام والخطورة، وعرض تفاصيل كل كود مع أسبابه وفحوصاته.
 الصفحة ملف واحد مكتمل ذاتيا يعمل دون إنترنت ودون أي مكتبات خارجية، ومناسبة
-للجوال في الورشة. بعد تعديل البيانات أعد توليدها بـ:
+للجوال في الورشة. وعند نشرها عبر GitHub Pages تصبح قابلة للتثبيت كتطبيق
+(PWA) مع تخزين مؤقت للعمل دون اتصال، بفضل `docs/manifest.webmanifest`
+و`docs/sw.js` المولدين معها. بعد تعديل البيانات أعد توليدها بـ:
 
 ```bash
 python3 scripts/build_web.py
@@ -154,6 +171,10 @@ python3 scripts/build_web.py
 - [نظام أبخرة الوقود (EVAP)](docs/guides/evap.md)
 - [الوعي بسلامة الهجينة والكهربائية](docs/guides/hybrid-ev-safety.md)
 - [لماذا لا تستبدل القطعة بعد؟ أخطاء تشخيص شائعة](docs/guides/why-not-replace-yet.md)
+- [محولات ELM327: فك الردود الخام](docs/guides/elm327.md)
+- [مراقبات الجاهزية والاستعداد لفحص الانبعاثات](docs/guides/readiness-monitors.md)
+- [Mode 06: نتائج اختبارات المراقبات ومعرفات المعايرة](docs/guides/mode06.md)
+- [قوائم فحص الإطار المجمد والبيانات الحية لأكواد شائعة](docs/guides/freeze-frame-checklists.md)
 
 وورقة ورشة قابلة للطباعة بأشهر الأكواد في [docs/workshop-sheet.md](docs/workshop-sheet.md)، ومسرد مصطلحات التشخيص (Freeze Frame، Fuel Trim، Closed Loop وغيرها)
 مشروحا ببساطة في [docs/glossary.md](docs/glossary.md).
@@ -166,7 +187,7 @@ python3 scripts/build_web.py
 
 ## البيانات
 
-تضم قاعدة البيانات الحالية 660 كودا قياسيا شائعا عبر 11 نظاما، مكتوبة بصياغة
+تضم قاعدة البيانات الحالية 875 كودا قياسيا شائعا عبر 11 نظاما، مكتوبة بصياغة
 أصلية لهذا المشروع. تنبيه مهم: تعريفات أكواد الهيكل (C) والجسم (B) تختلف
 بين الصانعين أكثر من أكواد المحرك القياسية، فتأكد دائما من تعريف الكود
 لمركبتك تحديدا قبل شراء أي قطعة. أكواد الوسائد الهوائية (SRS) خطرة:
@@ -200,16 +221,23 @@ obd-arabic list --system ignition --json
 obd-arabic list --severity critical
 obd-arabic stats
 obd-arabic export --output codes.csv
+obd-arabic decode "43 03 00 01 71" "41 0C 1A F8"
+obd-arabic decode --file elm327-log.txt
 ```
 
-The bundled dataset covers 660 common generic codes across 11 systems, written
+The bundled dataset covers 875 common generic codes across 11 systems, written
 in original wording for this project. Manufacturer-specific codes are not
 included yet. A self-contained Arabic RTL web lookup for phones lives in
 [docs/index.html](docs/index.html) (regenerate with `scripts/build_web.py`),
 Arabic diagnostic workflow guides are in [docs/guides/](docs/guides/), an
 Arabic diagnostics glossary is in [docs/glossary.md](docs/glossary.md), related codes are suggested on lookup, a printable workshop sheet is in
 docs/workshop-sheet.md, codes can be exported with `obd-arabic export` (CSV/JSON), students can
-practise with `obd-arabic quiz` (seeded multiple-choice), and the project plan is
+practise with `obd-arabic quiz` (seeded multiple-choice), raw ELM327 adapter
+responses can be decoded with `obd-arabic decode` (Mode 03/07/0A DTCs,
+Mode 01 live data and PID 01 readiness monitors, Mode 02 freeze frame, and
+Mode 09 VIN masked by default; whole session logs via `--file`;
+Arabic-labelled, parsing only — no vehicle connection),
+the web lookup is installable as an offline PWA on GitHub Pages, and the project plan is
 in [ROADMAP.md](ROADMAP.md).
 
 **Disclaimer:** This is general educational information about generic codes. It

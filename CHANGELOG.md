@@ -6,6 +6,100 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Added
+
+- Mode 06 on-board monitor test-result decoding in `decode`: CAN records
+  (MID/TID/UASID, scaled value/min/max, pass/fail/not-run, remaining
+  margin, supported-MID bitmasks) and the pre-CAN TID/CID layout with raw
+  counts. Manufacturer-defined TIDs (>= 0x80) and unknown scaling are
+  labelled honestly instead of guessed.
+- Mode 09 calibration ID (`49 04`) and calibration verification number
+  (`49 06`) decoding, with the honest note that CVNs compare against the
+  manufacturer's reference, not a universal value.
+- Per-code freeze-frame/live-data checklists (`data/checklists.json`) for
+  P0300, P0171, P0174, P0420, P0128, P0442, P0455 and P0016: which PIDs
+  to record, how to interpret them, steps and traps. Shown in CLI lookup
+  and the web detail view; Arabic guide in
+  `docs/guides/freeze-frame-checklists.md`.
+- Arabic Mode 06 guide (`docs/guides/mode06.md`): record layout, margin
+  interpretation, not-run results, pre-CAN limits, CAL ID/CVN, and honest
+  inspection limits.
+- Creative offline web tools in `docs/index.html`: symptom-checker wizard
+  (guidance, not diagnosis), multi-code root-cause hints, client-side
+  ELM327 paste decoder, student quiz/flashcards, dashboard with
+  system/severity bars and code-family explorer, favourites/history,
+  shareable `#P0300` links, and a printable Arabic diagnostic report.
+  Still one self-contained file, no external dependencies.
+- Dataset expanded from 813 to 875 codes: cooling 22 -> 36 (fan-speed
+  sensor, thermostat heater, fan 3, cooling performance, ECT sensor 2),
+  body 39 -> 72 (generic SRS deployment circuits, load limiters,
+  restraints sensors, roll-over sensor, all with explicit safety
+  caveats), plus cruise-control/brake-switch and air-temperature
+  intermittent codes. Validation floor raised to 870+; web/PWA
+  regenerated with a v0.8.0 cache version.
+
+## [0.7.0] - 2026-12-13
+
+### Added
+
+- Mode 02 freeze-frame decoding in the ELM327 parser and `decode` command
+  (`42 xx` replies, associated DTC from PID 02, snapshot PIDs decoded with
+  the same SAE J1979 formulas, CAN headers supported).
+- Readiness/monitor status decoding (Mode 01 PID 01): MIL state, stored
+  DTC count, spark/compression ignition type, and supported/complete/
+  incomplete continuous and non-continuous monitors with Arabic labels.
+- Mode 09 VIN decoding (`49 02`, single or split replies). The VIN is
+  masked by default in text and JSON output (`--show-vin` reveals it
+  locally only) with an explicit privacy warning not to share it publicly;
+  log summaries never carry the full VIN.
+- Whole-log analysis: `obd-arabic decode --file log.txt` summarises an
+  ELM327 session (unique DTCs by kind, per-PID sample counts and min/max
+  ranges, adapter errors, readiness, freeze-frame DTC, masked VIN) in
+  Arabic or `--json`.
+- Arabic readiness-monitors and emissions-inspection preparation guide
+  (`docs/guides/readiness-monitors.md`) with honest limits: clearing codes
+  resets monitors, rules vary by jurisdiction, repair before inspection.
+- Dataset expanded from 739 to 813 codes: automated-manual-transmission
+  clutch/gate/shift actuators and position sensors, shift-lock solenoid,
+  hydraulic pressure sensor/unit/pump relay, ASM control/mode circuits, and
+  pressure-control solenoids A-E (P0900-P0979 families), all with original
+  Arabic titles, causes, and safe first checks. Dataset-size validation
+  raised to 800+ codes; web/PWA regenerated with a v0.7.0 cache version.
+
+## [0.6.0] - 2026-12-13
+
+### Added
+
+- ELM327 raw-response parser (`obd_arabic.elm327`, pure parsing — no serial
+  port, no vehicle connection, no code clearing): decodes Mode 03/07/0A
+  stored/pending/permanent DTCs from SAE J2012 two-byte encoding and common
+  Mode 01 PIDs with SAE J1979 formulas (RPM, speed, coolant/intake/ambient/
+  oil temperatures, MAP, MAF, throttle, load, fuel trims, O2 sensor voltage
+  with associated trim, fuel level, control-module voltage, and more), plus
+  ATRV adapter voltage. Handles CAN headers, ISO-TP multi-frame lines,
+  ELM327 indexed multi-line output, spaceless hex, command echoes, and
+  adapter chatter (`NO DATA`, `?`, `SEARCHING...`, `UNABLE TO CONNECT`,
+  negative responses) explained in Arabic instead of failing.
+- `obd-arabic decode` command: paste adapter response lines as arguments or
+  via stdin, get Arabic-labelled DTCs linked to dataset records (with
+  shared-root-cause hints) and live-data values; `--json` supported.
+- Arabic ELM327 guide (`docs/guides/elm327.md`): adapter safety, request/
+  response structure, manual DTC and PID decoding, common adapter messages,
+  and the tool's limits.
+- Offline PWA for the web lookup on GitHub Pages: generated
+  `docs/manifest.webmanifest`, `docs/sw.js` (cache-first, versioned by
+  dataset size) and `docs/icon.svg`; the single `docs/index.html` still works
+  standalone from a file with no external dependencies.
+- Dataset expanded from 660 to 739 codes: injector cylinders 9-12, ignition
+  coils K/L, timing-reference and CKP B families, catalyst temperature/heater
+  and EGT sensors, purge-flow and EGR B/throttle families, brake-switch
+  correlation, A/C evaporator and refrigerant loss, intake-air heaters,
+  power-steering and brake-booster pressure sensors, and cruise-control
+  input/switch codes, all with original Arabic titles, causes, and safe
+  first checks. Dataset-size validation raised to 700+ codes.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
