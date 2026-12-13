@@ -43,7 +43,21 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="theme-color" content="#0b6e4f">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#5b6b7a;--accent:#0b6e4f;--accent-text:#fff;--chip:#e8f3ee;--border:#d7dee5;--low:#2e7d32;--medium:#b26a00;--high:#c62828;--critical:#7b1fa2}
-@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18222c;--text:#e8eef4;--muted:#9fb0bf;--accent:#2ea87f;--accent-text:#08130e;--chip:#1d2f28;--border:#2b3a47;--low:#7cc47f;--medium:#ffb74d;--high:#ef9a9a;--critical:#ce93d8}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--card:#18222c;--text:#e8eef4;--muted:#9fb0bf;--accent:#2ea87f;--accent-text:#08130e;--chip:#1d2f28;--border:#2b3a47;--low:#7cc47f;--medium:#ffb74d;--high:#ef9a9a;--critical:#ce93d8}}
+:root[data-theme="dark"]{--bg:#10161c;--card:#18222c;--text:#e8eef4;--muted:#9fb0bf;--accent:#2ea87f;--accent-text:#08130e;--chip:#1d2f28;--border:#2b3a47;--low:#7cc47f;--medium:#ffb74d;--high:#ef9a9a;--critical:#ce93d8}
+:focus-visible{outline:3px solid var(--medium);outline-offset:2px}
+button,input,select,textarea{min-height:44px}
+.skip{position:absolute;inset-inline-start:1rem;top:-4rem;background:var(--card);color:var(--text);padding:.5rem 1rem;border-radius:.5rem;z-index:9}
+.skip:focus{top:.5rem}
+.lesson{border:1px solid var(--border);border-radius:.8rem;padding:.8rem 1rem;margin:.6rem 0}
+.lesson.done{border-color:var(--accent);background:var(--chip)}
+.progress{height:16px;background:var(--chip);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent)}
+.tree-opt{display:block;width:100%;text-align:right;margin:.4rem 0}
+.job-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.job-grid label{display:flex;flex-direction:column;gap:.25rem;font-weight:600}
+@media(max-width:640px){.job-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:110px 1fr 40px}header h1{font-size:1.25rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1rem}
@@ -88,29 +102,68 @@ footer{color:var(--muted);font-size:.9rem;padding:1rem 0 2rem}
 section.tab{display:none}
 section.tab.open{display:block}
 #printReport{display:none}
+.car-wrap{overflow-x:auto}
+svg.car{width:100%;min-width:560px;height:auto;display:block}
+svg.car .zone{cursor:pointer;stroke:var(--border);stroke-width:2;opacity:.92}
+svg.car .zone:hover,svg.car .zone.on{stroke:var(--accent);stroke-width:4;opacity:1}
+svg.car text{fill:var(--text);font-size:15px;font-weight:700;pointer-events:none}
+.flash{perspective:900px;max-width:520px;margin:1rem auto}
+.flash-inner{position:relative;transition:transform .55s;transform-style:preserve-3d;min-height:190px}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;background:var(--chip);border:2px solid var(--accent);border-radius:1rem;padding:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flash-back{transform:rotateY(180deg)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:640px){.cmp{grid-template-columns:1fr}}
+table.cmp-t{width:100%;border-collapse:collapse}
+table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6rem;text-align:right;vertical-align:top}
+.badge-card{display:inline-block;background:var(--chip);border:1.5px solid var(--border);border-radius:.8rem;padding:.5rem .9rem;margin:.25rem;text-align:center}
+.badge-card.earned{border-color:var(--accent);font-weight:700}
+.badge-card.locked{opacity:.55}
+.term-chip{margin:.15rem}
+.cert{border:3px double var(--accent);border-radius:1rem;padding:1.2rem;text-align:center}
+.demo-log{background:#0d1512;color:#b7f0d2;border-radius:.7rem;padding:.8rem 1rem;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;min-height:5rem}
+.gauge{display:inline-block;background:var(--chip);border-radius:.8rem;padding:.5rem 1rem;margin:.25rem;text-align:center}
+.gauge b{display:block;font-size:1.35rem;direction:ltr}
 @media print{
   body>*{display:none!important}
   #printReport{display:block!important;color:#000;background:#fff;padding:1rem}
   #printReport h1{font-size:1.3rem}
   #printReport .rep-code{border:1px solid #999;border-radius:.5rem;padding:.7rem 1rem;margin:.7rem 0;page-break-inside:avoid}
+  #printReport .deck{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  #printReport .print-card{border:1.5px dashed #666;border-radius:.5rem;padding:.8rem;min-height:7rem;page-break-inside:avoid}
+  #printReport .print-card .back{border-top:1px dotted #999;margin-top:.5rem;padding-top:.5rem}
+  #printReport table{width:100%;border-collapse:collapse}
+  #printReport td,#printReport th{border:1px solid #999;padding:.45rem .6rem;text-align:right}
+  #printReport .page-break{page-break-before:always}
+  #printReport .sign{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2.5rem}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">تخط إلى المحتوى</a>
 <header><div class="wrap">
 <h1>OBD Arabic — أكواد أعطال OBD-II بالعربية</h1>
 <p class="sub">__COUNT__ كودا قياسيا: المعنى والأسباب والفحوصات الأولية، ومعالج أعراض، وفك ردود ELM327، ومذاكرة للطلاب — كله يعمل دون إنترنت.</p>
+<p><button class="btn ghost" id="installBtn" type="button" hidden>📲 ثبّت التطبيق دون إنترنت</button> <span id="installMsg"></span></p>
+<p><button class="btn ghost" id="themeBtn" type="button" aria-pressed="false">🌙 الوضع الليلي</button></p>
 <nav class="tabs" aria-label="أقسام الموقع">
 <button type="button" data-tab="search" class="active">بحث الأكواد</button>
 <button type="button" data-tab="symptoms">معالج الأعراض</button>
 <button type="button" data-tab="multi">تحليل عدة أكواد</button>
 <button type="button" data-tab="elm">فك ELM327</button>
 <button type="button" data-tab="quiz">مذاكرة واختبار</button>
+<button type="button" data-tab="explore">مستكشف السيارة</button>
 <button type="button" data-tab="dash">لوحة الأكواد</button>
+<button type="button" data-tab="learn">مسار التعلم</button>
+<button type="button" data-tab="tree">شجرة تشخيص</button>
+<button type="button" data-tab="job">بطاقة عمل ورشة</button>
+<button type="button" data-tab="teacher">وضع المعلم 📝</button>
+<button type="button" data-tab="garage">كراجي 🏆</button>
+<button type="button" data-tab="glossary">مسرد المصطلحات</button>
 <button type="button" data-tab="report">تقريري</button>
 </nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 <section id="detail" class="panel" aria-live="polite"></section>
 
 <section id="tab-search" class="tab open">
@@ -118,11 +171,22 @@ section.tab.open{display:block}
 <input id="q" type="search" placeholder="ابحث بكود مثل P0300 أو كلمة مثل ثرموستات أو misfire" aria-label="بحث">
 <select id="system" aria-label="النظام"><option value="">كل الأنظمة</option></select>
 <select id="severity" aria-label="الخطورة"><option value="">كل مستويات الخطورة</option></select>
+<button class="btn ghost" id="voiceBtn" type="button">🎙 بحث صوتي</button>
 </div>
+<p id="voiceMsg" aria-live="polite"></p>
+<p>جرّب بالعامية السعودية: <span id="aliasChips"></span></p>
+<p id="aliasNote" aria-live="polite"></p>
+<div class="panel"><h3>كود اليوم</h3><div id="dailyCode"></div></div>
+<div class="panel"><h3>قارن كودين جنبا إلى جنب</h3>
+<div class="controls"><input id="cmpA" placeholder="P0171" aria-label="الكود الأول" style="direction:ltr;text-align:left">
+<input id="cmpB" placeholder="P0174" aria-label="الكود الثاني" style="direction:ltr;text-align:left">
+<button class="btn" id="cmpBtn" type="button">قارن</button></div>
+<div id="cmpOut"></div></div>
 <div id="favRow"></div>
 <div id="histRow"></div>
 <p id="count"></p>
 <div id="results" class="grid"></div>
+<p style="text-align:center"><button class="btn ghost" id="moreBtn" type="button" hidden>عرض المزيد من النتائج</button></p>
 <p id="empty" class="empty" hidden>لا نتائج مطابقة. جرّب كلمة أخرى، أو تأكد من صيغة الكود (حرف P/B/C/U ثم أربعة أرقام). قد يكون الكود خاصا بالصانع.</p>
 </section>
 
@@ -156,6 +220,12 @@ section.tab.open{display:block}
 <p><button class="btn" id="elmBtn" type="button">فك الرد</button>
 <button class="btn ghost" id="elmSample" type="button">مثال جاهز</button></p>
 <div id="elmOut"></div>
+<hr>
+<h3>وضع تجريبي: محاكاة محول ELM327</h3>
+<p class="warn"><strong>محاكاة تعليمية ببيانات نموذجية، ليست اتصالا حقيقيا بالمركبة.</strong> لا نرسل أوامر مسح أكواد أبدا. للاتصال الحقيقي استخدم تطبيق محول موثوقا، واقرأ الأكواد والبيانات فقط، ولا تمسح قبل توثيق الإطار المجمد.</p>
+<p><button class="btn" id="demoBtn" type="button">شغّل المحاكاة</button></p>
+<div class="demo-log" id="demoLog" aria-live="polite">جاهز للمحاكاة…</div>
+<div id="demoGauges"></div>
 </div>
 </section>
 
@@ -165,7 +235,66 @@ section.tab.open{display:block}
 <p>أسئلة من قاعدة الأكواد نفسها: معنى الكود، أو فحصه الأول، أو سببه الشائع. نتيجتك تحفظ على جهازك فقط.</p>
 <p id="quizScore"></p>
 <div id="quizBox"></div>
-<p><button class="btn" id="quizStart" type="button">سؤال جديد</button></p>
+<p id="streakLine"></p>
+<p><button class="btn" id="dailyQuizBtn" type="button">تحدي اليوم</button>
+<button class="btn" id="quizStart" type="button">سؤال جديد</button></p>
+<h3>بطاقات مذاكرة</h3>
+<div class="flash" id="flashCard"><div class="flash-inner">
+<div class="flash-face" id="flashFront">اضغط «بطاقة جديدة» ثم اضغط البطاقة لقلبها</div>
+<div class="flash-face flash-back" id="flashBack"></div>
+</div></div>
+<p style="text-align:center"><button class="btn" id="flashBtn" type="button">بطاقة جديدة</button>
+<button class="btn ghost" id="flashKnow" type="button">عرفتها ✓</button>
+<button class="btn ghost" id="flashMiss" type="button">أعدها عليّ</button></p>
+<p id="flashScore"></p>
+<h3>مراجعة متباعدة (تكرار متباعد SM-2)</h3>
+<p>البطاقة التي تنساها تعود غدا، والتي تعرفها تتباعد مراجعتها تدريجيا (يوم، ثم 6 أيام، ثم أطول حسب سهولتها) حتى تثبت في ذاكرتك. جدولك يحفظ على جهازك فقط.</p>
+<p id="srsStats" aria-live="polite"></p>
+<p><button class="btn" id="srsStart" type="button">ابدأ مراجعة اليوم</button></p>
+<div id="srsBox"></div>
+<h3>مجموعة بطاقات وورقة مذاكرة للطباعة</h3>
+<p>اطبع بطاقات قصّ من مفضّلتك أو من نظام تختاره، أو ورقة مذاكرة بجدول الأكواد وأسبابها وأول فحص. الوجه والظهر في البطاقة نفسها لتقصّها وتذاكر دون جوال.</p>
+<div class="controls">
+<select id="deckSource" aria-label="مصدر البطاقات"><option value="favs">من المفضلة</option><option value="system">من نظام</option><option value="history">من آخر ما فتحته</option></select>
+<select id="deckSystem" aria-label="نظام البطاقات"></select>
+<button class="btn" id="printDeckBtn" type="button">طباعة البطاقات</button>
+<button class="btn ghost" id="printStudyBtn" type="button">طباعة ورقة مذاكرة</button>
+</div>
+<p id="deckMsg" aria-live="polite"></p>
+</div>
+</section>
+
+<section id="tab-explore" class="tab">
+<div class="panel">
+<h2>مستكشف السيارة التفاعلي</h2>
+<p>اضغط أي نظام في الرسم لتصفية أكواده وعرض دليله وأشهر أكواده. رسم تعليمي مبسط، أماكن المكونات تختلف حسب المركبة.</p>
+<div class="car-wrap"><svg class="car" viewBox="0 0 900 360" role="img" aria-label="رسم سيارة بأنظمة قابلة للضغط">
+<rect class="zone" data-system="cooling" x="40" y="120" width="70" height="110" rx="12" fill="#7fc8e8"/>
+<rect class="zone" data-system="air_intake" x="120" y="80" width="110" height="60" rx="12" fill="#b8e0c8"/>
+<rect class="zone" data-system="engine" x="120" y="150" width="170" height="100" rx="14" fill="#f4c27a"/>
+<rect class="zone" data-system="ignition" x="200" y="95" width="90" height="45" rx="10" fill="#f7e08a"/>
+<rect class="zone" data-system="electrical" x="310" y="90" width="80" height="55" rx="10" fill="#d9c7f2"/>
+<rect class="zone" data-system="transmission" x="300" y="170" width="150" height="75" rx="14" fill="#f2a9a9"/>
+<path class="zone" data-system="body" d="M430 245 L470 130 Q480 105 520 102 L640 102 Q685 105 720 150 L760 245 Z" fill="#a9c7f2"/>
+<rect class="zone" data-system="network" x="500" y="165" width="120" height="45" rx="10" fill="#c9b8f5"/>
+<rect class="zone" data-system="fuel_system" x="690" y="205" width="110" height="55" rx="12" fill="#f7b267"/>
+<rect class="zone" data-system="emissions" x="120" y="285" width="640" height="34" rx="17" fill="#b7c9b0"/>
+<circle class="zone" data-system="chassis" cx="210" cy="275" r="52" fill="#8a97a5"/>
+<circle class="zone" data-system="chassis" cx="700" cy="275" r="52" fill="#8a97a5"/>
+<text x="75" y="180" text-anchor="middle">التبريد</text>
+<text x="175" y="115" text-anchor="middle">سحب الهواء</text>
+<text x="205" y="205" text-anchor="middle">المحرك</text>
+<text x="245" y="122" text-anchor="middle">الإشعال</text>
+<text x="350" y="122" text-anchor="middle">الكهرباء</text>
+<text x="375" y="212" text-anchor="middle">القير</text>
+<text x="590" y="135" text-anchor="middle">الجسم والسلامة</text>
+<text x="560" y="192" text-anchor="middle">الشبكة</text>
+<text x="745" y="238" text-anchor="middle">الوقود</text>
+<text x="440" y="307" text-anchor="middle">العادم والانبعاثات</text>
+<text x="210" y="280" text-anchor="middle">الفرامل</text>
+<text x="700" y="280" text-anchor="middle">ABS</text>
+</svg></div>
+<div id="exploreOut"></div>
 </div>
 </section>
 
@@ -176,6 +305,109 @@ section.tab.open{display:block}
 <h3>حسب النظام</h3><div id="dashSystems"></div>
 <h3>حسب الخطورة</h3><div id="dashSeverity"></div>
 <h3>عائلات الأكواد</h3><div id="dashFamilies"></div>
+</div>
+</section>
+
+
+<section id="tab-learn" class="tab">
+<div class="panel">
+<h2>مسار تعلم لطلاب SJAHI والفنيين</h2>
+<p>دروس مرتبة من الأساس إلى التشخيص العملي: كل درس يربط دليلا عربيا وأكوادا للتجربة ونقطة اختبار. علّم الدرس منجزا عند إتمامه؛ تقدمك يحفظ على جهازك فقط.</p>
+<div class="progress" role="progressbar" aria-label="تقدم المسار" aria-valuemin="0" aria-valuemax="100" id="learnBarWrap"><i id="learnBar" style="width:0%"></i></div>
+<p id="learnProgress"></p>
+<div id="lessonList"></div>
+<div id="lessonQuizBox"></div>
+<h3>ملخص إتمام الدراسة الذاتية</h3>
+<p>عند اجتياز اختبارات الدروس يمكنك طباعة ملخص إتمام. هذا ملخص دراسة ذاتية من هذا الموقع، وليس شهادة رسمية ولا اعتمادا من أي جهة.</p>
+<div class="controls"><input id="certName" placeholder="اسمك كما تريده في الملخص (اختياري)" aria-label="الاسم في الملخص">
+<button class="btn" id="certBtn" type="button">طباعة ملخص الإتمام</button></div>
+<div id="certOut"></div>
+</div>
+</section>
+
+<section id="tab-tree" class="tab">
+<div class="panel">
+<h2>شجرة تشخيص تفاعلية</h2>
+<p class="warn"><strong>إرشاد لا تشخيص نهائي:</strong> أجب خطوة بخطوة لتصل إلى أسلم فحص تالٍ. توقف فورا عند أي تحذير سلامة، واقرأ الأكواد الفعلية قبل استبدال أي قطعة.</p>
+<div id="treeChips"></div>
+<div id="treeBox"></div>
+<h3>جلسات تشخيص محفوظة على جهازك</h3>
+<div id="sessionList"></div>
+</div>
+</section>
+
+<section id="tab-job" class="tab">
+<div class="panel">
+<h2>بطاقة عمل ورشة قابلة للطباعة</h2>
+<p>املأ بيانات المركبة والشكوى والأكواد والفحوصات المنفذة، ثم اطبع بطاقة عربية نظيفة للملف أو العميل. رقم الهيكل VIN اختياري ويُخفى جزئيا في الطباعة؛ لا تشاركه كاملا علنا.</p>
+<div class="job-grid">
+<label>المركبة (الموديل/السنة) <input id="jobVehicle" placeholder="مثال: كامري 2019"></label>
+<label>رقم الهيكل VIN (اختياري) <input id="jobVin" dir="ltr" placeholder="اختياري"></label>
+<label>شكوى العميل <input id="jobComplaint" placeholder="مثال: تقطيع عند الوقوف"></label>
+<label>الأكواد المقروءة <input id="jobCodes" dir="ltr" placeholder="P0300 P0171"></label>
+<label>فحوصات منفذة <input id="jobChecks" placeholder="مثال: فحص شمعات، قياس ضغط وقود"></label>
+<label>النتيجة / التوصية <input id="jobResult" placeholder="مثال: استبدال ملف أسطوانة 2 وإعادة فحص"></label>
+<label>اسم الفني <input id="jobTech" placeholder="اختياري"></label>
+<label>عداد الكيلومترات <input id="jobOdo" inputmode="numeric" placeholder="اختياري"></label>
+</div>
+<p><button class="btn" id="printJobBtn" type="button">طباعة بطاقة العمل</button>
+<button class="btn ghost" id="jobFromReport" type="button">جلب أكواد تقريري</button></p>
+<div id="jobPreview"></div>
+</div>
+</section>
+
+<section id="tab-teacher" class="tab">
+<div class="panel">
+<h2>وضع المعلم: اختبار قابل للطباعة</h2>
+<p>ولّد اختبار اختيار من متعدد من نظام أو درس، واطبعه للطلاب، ثم اطبع مفتاح الإجابة في صفحة مستقلة لا توزع مع ورقة الأسئلة. بذرة ثابتة تعني نفس الأسئلة كل مرة، فتشاركها مع زميل أو تعيد توليد الاختبار نفسه.</p>
+<p class="warn"><strong>تدريب صفي ودراسة ذاتية:</strong> هذا الاختبار مولّد من قاعدة أكواد هذا الموقع، وليس اختبارا رسميا ولا معتمدا من SJAHI أو أي جهة، ولا يغني عن منهج المعلم ودليل الصانع.</p>
+<div class="job-grid">
+<label>المصدر <select id="examSource"><option value="system">من نظام</option><option value="lesson">من درس في مسار التعلم</option></select></label>
+<label>النظام <select id="examSystem"></select></label>
+<label>الدرس <select id="examLesson"></select></label>
+<label>عدد الأسئلة <input id="examCount" type="number" min="5" max="30" value="10"></label>
+<label>بذرة الأسئلة (اختياري) <input id="examSeed" placeholder="مثال: فصل-1"></label>
+<label>عنوان الاختبار <input id="examTitle" placeholder="مثال: تدريب أكواد التبريد"></label>
+<label>اسم الطالب (يترك فارغا للكتابة) <input id="examName" placeholder="اختياري"></label>
+</div>
+<p><button class="btn" id="examGen" type="button">ولّد الاختبار</button>
+<button class="btn ghost" id="examPrint" type="button">طباعة ورقة الأسئلة</button>
+<button class="btn ghost" id="examKeyPrint" type="button">طباعة مفتاح الإجابة (صفحة مستقلة)</button></p>
+<div id="examOut"></div>
+</div>
+</section>
+
+<section id="tab-garage" class="tab">
+<div class="panel">
+<h2>كراجي 🏆 — نقاط وشارات الدراسة</h2>
+<p>نقاط خبرة وشارات من مذاكرتك: دروس منجزة، إجابات صحيحة، بطاقات عرفتها، سلسلة تحدي اليوم، وجلسات تشخيص محفوظة. كل شيء محلي على جهازك فقط؛ لا حساب ولا خادم.</p>
+<div id="garageOut"></div>
+<h3>تحدي الأسبوع</h3>
+<div id="weeklyOut"></div>
+<h3>لوحة الشرف المحلية</h3>
+<p class="warn">لوحة محلية على هذا الجهاز فقط، ليست ترتيبا عالميا ولا تقارن بطلاب آخرين. سجّل اسمك ونقاطك الحالية للمتابعة الشخصية.</p>
+<div class="controls"><input id="playerName" placeholder="اسمك أو لقبك في الكراج" aria-label="اسم اللاعب">
+<button class="btn" id="boardBtn" type="button">سجّل نقاطي محليا</button></div>
+<div id="boardOut"></div>
+<h3>نسخة احتياطية من تقدمي</h3>
+<p>صدّر تقدمك المحلي (مفضلة، دروس، اختبارات، بطاقات التكرار المتباعد، جلسات، نقاط) إلى ملف JSON تنقله لجوال آخر أو تحفظه قبل مسح بيانات المتصفح. لا يرسل أي شيء لأي خادم؛ الملف يبقى عندك.</p>
+<p><button class="btn" id="exportBtn" type="button">تصدير تقدمي JSON</button>
+<label class="btn ghost" for="importFile">استيراد من ملف</label>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<button class="btn ghost" id="resetBtn" type="button">تصفير كل تقدمي</button></p>
+<textarea id="backupText" rows="4" placeholder="أو الصق هنا نسخة JSON سبق تصديرها ثم اضغط استيراد من النص" style="direction:ltr;text-align:left"></textarea>
+<p><button class="btn ghost" id="importTextBtn" type="button">استيراد من النص</button></p>
+<p id="backupMsg" aria-live="polite"></p>
+<p class="warn">الاستيراد يستبدل تقدمك الحالي على هذا الجهاز بعد تأكيدك، والتصفير يحذفه نهائيا. صدّر نسخة أولا إن كنت مترددا.</p>
+</div>
+</section>
+
+<section id="tab-glossary" class="tab">
+<div class="panel">
+<h2>مسرد مصطلحات التشخيص بالعربية</h2>
+<p>ابحث بمصطلح إنجليزي يظهر في جهاز الفحص مثل MAF أو STFT، أو بكلمة عربية. في صفحة أي كود اضغط شريحة مصطلح للانتقال إلى شرحه هنا.</p>
+<div class="controls"><input id="glossQ" type="search" placeholder="مثال: MAF أو تصحيح الوقود أو حساس الكرنك" aria-label="بحث في المسرد"></div>
+<div id="glossOut"></div>
 </div>
 </section>
 
@@ -392,6 +624,552 @@ function dashboardCounts() {
   }
   return {systems, severity, families};
 }
+
+const SYSTEM_GUIDES = {
+ engine:"أدلة: تقطيع المحرك، عدم التشغيل، قوائم فحص الإطار المجمد",
+ cooling:"أدلة: ارتفاع الحرارة والتبريد، قوائم فحص P0128",
+ transmission:"أدلة: تبديلات القير وانزلاقه",
+ chassis:"أدلة: ABS والفرامل",
+ emissions:"أدلة: EVAP، الخليط الفقير/الغني، Mode 06",
+ electrical:"أدلة: التشغيل والشحن، جاهزية المراقبات",
+ fuel_system:"أدلة: الخليط الفقير/الغني، EVAP",
+ air_intake:"أدلة: ضعف العزم وتسربات السحب في معالج الأعراض",
+ ignition:"أدلة: تقطيع المحرك وعدم التشغيل",
+ body:"تنبيه سلامة: أكواد SRS لفني مؤهل فقط، لا تقس دوائر النشر بملتيميتر",
+ network:"أدلة: ELM327، وافحص البطارية والأرضي قبل إدانة الوحدات"
+};
+function codeOfDay(dateStr) {
+  let h = 2166136261;
+  for (const ch of String(dateStr)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return DATA[Math.abs(h) % DATA.length];
+}
+function compareCodes(a, b) {
+  const ra = DATA.find(r => r.code === a), rb = DATA.find(r => r.code === b);
+  if (!ra || !rb) return null;
+  const sharedCauses = ra.common_causes.filter(c => rb.common_causes.includes(c));
+  return {a: ra, b: rb, sameSystem: ra.system === rb.system,
+    sameSeverity: ra.severity === rb.severity, sharedCauses,
+    hints: multiHints([a, b])};
+}
+function makeFlashcard(rand) {
+  rand = rand || Math.random;
+  const rec = DATA[Math.floor(rand() * DATA.length)];
+  return {code: rec.code, front: rec.code + " — ما معناه وأول فحص له؟",
+    back: rec.title_ar + " | أول فحص: " + rec.suggested_first_checks[0] +
+      " | سبب شائع: " + rec.common_causes[0]};
+}
+function updateStreak(state, todayStr) {
+  state = state || {last: "", streak: 0, best: 0};
+  if (state.last === todayStr) return state;
+  const day = 86400000;
+  const prev = state.last ? Date.parse(state.last + "T00:00:00Z") : NaN;
+  const today = Date.parse(todayStr + "T00:00:00Z");
+  const streak = (today - prev === day) ? state.streak + 1 : 1;
+  return {last: todayStr, streak, best: Math.max(state.best || 0, streak)};
+}
+const DEMO_LINES = ["ATZ","ELM327 v1.5 (demo)","ATI","ELM327 v1.5 (demo)",
+ "010C","41 0C 1A F8","0105","41 05 7B","03","43 03 00 01 71 00 00","ATRV","12.6V"];
+function demoElmText() { return DEMO_LINES.join("\n"); }
+const LESSONS = [
+ {id:"basics", title:"أساسيات OBD-II وقراءة الكود", guide:"docs/guides/elm327.md",
+  goal:"فهم بنية الكود P/B/C/U والفرق بين المؤكد والمعلق والدائم دون مسح قبل التوثيق.",
+  codes:["P0300","U0100","C0035"], checkpoint:"اشرح لماذا لا يعني الكود أن القطعة المذكورة تالفة حتما."},
+ {id:"freeze", title:"الإطار المجمد والبيانات الحية", guide:"docs/guides/freeze-frame-pids.md",
+  goal:"تسجيل RPM والحرارة وتصحيحات الوقود لحظة العطل وقراءتها معا.",
+  codes:["P0171","P0128","P0420"], checkpoint:"فسّر STFT/LTFT موجبا كبيرا عند الخمول مقابل الحمل."},
+ {id:"misfire", title:"اختلال الاحتراق والتقطيع", guide:"docs/guides/misfire.md",
+  goal:"عزل الأسطوانة وتبديل الملف/الشمعة قبل الحكم على البخاخ أو الانضغاط.",
+  codes:["P0300","P0301","P0351"], checkpoint:"لماذا يوقف وميض لمبة فحص المحرك القيادة العنيفة؟"},
+ {id:"lean-rich", title:"الخليط الفقير والغني", guide:"docs/guides/lean-rich.md",
+  goal:"التمييز بين تسرب هواء وضعف وقود وقراءة MAF خاطئة بتصحيحات الضفتين.",
+  codes:["P0171","P0174","P0172"], checkpoint:"ماذا يعني فقر الضفتين معا مقابل ضفة واحدة؟"},
+ {id:"cooling", title:"التبريد وارتفاع الحرارة", guide:"docs/guides/cooling.md",
+  goal:"فحص الثرموستات والمروحة والحساس بأمان دون فتح نظام ساخن.",
+  codes:["P0128","P0117","P0480"], checkpoint:"ما أول إجراء سلامة عند حرارة مرتفعة؟"},
+ {id:"nostart", title:"عدم التشغيل والشحن", guide:"docs/guides/no-start.md",
+  goal:"ترتيب فحص البطارية والتدوير وإشارة الكرنك وضغط الوقود.",
+  codes:["P0335","P0562","P0230"], checkpoint:"ماذا تعني RPM صفر أثناء التدوير؟"},
+ {id:"evap", title:"EVAP وتسربات بخار الوقود", guide:"docs/guides/evap.md",
+  goal:"البدء بغطاء الوقود والخراطيم قبل علبة الفحم وصماماتها.",
+  codes:["P0442","P0455","P0446"], checkpoint:"فرّق بين تسرب صغير وكبير في خطة الفحص."},
+ {id:"transmission", title:"القير: انزلاق ونتعة وأكواد ملفات", guide:"docs/guides/transmission-shifting.md",
+  goal:"ربط مستوى الزيت وسرعات الدخل/الخرج وأكواد الملفات قبل فتح القير.",
+  codes:["P0700","P0750","P0894"], checkpoint:"لماذا تقرأ أكواد المحرك والقير معا؟"},
+ {id:"abs-srs", title:"ABS والوسائد: حدود السلامة", guide:"docs/guides/abs-brakes.md",
+  goal:"معرفة ما يفحصه الطالب وما يوكل لفني مؤهل، خاصة دوائر نشر SRS.",
+  codes:["C0035","B0001","U0121"], checkpoint:"لماذا لا تقاس دائرة نشر الوسادة بملتيميتر عادي؟"},
+ {id:"mode06", title:"Mode 06 والجاهزية والفحص الدوري", guide:"docs/guides/mode06.md",
+  goal:"قراءة هامش نجاح المراقبات ومعنى لم يكتمل الاختبار وCAL ID/CVN.",
+  codes:["P0420","P0440","P0456"], checkpoint:"هل «لم يكتمل» يعني ناجحا؟ ولماذا؟"}
+];
+function lessonProgress(doneIds) {
+  const done = LESSONS.filter(l => (doneIds || []).includes(l.id)).length;
+  return {done, total: LESSONS.length,
+    percent: LESSONS.length ? Math.round(done * 100 / LESSONS.length) : 0};
+}
+function toggleLesson(doneIds, id) {
+  const set = new Set(doneIds || []);
+  if (!LESSONS.some(l => l.id === id)) return [...set];
+  set.has(id) ? set.delete(id) : set.add(id);
+  return LESSONS.map(l => l.id).filter(x => set.has(x));
+}
+const TREES = {
+ misfire:{title:"تقطيع / اختلال احتراق", start:"flash", nodes:{
+  flash:{q:"هل لمبة فحص المحرك تومض؟", options:[{label:"نعم تومض",next:"stop-flash"},{label:"لا، ثابتة أو مطفأة",next:"codes"}]},
+  "stop-flash":{result:"توقف عن الحمل العنيف بأمان", safety:"وميض اللمبة يعني اختلالا شديدا قد يتلف المحول الحفاز. خفف السرعة والحمل وتوقف في مكان آمن.",
+    checks:["اقرأ الأكواد وعدادات اختلال الأسطوانات","لا تكمل قيادة طويلة قبل إصلاح السبب"], codes:["P0300"]},
+  codes:{q:"هل حددت الأسطوانة من الأكواد/العدادات؟", options:[{label:"نعم أسطوانة محددة",next:"swap"},{label:"عشوائي في عدة أسطوانات",next:"shared"}]},
+  swap:{result:"اعزل الإشعال عن الوقود والانضغاط", checks:["بدّل ملف الأسطوانة المشتبها به مع أسطوانة سليمة وراقب انتقال الاختلال","افحص الشمعة وقارن لونها بغيرها","إن بقي في مكانه: فحص بخاخ ثم انضغاط الأسطوانة"], codes:["P0301","P0351"]},
+  shared:{result:"ابحث عن سبب مشترك أولا", checks:["راقب تصحيحات الوقود: فقر شديد يسبب اختلالا عشوائيا","قس ضغط الوقود وافحص تسربات السحب","راجع توقيت الكام/الكرنك إن صاحبه ضعف عزم"], codes:["P0300","P0171","P0016"]}}},
+ lean:{title:"خليط فقير P0171/P0174", start:"both", nodes:{
+  both:{q:"هل الفقر في الضفتين معا أم ضفة واحدة؟", options:[{label:"الضفتان معا",next:"shared"},{label:"ضفة واحدة",next:"one"}]},
+  shared:{result:"سبب مشترك أرجح", checks:["افحص تسرب هواء بعد MAF وخراطيم التفريغ","قارن قراءة MAF المتوقعة وقس ضغط الوقود تحت الحمل","تحقق من وصول المحرك لحرارة التشغيل"], codes:["P0171","P0174","P0101"]},
+  one:{result:"ركز على الضفة المتأثرة", checks:["افحص تسرب عادم قبل حساس أكسجين تلك الضفة","قارن إشارة حساس الضفة بالأخرى","افحص بخاخات/سحب تلك الضفة"], codes:["P0171","P0131"]}}},
+ nostart:{title:"لا يعمل / صعوبة تشغيل", start:"crank", nodes:{
+  crank:{q:"هل يدور المحرك بالسلف بسرعة طبيعية؟", options:[{label:"لا يدور أو بطيء جدا",next:"battery"},{label:"يدور ولا يشتعل",next:"rpm"}]},
+  battery:{result:"ابدأ بالبطارية والتوصيلات", safety:"افحص الأطراف المتأكسدة قبل أي اشتراك، واتبع ترتيب كابلات الاشتراك في الدليل.",
+    checks:["قس جهد البطارية ساكنا وأثناء التدوير","افحص الأطراف والأرضي وفيوز السلف","استمع لصوت طقة الريلاي/السلف"], codes:["P0562","P0615"]},
+  rpm:{q:"هل تظهر قراءة RPM أثناء التدوير؟", options:[{label:"صفر",next:"ckp"},{label:"تظهر قراءة",next:"fuel-spark"}]},
+  ckp:{result:"اشتباه إشارة كرنك/كام", checks:["افحص فيش وأسلاك حساس الكرنك وخلوصه","راقب إشارة الكام والكرنك معا إن توفر أوسيلوسكوب","لا تستبدل وحدة التحكم قبل إثبات الإشارة"], codes:["P0335","P0340"]},
+  "fuel-spark":{result:"وقود أو إشعال أو انضغاط", checks:["اسمع مضخة الوقود وقس ضغطه بأدوات آمنة","اختبر شرارة بفاحص مخصص لا بسلك مكشوف","راجع مانع التشغيل/المفتاح وأكواد الشبكة"], codes:["P0230","P0350","U0100"]}}},
+ overheat:{title:"ارتفاع حرارة المحرك", start:"hot", nodes:{
+  hot:{q:"هل مؤشر الحرارة في الأحمر أو يخرج بخار؟", options:[{label:"نعم",next:"stop-hot"},{label:"مرتفعة دون بخار",next:"fan"}]},
+  "stop-hot":{result:"توقف فورا في مكان آمن وأطفئ المحرك", safety:"لا تفتح غطاء الرديتر أو القربة والمحرك ساخن أبدا؛ سائل مضغوط حارق. انتظر البرود التام.",
+    checks:["بعد البرود افحص المستوى والتسربات الظاهرة","لا تقد بلا سائل تبريد"], codes:["P0117","P0217"]},
+  fan:{q:"هل تعمل مروحة التبريد عند ارتفاع الحرارة/المكيف؟", options:[{label:"لا تعمل",next:"fan-circuit"},{label:"تعمل",next:"flow"}]},
+  "fan-circuit":{result:"افحص دائرة المروحة", checks:["فيوز وريلاي المروحة وتغذيتها وأرضيها","قارن حرارة الحساس بقراءة الجهاز","اختبر محرك المروحة حسب الدليل"], codes:["P0480","P0691"]},
+  flow:{result:"افحص دورة السائل", checks:["ثرموستات عالق، رديتر مسدود، أو هواء محبوس","افحص خرطوما منهارة ومضخة الماء وغطاء الضغط","راقب منحنى الحرارة من البارد"], codes:["P0128","P2181"]}}}
+};
+function treeNode(treeId, nodeId) {
+  const tree = TREES[treeId];
+  if (!tree) return null;
+  return tree.nodes[nodeId || tree.start] || null;
+}
+function flashcardDeck(source, favs, system, history, limit) {
+  let pool = [];
+  if (source === "favs") pool = (favs || []).map(c => DATA.find(r => r.code === c)).filter(Boolean);
+  else if (source === "history") pool = (history || []).map(c => DATA.find(r => r.code === c)).filter(Boolean);
+  else pool = DATA.filter(r => !system || r.system === system);
+  return pool.slice(0, limit || 24).map(r => ({code: r.code, title_ar: r.title_ar,
+    firstCheck: r.suggested_first_checks[0], cause: r.common_causes[0]}));
+}
+function makeQuizForSystem(system, rand) {
+  const pool = DATA.filter(r => r.system === system);
+  if (!pool.length) return null;
+  rand = rand || Math.random;
+  const rec = pool[Math.floor(rand() * pool.length)];
+  const answer = rec.title_ar, options = [answer];
+  let guard = 0;
+  while (options.length < 4 && guard++ < 200) {
+    const cand = pool[Math.floor(rand() * pool.length)].title_ar;
+    if (!options.includes(cand)) options.push(cand);
+  }
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return {code: rec.code, system, question: "ما معنى الكود " + rec.code + "؟", options, answer};
+}
+function maskVinText(vin) {
+  const v = String(vin || "").trim().toUpperCase();
+  if (!v) return "";
+  return v.length > 7 ? v.slice(0, 3) + "…" + v.slice(-4) : "…";
+}
+function jobCard(fields) {
+  fields = fields || {};
+  const codes = [...new Set((String(fields.codes || "").toUpperCase()
+    .match(/[PBCU][0-9A-F]{4}/g) || []))];
+  return {vehicle: String(fields.vehicle || "").trim(),
+    vinMasked: maskVinText(fields.vin),
+    complaint: String(fields.complaint || "").trim(),
+    codes, checks: String(fields.checks || "").trim(),
+    result: String(fields.result || "").trim(),
+    tech: String(fields.tech || "").trim(),
+    odo: String(fields.odo || "").trim(),
+    hints: codes.length > 1 ? multiHints(codes) : []};
+}
+const GLOSSARY = [
+ {term:"OBD-II", ar:"التشخيص الذاتي القياسي", def:"نظام التشخيص الذاتي القياسي؛ منفذه موحد وتقرأ منه أكواد الأعطال والبيانات الحية."},
+ {term:"DTC", ar:"كود عطل", def:"رمز مثل P0300 تسجله وحدة التحكم عند رصد خلل. الحرف: P محرك وقير، B جسم، C شاسيه ومكابح، U اتصال بين الوحدات."},
+ {term:"Freeze Frame", ar:"الإطار المجمد", def:"لقطة قيم الحساسات لحظة تسجيل الكود: دورات المحرك والسرعة والحرارة والحمل."},
+ {term:"Live Data", ar:"البيانات الحية", def:"قراءات الحساسات أثناء التشغيل لحظة بلحظة من جهاز الفحص."},
+ {term:"PID", ar:"معامل بيانات", def:"قيمة يعرضها جهاز الفحص مثل حرارة سائل التبريد أو ضغط مجمع السحب."},
+ {term:"Fuel Trim", ar:"تصحيح الوقود", def:"نسبة تعديل وحدة التحكم لكمية الوقود بناء على حساس الأكسجين. موجب كبير: تضيف وقودا لخليط فقير، وسالب كبير: تقلله لخليط غني."},
+ {term:"STFT / LTFT", ar:"تصحيح قصير/طويل المدى", def:"تصحيح الوقود قصير المدى لحظي، وطويل المدى متعلم ومحفوظ."},
+ {term:"Closed Loop", ar:"الحلقة المغلقة", def:"تحكم بالخليط اعتمادا على تغذية حساس الأكسجين بعد أن يسخن."},
+ {term:"Open Loop", ar:"الحلقة المفتوحة", def:"اعتماد على جداول مبرمجة دون حساس الأكسجين، مثل التشغيل البارد أو الحمل الكامل."},
+ {term:"Misfire", ar:"اختلال الاحتراق", def:"فشل أسطوانة في إنتاج قدرتها الطبيعية بسبب إشعال أو وقود أو انضغاط."},
+ {term:"Bank 1 / Bank 2", ar:"الضفة 1 / 2", def:"جانبا محرك V: الضفة 1 فيها الأسطوانة رقم 1، والضفة 2 المقابلة."},
+ {term:"B1S1 / B1S2", ar:"حساس أكسجين قبل/بعد المحول", def:"Sensor 1 قبل المحول الحفاز (علوي)، وSensor 2 بعده (سفلي). B1S1: ضفة 1 حساس 1."},
+ {term:"MAF", ar:"حساس تدفق الهواء الكتلي", def:"يقيس كمية الهواء الداخل لحساب الوقود؛ يسمى عاميا حساس الهواء أو حساس القربة."},
+ {term:"MAP", ar:"حساس ضغط مجمع السحب", def:"يقيس الضغط المطلق في مجمع السحب، ويظهر غالبا بوحدة kPa."},
+ {term:"TPS", ar:"حساس موضع الخانق", def:"يخبر وحدة التحكم بفتحة صمام الخانق."},
+ {term:"IAT / ECT", ar:"حرارة هواء السحب / سائل التبريد", def:"حساسا حرارة هواء السحب وحرارة سائل تبريد المحرك."},
+ {term:"CKP / CMP", ar:"حساس الكرنك / الكام", def:"حساسا موضع عمود المرفق وعمود الكامات؛ توافقهما أساسي للتوقيت."},
+ {term:"Knock Sensor", ar:"حساس الطرق", def:"يستشعر التصفيق فتؤخر الوحدة توقيت الإشعال لحماية المحرك."},
+ {term:"EGR", ar:"إعادة تدوير غاز العادم", def:"إعادة جزء من العادم إلى السحب لخفض حرارة الاحتراق وأكاسيد النيتروجين."},
+ {term:"EVAP", ar:"نظام بخار الوقود", def:"يمنع تسرب بخار البنزين من الخزان؛ من أجزائه صمام التطهير وعلبة الفحم."},
+ {term:"Catalyst", ar:"المحول الحفاز", def:"يعالج غازات العادم كيميائيا. P0420 يعني كفاءة دون الحد، لا انسدادا بالضرورة."},
+ {term:"Wastegate", ar:"بوابة العادم", def:"صمام ينظم ضغط التوربو بتحويل جزء من العادم بعيدا عن التوربين."},
+ {term:"Boost", ar:"ضغط الشحن", def:"ضغط الهواء الذي يضخه الشاحن فوق الضغط الجوي."},
+ {term:"CAN Bus", ar:"ناقل CAN", def:"شبكة اتصال وحدات السيارة؛ أكواد U تشير لمشاكل فيها أو في وحدة عليها."},
+ {term:"ECM / PCM / TCM", ar:"وحدات تحكم المحرك والقير", def:"وحدة تحكم المحرك، ومجموعة القدرة، وناقل الحركة."},
+ {term:"Solenoid", ar:"ملف لولبي", def:"صمام كهربائي يتحكم بمرور سائل أو هواء عند تغذيته، مثل ملفات تبديل القير."},
+ {term:"Torque Converter", ar:"محول العزم", def:"ينقل قدرة المحرك إلى القير الأوتوماتيكي بالسائل، وقابضه يقفل الاتصال عند السرعات الثابتة."},
+ {term:"ABS", ar:"منع انغلاق المكابح", def:"يقرأ سرعة كل عجلة ويمنع انغلاقها عند الفرملة القوية."},
+ {term:"Wheel Speed Sensor", ar:"حساس سرعة العجلة", def:"حساس تعتمد عليه أنظمة ABS والثبات."},
+ {term:"Lean / Rich", ar:"فقير / غني", def:"خليط هواؤه زائد (فقير) أو وقوده زائد (غني)."},
+ {term:"Stoichiometric", ar:"النسبة المثالية", def:"نسبة الهواء إلى الوقود للاحتراق الكامل، نحو 14.7:1 للبنزين."},
+ {term:"Readiness Monitors", ar:"مراقبات الجاهزية", def:"اختبارات ذاتية لأنظمة الانبعاثات؛ اكتمالها قد يطلب لفحص الانبعاثات الدوري."},
+ {term:"Pending / Confirmed", ar:"كود معلق / مؤكد", def:"معلق رصد مرة ولم يتأكد، ومؤكد تكرر فأضاء لمبة فحص المحرك غالبا."},
+ {term:"MIL", ar:"لمبة فحص المحرك", def:"لمبة تحذير المحرك؛ وميضها عطل شديد قد يتلف المحول الحفاز."},
+ {term:"Voltage Drop", ar:"هبوط الجهد", def:"قياس الجهد المفقود عبر سلك أثناء عمل الدائرة؛ يكشف مقاومة لا يظهرها فحص الاستمرارية."},
+ {term:"Ground", ar:"الأرضي", def:"مسار عودة التيار إلى البطارية؛ ضعفه سبب شائع لأعطال غامضة ومتعددة."},
+ {term:"SRS", ar:"الوسائد وشدادات الأحزمة", def:"نظام الحماية التكميلية؛ دوائر النشر خطرة ولا تقاس بملتيميتر عادي."},
+ {term:"TPMS", ar:"مراقبة ضغط الإطارات", def:"حساس لاسلكي في كل عجلة يرسل الضغط والحرارة."},
+ {term:"EPS", ar:"التوجيه المعزز كهربائيا", def:"يعتمد على حساس زاوية المقود وعزم التوجيه."},
+ {term:"ESC / ESP", ar:"الثبات الإلكتروني", def:"يستخدم حساسات سرعة العجلات والانعراج والتسارع الجانبي."},
+ {term:"Mode 06", ar:"نتائج مراقبات على متن المركبة", def:"قيم اختبارات المراقبات وحدودها وهامش نجاحها؛ لم يكتمل لا يعني ناجحا."},
+ {term:"ELM327", ar:"محول فحص OBD-II", def:"شريحة محولات شائعة تترجم أوامر OBD-II؛ الردود الخام تفك هنا دون مسح أكواد."}
+];
+function searchGlossary(query) {
+  const needle = norm(query || "");
+  if (!needle) return GLOSSARY.slice();
+  return GLOSSARY.filter(g => norm(g.term + " " + g.ar + " " + g.def).includes(needle));
+}
+function glossaryTermsForRecord(rec) {
+  const hay = (rec.title_en + " " + rec.title_ar + " " +
+    rec.common_causes.join(" ") + " " + rec.suggested_first_checks.join(" ")).toUpperCase();
+  const keys = ["MAF","MAP","TPS","EGR","EVAP","CAN","ABS","SRS","TPMS","EPS","MIL","TCM","PCM","ECM","CKP","CMP","IAT","ECT","STFT","LTFT"];
+  const found = GLOSSARY.filter(g => keys.some(k =>
+    g.term.toUpperCase().includes(k) && new RegExp("\\b" + k + "\\b").test(hay)));
+  const add = term => { const g = GLOSSARY.find(x => x.term === term);
+    if (g && !found.includes(g)) found.push(g); };
+  if (/MISFIRE|اختلال/.test(hay)) add("Misfire");
+  if (/CATALYST|محول/.test(hay)) add("Catalyst");
+  if (/LEAN|فقير/.test(hay)) add("Lean / Rich");
+  return found.slice(0, 6);
+}
+const LESSON_PASS_PERCENT = 70;
+function makeLessonQuiz(lessonId, rand, count) {
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  if (!lesson) return null;
+  rand = rand || Math.random;
+  count = count || 5;
+  const pool = lesson.codes.map(c => DATA.find(r => r.code === c)).filter(Boolean);
+  const systems = [...new Set(pool.map(r => r.system))];
+  const widened = DATA.filter(r => systems.includes(r.system));
+  const questions = [], used = new Set();
+  let guard = 0;
+  while (questions.length < count && guard++ < 400) {
+    const rec = (guard <= 200 && pool.length) ?
+      pool[Math.floor(rand() * pool.length)] :
+      widened[Math.floor(rand() * widened.length)];
+    if (!rec || used.has(rec.code)) continue;
+    used.add(rec.code);
+    const answer = rec.title_ar, options = [answer];
+    let g2 = 0;
+    while (options.length < 4 && g2++ < 200) {
+      const cand = widened[Math.floor(rand() * widened.length)].title_ar;
+      if (!options.includes(cand)) options.push(cand);
+    }
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    questions.push({code: rec.code, type: "meaning",
+      question: "ما معنى الكود " + rec.code + "؟", options, answer});
+  }
+  return {lessonId, title: lesson.title, passPercent: LESSON_PASS_PERCENT, questions};
+}
+function scoreLessonQuiz(quiz, picks) {
+  if (!quiz || !quiz.questions.length) return null;
+  let right = 0;
+  quiz.questions.forEach((q, i) => { if (picks && picks[i] === q.answer) right++; });
+  const total = quiz.questions.length;
+  const percent = Math.round(right * 100 / total);
+  return {right, total, percent, passed: percent >= (quiz.passPercent || LESSON_PASS_PERCENT)};
+}
+function completionSummary(name, lessonResults, dateStr) {
+  const passed = LESSONS.filter(l => lessonResults && lessonResults[l.id] &&
+    lessonResults[l.id].passed).map(l => l.title);
+  return {name: String(name || "").trim() || "طالب دراسة ذاتية",
+    date: dateStr || "", passedCount: passed.length, total: LESSONS.length,
+    lessons: passed, complete: passed.length === LESSONS.length,
+    disclaimer: "ملخص دراسة ذاتية من موقع OBD Arabic، وليس شهادة رسمية ولا اعتمادا من SJAHI أو أي جهة."};
+}
+function makeSession(treeId, path, nodeId, ts) {
+  const tree = TREES[treeId], node = treeNode(treeId, nodeId);
+  if (!tree || !node || !node.result) return null;
+  return {id: "s" + (ts || 0) + "-" + treeId, treeId, title: tree.title,
+    path: (path || []).slice(), node: nodeId, result: node.result,
+    safety: node.safety || "", checks: (node.checks || []).slice(),
+    codes: (node.codes || []).slice(), ts: ts || 0};
+}
+function sessionToJob(session) {
+  if (!session) return null;
+  return {complaint: session.title + " — " + session.result,
+    codes: session.codes.join(" "),
+    checks: session.checks.join("؛ "),
+    result: session.safety ? "تنبيه سلامة: " + session.safety : ""};
+}
+const BADGES = [
+ {id:"first-lesson", label:"أول درس", icon:"🌱", need:s => s.lessonsDone >= 1},
+ {id:"half-path", label:"نصف المسار", icon:"🛣", need:s => s.lessonsDone >= 5},
+ {id:"full-path", label:"أتم المسار", icon:"🎓", need:s => s.lessonsDone >= 10},
+ {id:"quiz-25", label:"25 إجابة صحيحة", icon:"🎯", need:s => s.quizRight >= 25},
+ {id:"quiz-100", label:"100 إجابة صحيحة", icon:"🏹", need:s => s.quizRight >= 100},
+ {id:"flash-25", label:"25 بطاقة معروفة", icon:"🃏", need:s => s.flashKnown >= 25},
+ {id:"streak-7", label:"سلسلة 7 أيام", icon:"🔥", need:s => s.streakBest >= 7},
+ {id:"sessions-3", label:"3 جلسات تشخيص", icon:"🔧", need:s => s.sessions >= 3},
+ {id:"collector", label:"جامع مفضلة", icon:"⭐", need:s => s.favs >= 10}
+];
+function garageStats(state) {
+  state = state || {};
+  const s = {lessonsDone: state.lessonsDone || 0, quizRight: state.quizRight || 0,
+    flashKnown: state.flashKnown || 0, streakBest: state.streakBest || 0,
+    sessions: state.sessions || 0, favs: state.favs || 0};
+  const xp = s.lessonsDone * 100 + s.quizRight * 10 + s.flashKnown * 5 +
+    s.streakBest * 20 + s.sessions * 40 + s.favs * 2;
+  const level = Math.floor(Math.sqrt(xp / 100)) + 1;
+  const titles = ["مبتدئ الورشة","مساعد فني","فني تشخيص","فني أول","خبير أكواد","أسطورة الكراج"];
+  const badges = BADGES.map(b => ({id: b.id, label: b.label, icon: b.icon, earned: !!b.need(s)}));
+  return {xp, level, title: titles[Math.min(level - 1, titles.length - 1)],
+    nextLevelXp: level * level * 100, badges,
+    earnedCount: badges.filter(b => b.earned).length};
+}
+function weeklyChallenge(dateStr) {
+  const d = new Date(String(dateStr) + "T00:00:00Z");
+  const monday = new Date(d);
+  monday.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const weekKey = monday.toISOString().slice(0, 10);
+  let h = 2166136261;
+  for (const ch of "week-" + weekKey) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  const systems = Object.keys(SYSTEMS);
+  const system = systems[Math.abs(h) % systems.length];
+  return {weekKey, system, systemAr: SYSTEMS[system], target: 15,
+    text: "تحدي أسبوع " + weekKey + ": أجب عن 15 سؤالا وراجع أكواد نظام " +
+      SYSTEMS[system] + " في مستكشف السيارة واختباره المصغر."};
+}
+function searchCodes(query, system, severity, limit, offset) {
+  const aliases = dialectMatches(query);
+  const aliasCodes = new Set(aliases.flatMap(a => a.codes));
+  let tokens = norm(query || "").split(/\s+/).filter(Boolean);
+  let phrases = [];
+  if (aliases.length) {
+    const slangTokens = new Set(aliases.flatMap(a => norm(a.slang).split(/\s+/)));
+    tokens = tokens.filter(t => !slangTokens.has(t));
+    phrases = [...new Set(aliases.flatMap(a => a.terms.map(t => norm(t))))];
+  }
+  const aliasSystems = new Set(aliases.map(a => a.system));
+  const scored = [];
+  for (const r of DATA) {
+    if (system && r.system !== system) continue;
+    if (severity && r.severity !== severity) continue;
+    const hay = r._h || norm([r.code, r.title_en, r.title_ar, r.system,
+      SYSTEMS[r.system] || "", r.common_causes.join(" "),
+      r.suggested_first_checks.join(" ")].join(" "));
+    if (aliases.length) {
+      const matched = phrases.filter(t => hay.includes(t)).length +
+        tokens.filter(t => hay.includes(t)).length;
+      if (aliasCodes.has(r.code)) scored.push([100 + matched, r]);
+      else if (aliasSystems.has(r.system) && matched) scored.push([matched, r]);
+    } else if (!tokens.length || tokens.every(t => hay.includes(t)))
+      scored.push([0, r]);
+  }
+  const hits = scored.sort((a, b) => b[0] - a[0] ||
+    a[1].code.localeCompare(b[1].code)).map(x => x[1]);
+  const off = offset || 0, lim = limit || 60;
+  return {total: hits.length, shown: hits.slice(off, off + lim),
+    hasMore: hits.length > off + lim, aliases};
+}
+
+
+// --- Saudi workshop dialect aliases: slang -> standard terms/systems/codes ---
+const DIALECT_ALIASES = [
+ {slang:"بواجي", terms:["شمعات","إشعال"], system:"ignition", codes:["P0300","P0301"], note:"البواجي هي شمعات الاحتراق؛ تقطيعها يظهر غالبا أكواد اختلال P030x."},
+ {slang:"كويلات", terms:["ملفات","إشعال"], system:"ignition", codes:["P0351","P0300"], note:"الكويل هو ملف الإشعال لكل أسطوانة."},
+ {slang:"حساس القربة", terms:["MAF","تدفق الهواء"], system:"air_intake", codes:["P0101","P0102"], note:"حساس القربة في الورش هو حساس تدفق الهواء MAF."},
+ {slang:"قربة الهواء", terms:["MAF","سحب الهواء"], system:"air_intake", codes:["P0101"], note:"قربة/علبة فلتر الهواء ومسار السحب قبل حساس MAF."},
+ {slang:"بلف الحرارة", terms:["ثرموستات","حرارة"], system:"cooling", codes:["P0128","P0125"], note:"بلف الحرارة هو الثرموستات المنظم لحرارة المحرك."},
+ {slang:"طرمبة بنزين", terms:["مضخة وقود","ضغط الوقود"], system:"fuel_system", codes:["P0230","P0087"], note:"طرمبة البنزين هي مضخة الوقود في الخزان غالبا."},
+ {slang:"صفاية بنزين", terms:["فلتر وقود"], system:"fuel_system", codes:["P0087","P0171"], note:"الصفاية هي فلتر الوقود؛ انسدادها يضعف الضغط تحت الحمل."},
+ {slang:"بخاخات", terms:["بخاخ","حقن"], system:"fuel_system", codes:["P0201","P0171"], note:"البخاخات هي حاقنات الوقود لكل أسطوانة."},
+ {slang:"الثلاجة", terms:["خانق","بوابة"], system:"air_intake", codes:["P0121","P0505"], note:"الثلاجة في عامية الورش السعودية هي جسم/بوابة الخانق غالبا."},
+ {slang:"دعسة بنزين", terms:["خانق","دواسة"], system:"air_intake", codes:["P0121","P0220"], note:"دعسة البنزين الإلكترونية وحساسات موضعها والخانق."},
+ {slang:"حساس كرنك", terms:["كرنك","CKP"], system:"engine", codes:["P0335","P0336"], note:"حساس الكرنك يقرأ موضع وسرعة عمود المرفق."},
+ {slang:"حساس كام", terms:["كام","CMP"], system:"engine", codes:["P0340","P0016"], note:"حساس الكام يقرأ موضع عمود الكامات وتوقيته."},
+ {slang:"دينمو", terms:["شحن","جهد"], system:"electrical", codes:["P0562","P0620"], note:"الدينمو هو مولد الشحن؛ ضعفه يخفض جهد النظام."},
+ {slang:"سلف", terms:["تدوير","تشغيل"], system:"electrical", codes:["P0615","P0562"], note:"السلف هو بادئ التشغيل الذي يدير المحرك."},
+ {slang:"رديتر", terms:["تبريد","سائل التبريد"], system:"cooling", codes:["P0117","P2181"], note:"الرديتر هو مشعاع تبريد المحرك."},
+ {slang:"مروحة الرديتر", terms:["مروحة","تبريد"], system:"cooling", codes:["P0480","P0691"], note:"مراوح التبريد الكهربائية ودوائر تحكمها."},
+ {slang:"دبة التلوث", terms:["محول حفاز","كفاءة"], system:"emissions", codes:["P0420","P0430"], note:"دبة التلوث هي المحول الحفاز في العادم."},
+ {slang:"شكمان", terms:["عادم"], system:"emissions", codes:["P0420","P0131"], note:"الشكمان هو منظومة العادم كاملة."},
+ {slang:"حساس الشكمان", terms:["أكسجين","O2"], system:"emissions", codes:["P0131","P0135"], note:"حساس الشكمان هو حساس الأكسجين في العادم."},
+ {slang:"قير", terms:["ملفات التبديل","زيت القير"], system:"transmission", codes:["P0700","P0894"], note:"القير هو ناقل الحركة الأوتوماتيكي/اليدوي."},
+ {slang:"نتعة القير", terms:["تبديل","انزلاق"], system:"transmission", codes:["P0894","P0730"], note:"النتعة عند التبديل: ابدأ بزيت القير وأكواد المحرك والقير معا."},
+ {slang:"كلتش", terms:["قابض","كلتش"], system:"transmission", codes:["P0900","P0830"], note:"الكلتش هو القابض ومشغله ودواسته."},
+ {slang:"لمبة المكينة", terms:["فحص المحرك","MIL"], system:"engine", codes:["P0300"], note:"لمبة المكينة/تشيك إنجن تعني كودا مخزنا يجب قراءته لا تخمينه."},
+ {slang:"تشيك انجن", terms:["فحص المحرك"], system:"engine", codes:["P0300"], note:"تشيك إنجن هي لمبة فحص المحرك؛ اقرأ الكود أولا."},
+ {slang:"تقطيع", terms:["اختلال","احتراق"], system:"ignition", codes:["P0300","P0301"], note:"التقطيع غالبا اختلال احتراق: بواجي وكويلات ووقود وهواء."},
+ {slang:"تفتفة", terms:["اختلال","خمول"], system:"ignition", codes:["P0300","P0505"], note:"التفتفة عند الوقوف: اختلال أو تسرب هواء أو خانق متسخ."},
+ {slang:"صرفية بنزين", terms:["خليط","استهلاك"], system:"fuel_system", codes:["P0172","P0128"], note:"صرفية عالية: خليط غني أو محرك لا يسخن أو حساس هواء."},
+ {slang:"ضعف عزم", terms:["عزم","MAF"], system:"air_intake", codes:["P0101","P0299"], note:"ضعف العزم/الخنقة: هواء ووقود وعادم وتوقيت."},
+ {slang:"خنقة", terms:["خانق","هواء"], system:"air_intake", codes:["P0121","P0101"], note:"الخنقة عند الدعس: خانق وهواء ووقود وعادم مسدود."},
+ {slang:"ريحة بنزين", terms:["بخار الوقود","EVAP"], system:"emissions", codes:["P0442","P0455"], note:"رائحة بنزين: تسرب EVAP أو غطاء خزان أو خط وقود؛ عالج التسرب الظاهر فورا."},
+ {slang:"غطاء التانكي", terms:["غطاء الوقود","EVAP"], system:"emissions", codes:["P0442","P0457"], note:"غطاء التانكي غير المحكم سبب شائع لأكواد EVAP."},
+ {slang:"حساس الكفرات", terms:["ضغط الإطارات","TPMS"], system:"chassis", codes:["C0750","C0755"], note:"حساس الكفرات يراقب ضغط الإطار لاسلكيا."},
+ {slang:"فحمات", terms:["فرامل","مكابح"], system:"chassis", codes:["C0035"], note:"الفحمات هي وسائد/أقمشة الفرامل؛ لا كود مباشر لتآكلها غالبا، افحصها بصريا."},
+ {slang:"هوبات", terms:["فرامل","أقراص"], system:"chassis", codes:["C0035"], note:"الهوبات هي أقراص الفرامل؛ اهتزازها عند الفرملة فحص ميكانيكي لا كود."},
+ {slang:"ايرباق", terms:["وسائد","SRS"], system:"body", codes:["B0001","B0010"], note:"الإيرباق هو الوسائد الهوائية SRS؛ دوائرها لفني مؤهل فقط."},
+ {slang:"دركسون", terms:["توجيه","EPS"], system:"chassis", codes:["C0569"], note:"الدركسون هو عجلة/منظومة التوجيه المعزز كهربائيا."},
+ {slang:"توربو", terms:["شحن","ضغط الشحن"], system:"air_intake", codes:["P0299","P0045"], note:"التوربو يشحن الهواء؛ راقب ضغط الشحن المطلوب والفعلي."},
+ {slang:"سخانات الديزل", terms:["سخان","ديزل"], system:"electrical", codes:["P0670","P0671","P0380"], note:"سخانات/شمعات توهج الديزل تساعد التشغيل البارد."},
+ {slang:"ما تشتغل", terms:["تشغيل","كرنك"], system:"electrical", codes:["P0335","P0562"], note:"لا يعمل: بطارية وسلف وإشارة كرنك ووقود وشرارة بترتيب."},
+ {slang:"حرارة ترتفع", terms:["حرارة","تبريد"], system:"cooling", codes:["P0117","P0217"], note:"حرارة مرتفعة: توقف بأمان ولا تفتح غطاء الرديتر ساخنا أبدا."},
+ {slang:"زيت القير", terms:["زيت ناقل","حرارة الزيت"], system:"transmission", codes:["P0710","P0897"], note:"زيت القير مستوى وحالة وحرارة قبل إدانة الملفات."}
+];
+function dialectMatches(query) {
+  const q = norm(query || "");
+  if (!q) return [];
+  return DIALECT_ALIASES.filter(a => {
+    const slang = norm(a.slang);
+    return q.includes(slang) || (q.length >= 3 && slang.includes(q));
+  });
+}
+// --- Spaced repetition (SM-2 lite) for flashcards ---
+function srsAddDays(dateStr, days) {
+  const d = new Date(Date.parse(dateStr + "T00:00:00Z") + days * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+function gradeSrs(card, quality, todayStr) {
+  card = card || {};
+  const q = Math.max(0, Math.min(5, Math.round(quality)));
+  let reps = card.reps || 0, ease = card.ease || 2.5,
+      interval = card.intervalDays || 0, lapses = card.lapses || 0;
+  if (q < 3) { reps = 0; interval = 1; lapses++; ease = Math.max(1.3, ease - 0.2); }
+  else {
+    reps++;
+    interval = reps === 1 ? 1 : reps === 2 ? 6 :
+      Math.max(1, Math.round(interval * ease));
+    ease = Math.max(1.3, ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  }
+  return {code: card.code, reps, ease: Math.round(ease * 100) / 100,
+    intervalDays: interval, lapses, due: srsAddDays(todayStr, interval),
+    lastGrade: q, lastReview: todayStr};
+}
+function srsDueQueue(state, todayStr, limit) {
+  return Object.values(state || {})
+    .filter(c => c && c.code && c.due && c.due <= todayStr)
+    .sort((a, b) => a.due.localeCompare(b.due) || (b.lapses || 0) - (a.lapses || 0))
+    .slice(0, limit || 20).map(c => c.code);
+}
+function srsStats(state, todayStr) {
+  const cards = Object.values(state || {}).filter(c => c && c.code);
+  const due = cards.filter(c => c.due && c.due <= todayStr).length;
+  const learned = cards.filter(c => (c.reps || 0) >= 2).length;
+  const nextDue = cards.filter(c => c.due && c.due > todayStr)
+    .map(c => c.due).sort()[0] || "";
+  return {total: cards.length, due, learned, nextDue};
+}
+function flashcardFor(code) {
+  const rec = DATA.find(r => r.code === code);
+  if (!rec) return null;
+  return {code: rec.code, front: rec.code + " — ما معناه وأول فحص له؟",
+    back: rec.title_ar + " | أول فحص: " + rec.suggested_first_checks[0] +
+      " | سبب شائع: " + rec.common_causes[0]};
+}
+// --- Local progress export / import / reset (whitelisted keys only) ---
+const PROGRESS_KEYS = ["obd-favs","obd-history","obd-report","obd-quiz",
+  "obd-streak","obd-flash","obd-lessons","obd-lesson-quiz","obd-sessions",
+  "obd-garage-board","obd-theme","obd-srs"];
+function exportProgress(data, dateStr) {
+  const out = {};
+  for (const k of PROGRESS_KEYS)
+    if (data && data[k] !== undefined) out[k] = data[k];
+  return {app: "obd-arabic-progress", version: 1,
+    exportedAt: dateStr || "", data: out};
+}
+function validateProgress(obj) {
+  const errors = [];
+  if (!obj || typeof obj !== "object" || Array.isArray(obj))
+    return {ok: false, data: {}, errors: ["الملف ليس كائن JSON صالحا"]};
+  if (obj.app !== "obd-arabic-progress")
+    errors.push("هذا ليس ملف تقدم من OBD Arabic");
+  if (!obj.data || typeof obj.data !== "object" || Array.isArray(obj.data))
+    errors.push("لا توجد بيانات تقدم داخل الملف");
+  const data = {};
+  if (!errors.length) {
+    const arrayKeys = ["obd-favs","obd-history","obd-report","obd-lessons",
+      "obd-sessions","obd-garage-board"];
+    for (const k of PROGRESS_KEYS) {
+      if (obj.data[k] === undefined) continue;
+      if (arrayKeys.includes(k) && !Array.isArray(obj.data[k])) {
+        errors.push(k + " يجب أن يكون قائمة"); continue;
+      }
+      if (k === "obd-theme" && !["dark","light",""].includes(obj.data[k])) {
+        errors.push("قيمة المظهر غير صالحة"); continue;
+      }
+      data[k] = obj.data[k];
+    }
+    if (!Object.keys(data).length) errors.push("الملف لا يحوي أي تقدم معروف");
+  }
+  return {ok: !errors.length, data, errors};
+}
+// --- Teacher / classroom printable exam ---
+function makeExam(opts) {
+  opts = opts || {};
+  const rand = opts.rand || Math.random;
+  const count = Math.max(5, Math.min(30, opts.count || 10));
+  let pool = [], title = opts.title || "";
+  if (opts.lessonId) {
+    const lesson = LESSONS.find(l => l.id === opts.lessonId);
+    if (!lesson) return null;
+    const seedRecs = lesson.codes.map(c => DATA.find(r => r.code === c)).filter(Boolean);
+    const systems = [...new Set(seedRecs.map(r => r.system))];
+    pool = DATA.filter(r => systems.includes(r.system));
+    title = title || ("اختبار درس: " + lesson.title);
+  } else if (opts.system && SYSTEMS[opts.system]) {
+    pool = DATA.filter(r => r.system === opts.system);
+    title = title || ("اختبار أكواد نظام " + SYSTEMS[opts.system]);
+  } else return null;
+  if (pool.length < 4) return null;
+  const types = ["meaning", "check", "cause"];
+  const questions = [], used = new Set();
+  let guard = 0;
+  while (questions.length < Math.min(count, pool.length) && guard++ < 2000) {
+    const rec = pool[Math.floor(rand() * pool.length)];
+    if (used.has(rec.code)) continue;
+    used.add(rec.code);
+    const type = types[questions.length % types.length];
+    const pick = r => type === "meaning" ? r.title_ar :
+      type === "check" ? r.suggested_first_checks[0] : r.common_causes[0];
+    const answer = pick(rec), options = [answer];
+    let g2 = 0;
+    while (options.length < 4 && g2++ < 300) {
+      const cand = pick(pool[Math.floor(rand() * pool.length)]);
+      if (cand && !options.includes(cand)) options.push(cand);
+    }
+    if (options.length < 4) continue;
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    questions.push({code: rec.code, type,
+      question: type === "meaning" ? "ما معنى الكود " + rec.code + "؟" :
+        type === "check" ? "ما أول فحص مقترح للكود " + rec.code + " (" + rec.title_ar + ")؟" :
+        "ما سبب شائع للكود " + rec.code + " (" + rec.title_ar + ")؟",
+      options, answer});
+  }
+  return {title, count: questions.length, questions,
+    disclaimer: "اختبار تدريب صفي ودراسة ذاتية مولّد من موقع OBD Arabic، وليس اختبارا رسميا ولا معتمدا من SJAHI أو أي جهة."};
+}
+function examAnswerKey(exam) {
+  if (!exam) return [];
+  return exam.questions.map((q, i) => ({n: i + 1, code: q.code,
+    answer: q.answer, letter: "أبجد"[q.options.indexOf(q.answer)] || "?"}));
+}
+
 // __PURE_END__
 
 if (typeof document !== "undefined") {
@@ -435,6 +1213,11 @@ function showDetail(r, pushHash) {
     "<h3>أسباب شائعة</h3><ul>" + r.common_causes.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
     "<h3>فحوصات أولية مقترحة</h3><ul>" + r.suggested_first_checks.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
     clHtml +
+    (glossaryTermsForRecord(r).length ?
+      "<h3>مصطلحات في هذا الكود (اضغط للشرح)</h3><p>" +
+      glossaryTermsForRecord(r).map(g =>
+        '<button type="button" class="chip term-chip" data-term="' + esc(g.term) + '">' +
+        esc(g.term) + " — " + esc(g.ar) + "</button>").join("") + "</p>" : "") +
     '<p><button class="btn" id="favBtn" type="button">' + (favs.includes(r.code) ? "إزالة من المفضلة" : "أضف للمفضلة") + "</button>" +
     '<button class="btn" id="repBtn" type="button">' + (report.includes(r.code) ? "في التقرير" : "أضف للتقرير") + "</button>" +
     '<button class="btn ghost" id="shareBtn" type="button">نسخ رابط الكود</button>' +
@@ -454,9 +1237,12 @@ function showDetail(r, pushHash) {
   };
   $("shareBtn").onclick = ev => {
     const url = location.origin + location.pathname + "#" + r.code;
-    if (navigator.clipboard) navigator.clipboard.writeText(url);
-    ev.target.textContent = "تم نسخ الرابط";
+    if (navigator.share) { navigator.share({title: r.code + " — " + r.title_ar, url}).catch(() => {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(url); ev.target.textContent = "تم نسخ الرابط"; }
   };
+  $("detail").querySelectorAll(".term-chip").forEach(ch => {
+    ch.onclick = () => { openTab("glossary"); $("glossQ").value = ch.dataset.term; renderGlossary(); };
+  });
   $("detail").scrollIntoView({behavior: "smooth", block: "start"});
 }
 document.addEventListener("click", ev => {
@@ -491,17 +1277,24 @@ for (const [key, name] of Object.entries(SYSTEMS)) {
 for (const [key, name] of Object.entries(SEVERITY)) {
   const o = document.createElement("option"); o.value = key; o.textContent = "خطورة " + name; severitySel.appendChild(o);
 }
-function render() {
-  const needle = norm(q.value), sys = systemSel.value, sev = severitySel.value;
-  const hits = DATA.filter(r => (!needle || r._h.includes(needle)) &&
-    (!sys || r.system === sys) && (!sev || r.severity === sev));
-  const shown = hits.slice(0, 120);
-  $("count").textContent = "النتائج: " + hits.length + " من " + DATA.length + " كودا" +
-    (hits.length > shown.length ? " (يعرض أول " + shown.length + "؛ ضيّق البحث لرؤية الباقي)" : "");
-  $("empty").hidden = hits.length > 0;
-  $("results").innerHTML = shown.map(cardHtml).join("");
+let shownLimit = 60;
+function render(resetLimit) {
+  if (resetLimit !== false) shownLimit = 60;
+  const res = searchCodes(q.value, systemSel.value, severitySel.value, shownLimit, 0);
+  $("count").textContent = "النتائج: " + res.total + " من " + DATA.length + " كودا" +
+    (res.hasMore ? " (يعرض أول " + res.shown.length + ")" : "");
+  $("aliasNote").textContent = res.aliases && res.aliases.length ?
+    res.aliases.map(a => "«" + a.slang + "»: " + a.note).join(" ") : "";
+  $("empty").hidden = res.total > 0;
+  $("moreBtn").hidden = !res.hasMore;
+  $("results").innerHTML = res.shown.map(cardHtml).join("");
 }
-[q, systemSel, severitySel].forEach(el => el.addEventListener("input", render));
+$("moreBtn").onclick = () => { shownLimit += 60; render(false); };
+let searchTimer = null;
+q.addEventListener("input", () => {
+  clearTimeout(searchTimer); searchTimer = setTimeout(() => render(), 120);
+});
+[systemSel, severitySel].forEach(el => el.addEventListener("input", () => render()));
 render(); renderChips();
 // Symptoms
 const chosenSymptoms = new Set();
@@ -626,6 +1419,691 @@ function renderReport() {
 $("printBtn").onclick = () => { renderReport(); window.print(); };
 $("reportClear").onclick = () => { report = []; store.set("obd-report", report); renderReport(); };
 renderReport();
+
+// Code of the day + compare + voice
+(function dailyAndCompare() {
+  const today = new Date().toISOString().slice(0, 10);
+  const rec = codeOfDay(today);
+  $("dailyCode").innerHTML = '<div class="grid">' + cardHtml(rec) + "</div>" +
+    "<p>كود " + esc(today) + " — افتحه، وجرّب تحدي اليوم في تبويب المذاكرة.</p>";
+  $("cmpBtn").onclick = () => {
+    const a = $("cmpA").value.trim().toUpperCase(), b = $("cmpB").value.trim().toUpperCase();
+    const cmp = compareCodes(a, b);
+    if (!cmp) { $("cmpOut").innerHTML = "<p>أدخل كودين موجودين في القاعدة بصيغة مثل P0171.</p>"; return; }
+    const row = (label, va, vb) => "<tr><th>" + esc(label) + "</th><td>" + esc(va) + "</td><td>" + esc(vb) + "</td></tr>";
+    $("cmpOut").innerHTML = '<table class="cmp-t"><tr><th></th><th><span class="code">' + esc(a) +
+      '</span></th><th><span class="code">' + esc(b) + "</span></th></tr>" +
+      row("المعنى", cmp.a.title_ar, cmp.b.title_ar) +
+      row("النظام", SYSTEMS[cmp.a.system] || cmp.a.system, SYSTEMS[cmp.b.system] || cmp.b.system) +
+      row("الخطورة", SEVERITY[cmp.a.severity], SEVERITY[cmp.b.severity]) +
+      row("أسباب شائعة", cmp.a.common_causes.join("؛ "), cmp.b.common_causes.join("؛ ")) +
+      row("أول فحص", cmp.a.suggested_first_checks[0], cmp.b.suggested_first_checks[0]) +
+      "</table><p>" + (cmp.sameSystem ? "نفس النظام. " : "نظامان مختلفان. ") +
+      cmp.hints.map(esc).join(" ") + "</p>";
+  };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $("voiceBtn").onclick = () => {
+    if (!SR) { $("voiceMsg").textContent = "البحث الصوتي غير مدعوم في هذا المتصفح؛ اكتب الكود أو الكلمة يدويا."; return; }
+    const rec2 = new SR(); rec2.lang = "ar-SA"; rec2.interimResults = false;
+    $("voiceMsg").textContent = "استمع… قل كودا أو كلمة مثل «ثرموستات».";
+    rec2.onresult = ev => {
+      const text = ev.results[0][0].transcript;
+      const m = text.toUpperCase().replace(/\s+/g, "").match(/[PBCU][0-9]{4}/);
+      q.value = m ? m[0] : text; render();
+      $("voiceMsg").textContent = "سمعت: " + text;
+    };
+    rec2.onerror = () => { $("voiceMsg").textContent = "تعذر التعرف الصوتي؛ جرّب الكتابة."; };
+    rec2.start();
+  };
+})();
+// Car explorer
+document.querySelectorAll("svg.car .zone").forEach(zone => {
+  zone.addEventListener("click", () => {
+    document.querySelectorAll("svg.car .zone").forEach(z => z.classList.toggle("on", z === zone));
+    const sys = zone.dataset.system;
+    const recs = DATA.filter(r => r.system === sys);
+    const sevRank = {critical:0, high:1, medium:2, low:3};
+    const top = [...recs].sort((a,b) => sevRank[a.severity] - sevRank[b.severity]).slice(0, 6);
+    $("exploreOut").innerHTML = "<h3>" + esc(SYSTEMS[sys] || sys) + " — " + recs.length + " كودا</h3>" +
+      "<p>" + esc(SYSTEM_GUIDES[sys] || "") + "</p>" +
+      '<div class="grid">' + top.map(cardHtml).join("") + "</div>" +
+      '<p><button class="btn" id="exploreFilter" type="button">عرض كل أكواد هذا النظام في البحث</button>' +
+      '<button class="btn ghost" id="exploreQuiz" type="button">اختبار مصغر في هذا النظام</button></p>' +
+      '<div id="exploreQuizBox"></div>';
+    $("exploreFilter").onclick = () => { openTab("search"); systemSel.value = sys; q.value = ""; render(); };
+    $("exploreQuiz").onclick = () => {
+      const qz = makeQuizForSystem(sys);
+      if (!qz) return;
+      $("exploreQuizBox").innerHTML = "<h4>اختبار مصغر: " + esc(SYSTEMS[sys] || sys) + "</h4><p>" +
+        esc(qz.question) + "</p>" + qz.options.map((o, i) =>
+        '<button type="button" class="btn ghost quiz-opt" data-i="' + i + '">' + esc(o) + "</button>").join("") +
+        '<p id="exploreQuizFb"></p>';
+      $("exploreQuizBox").querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.onclick = () => {
+          const right = qz.options[Number(btn.dataset.i)] === qz.answer;
+          $("exploreQuizBox").querySelectorAll(".quiz-opt").forEach(b => {
+            b.disabled = true;
+            if (qz.options[Number(b.dataset.i)] === qz.answer) b.classList.add("right");
+            else if (b === btn) b.classList.add("wrong");
+          });
+          $("exploreQuizFb").textContent = right ? "إجابة صحيحة." : "ليست الصحيحة؛ الصحيحة مظللة بالأخضر.";
+        };
+      });
+    };
+  });
+});
+// Daily challenge streak + flashcards
+let streakState = store.get("obd-streak", {last:"", streak:0, best:0});
+let flashState = store.get("obd-flash", {known:0, total:0}), currentFlash = null;
+function renderStreak() {
+  $("streakLine").textContent = streakState.streak ?
+    "سلسلة تحدي اليوم: " + streakState.streak + " يوم (الأفضل " + streakState.best + ")" :
+    "أكمل تحدي اليوم لبدء سلسلة المذاكرة.";
+  $("flashScore").textContent = flashState.total ?
+    "بطاقات عرفتها: " + flashState.known + " من " + flashState.total : "";
+}
+function seededRand(seedStr) {
+  let h = 2166136261;
+  for (const ch of seedStr) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822519); return ((h >>> 0) % 100000) / 100000; };
+}
+$("dailyQuizBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  currentQuiz = makeQuiz(seededRand("daily-" + today));
+  $("quizBox").innerHTML = "<h3>تحدي " + esc(today) + ": " + esc(currentQuiz.question) + "</h3>" +
+    currentQuiz.options.map((o, i) =>
+      '<button type="button" class="btn ghost quiz-opt" data-i="' + i + '">' + esc(o) + "</button>").join("") +
+    '<p id="quizFb"></p>';
+  $("quizBox").querySelectorAll(".quiz-opt").forEach(btn => {
+    btn.onclick = () => {
+      const right = currentQuiz.options[Number(btn.dataset.i)] === currentQuiz.answer;
+      streakState = updateStreak(streakState, today);
+      store.set("obd-streak", streakState); renderStreak();
+      $("quizBox").querySelectorAll(".quiz-opt").forEach(b => {
+        b.disabled = true;
+        if (currentQuiz.options[Number(b.dataset.i)] === currentQuiz.answer) b.classList.add("right");
+        else if (b === btn) b.classList.add("wrong");
+      });
+      $("quizFb").textContent = right ? "صحيح! سلسلتك الآن " + streakState.streak + " يوم." :
+        "ليست الصحيحة، لكن إكمال التحدي يحسب في السلسلة: " + streakState.streak + " يوم.";
+    };
+  });
+};
+$("flashBtn").onclick = () => {
+  currentFlash = makeFlashcard();
+  $("flashCard").classList.remove("flipped");
+  $("flashFront").innerHTML = '<span class="code">' + esc(currentFlash.code) + "</span><p>ما معناه وأول فحص له؟ اضغط البطاقة لقلبها</p>";
+  $("flashBack").textContent = currentFlash.back;
+};
+$("flashCard").onclick = () => $("flashCard").classList.toggle("flipped");
+function flashAnswer(known) {
+  if (!currentFlash) return;
+  flashState.total++; if (known) flashState.known++;
+  store.set("obd-flash", flashState); renderStreak();
+  srsState[currentFlash.code] = gradeSrs(
+    srsState[currentFlash.code] || {code: currentFlash.code},
+    known ? 4 : 1, new Date().toISOString().slice(0, 10));
+  store.set("obd-srs", srsState); renderSrsStats();
+  $("flashBtn").click();
+}
+$("flashKnow").onclick = () => flashAnswer(true);
+$("flashMiss").onclick = () => flashAnswer(false);
+renderStreak();
+// ELM327 demo simulator (sample data only, no real connection)
+$("demoBtn").onclick = () => {
+  const log = $("demoLog"); log.textContent = "";
+  $("demoGauges").innerHTML = "";
+  DEMO_LINES.forEach((line, i) => {
+    setTimeout(() => {
+      log.textContent += (i % 2 === 0 ? "> " : "") + line + "\n";
+      if (i === DEMO_LINES.length - 1) {
+        const out = decodeElm(demoElmText());
+        $("demoGauges").innerHTML =
+          out.pids.map(p => '<span class="gauge"><b>' + esc(p.value) + " " + esc(p.unit) +
+            "</b>" + esc(p.name) + "</span>").join("") +
+          "<p>أكواد المحاكاة: " + Object.values(out.dtcs).flat().map(esc).join("، ") +
+          " — بيانات نموذجية للتعليم فقط.</p>";
+      }
+    }, 350 * (i + 1));
+  });
+};
+// Dark mode toggle (persisted; default follows the system)
+(function theme() {
+  const saved = store.get("obd-theme", "");
+  if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved;
+  const btn = $("themeBtn");
+  function label() {
+    const dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme &&
+       window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.textContent = dark ? "☀ الوضع النهاري" : "🌙 الوضع الليلي";
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  btn.onclick = () => {
+    const dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme &&
+       window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    store.set("obd-theme", document.documentElement.dataset.theme);
+    label();
+  };
+  label();
+})();
+// Printable flashcard deck + study sheet
+for (const [key, name] of Object.entries(SYSTEMS)) {
+  const o = document.createElement("option"); o.value = key; o.textContent = name;
+  $("deckSystem").appendChild(o);
+}
+function deckRecords() {
+  return flashcardDeck($("deckSource").value, favs, $("deckSystem").value, hist, 24);
+}
+$("printDeckBtn").onclick = () => {
+  const deck = deckRecords();
+  if (!deck.length) { $("deckMsg").textContent = "لا بطاقات: أضف أكوادا للمفضلة أولا أو اختر نظاما."; return; }
+  $("deckMsg").textContent = "";
+  $("printReport").innerHTML = "<h1>بطاقات مذاكرة OBD Arabic — قصّ على الخطوط المتقطعة</h1>" +
+    '<div class="deck">' + deck.map(c =>
+      '<div class="print-card"><p><span class="code">' + esc(c.code) + "</span></p>" +
+      "<p>ما معناه وأول فحص له؟</p>" +
+      '<div class="back"><p><strong>' + esc(c.title_ar) + "</strong></p>" +
+      "<p>أول فحص: " + esc(c.firstCheck) + "</p><p>سبب شائع: " + esc(c.cause) + "</p></div></div>"
+    ).join("") + "</div>" +
+    "<p>معلومات تعليمية عامة، لا تغني عن دليل الصانع وإجراءات السلامة.</p>";
+  window.print();
+};
+$("printStudyBtn").onclick = () => {
+  const deck = deckRecords();
+  if (!deck.length) { $("deckMsg").textContent = "لا أكواد لورقة المذاكرة: أضف مفضلة أو اختر نظاما."; return; }
+  $("deckMsg").textContent = "";
+  $("printReport").innerHTML = "<h1>ورقة مذاكرة OBD Arabic</h1>" +
+    "<table><tr><th>الكود</th><th>المعنى</th><th>سبب شائع</th><th>أول فحص</th></tr>" +
+    deck.map(c => "<tr><td><span class='code'>" + esc(c.code) + "</span></td><td>" +
+      esc(c.title_ar) + "</td><td>" + esc(c.cause) + "</td><td>" + esc(c.firstCheck) +
+      "</td></tr>").join("") + "</table>" +
+    "<p>معلومات تعليمية عامة، لا تغني عن دليل الصانع وإجراءات السلامة.</p>";
+  window.print();
+};
+// Learning path
+let lessonsDone = store.get("obd-lessons", []);
+let lessonResults = store.get("obd-lesson-quiz", {});
+function renderLessons() {
+  const prog = lessonProgress(lessonsDone);
+  $("learnBar").style.width = prog.percent + "%";
+  $("learnBarWrap").setAttribute("aria-valuenow", prog.percent);
+  $("learnProgress").textContent = "أنجزت " + prog.done + " من " + prog.total +
+    " دروس (" + prog.percent + "٪)";
+  $("lessonList").innerHTML = LESSONS.map((l, i) => {
+    const done = lessonsDone.includes(l.id);
+    return '<div class="lesson' + (done ? " done" : "") + '"><h3>' + (i + 1) + ". " +
+      esc(l.title) + (done ? " ✓" : "") + "</h3><p>" + esc(l.goal) + "</p>" +
+      "<p>الدليل: <span class='mono'>" + esc(l.guide) + "</span> في المستودع</p>" +
+      "<p>أكواد للتجربة: " + l.codes.filter(c => byCode[c]).map(c =>
+        '<button type="button" class="chip" data-code="' + esc(c) + '"><span class="code">' +
+        esc(c) + "</span></button>").join("") + "</p>" +
+      "<p><strong>نقطة اختبار:</strong> " + esc(l.checkpoint) + "</p>" +
+      (lessonResults[l.id] ? "<p>اختبار الدرس: " + lessonResults[l.id].percent +
+        "٪ " + (lessonResults[l.id].passed ? "(ناجح ✓)" : "(لم يصل لحد النجاح 70٪ بعد)") + "</p>" : "") +
+      '<button type="button" class="btn' + (done ? " ghost" : "") + '" data-lesson="' +
+      esc(l.id) + '">' + (done ? "إلغاء الإنجاز" : "علّمه منجزا") + "</button>" +
+      '<button type="button" class="btn ghost" data-lesson-quiz="' + esc(l.id) +
+      '">اختبار الدرس (النجاح من 70٪)</button></div>';
+  }).join("");
+  $("lessonList").querySelectorAll("[data-lesson]").forEach(btn => {
+    btn.onclick = () => {
+      lessonsDone = toggleLesson(lessonsDone, btn.dataset.lesson);
+      store.set("obd-lessons", lessonsDone); renderLessons();
+    };
+  });
+  $("lessonList").querySelectorAll(".chip[data-code]").forEach(ch => {
+    ch.onclick = () => showDetail(byCode[ch.dataset.code]);
+  });
+  $("lessonList").querySelectorAll("[data-lesson-quiz]").forEach(btn => {
+    btn.onclick = () => startLessonQuiz(btn.dataset.lessonQuiz);
+  });
+  renderCertSummary();
+}
+function startLessonQuiz(lessonId) {
+  const quiz = makeLessonQuiz(lessonId);
+  if (!quiz) return;
+  const picks = new Array(quiz.questions.length).fill("");
+  $("lessonQuizBox").innerHTML = '<div class="panel"><h3>اختبار درس: ' + esc(quiz.title) +
+    "</h3><p>حد النجاح " + quiz.passPercent + "٪. النجاح يعلّم الدرس منجزا تلقائيا.</p>" +
+    quiz.questions.map((qq, qi) => "<h4>" + (qi + 1) + ". " + esc(qq.question) + "</h4>" +
+      qq.options.map(o => '<button type="button" class="btn ghost quiz-opt" data-q="' + qi +
+        '" data-opt="' + esc(o) + '">' + esc(o) + "</button>").join("")).join("") +
+    '<p><button class="btn" id="lessonQuizSubmit" type="button">سلّم الاختبار</button></p>' +
+    '<p id="lessonQuizFb" aria-live="polite"></p></div>';
+  $("lessonQuizBox").querySelectorAll(".quiz-opt").forEach(btn => {
+    btn.onclick = () => {
+      picks[Number(btn.dataset.q)] = btn.dataset.opt;
+      $("lessonQuizBox").querySelectorAll('[data-q="' + btn.dataset.q + '"]').forEach(b =>
+        b.classList.toggle("right", b === btn));
+    };
+  });
+  $("lessonQuizSubmit").onclick = () => {
+    const score = scoreLessonQuiz(quiz, picks);
+    lessonResults[lessonId] = {percent: score.percent, right: score.right,
+      total: score.total, passed: score.passed, date: new Date().toISOString().slice(0, 10)};
+    store.set("obd-lesson-quiz", lessonResults);
+    if (score.passed && !lessonsDone.includes(lessonId)) {
+      lessonsDone = toggleLesson(lessonsDone, lessonId);
+      store.set("obd-lessons", lessonsDone);
+    }
+    $("lessonQuizFb").textContent = "نتيجتك " + score.right + " من " + score.total +
+      " (" + score.percent + "٪) — " + (score.passed ?
+        "ناجح ✓ وعُلّم الدرس منجزا." : "لم تصل لحد النجاح 70٪؛ راجع الدليل وأعد المحاولة.");
+    renderLessons(); renderGarage();
+  };
+  $("lessonQuizBox").scrollIntoView({behavior: "smooth"});
+}
+function certHtml(summary) {
+  return '<div class="cert"><h2>ملخص إتمام دراسة ذاتية — OBD Arabic</h2>' +
+    "<p>أتمّ <strong>" + esc(summary.name) + "</strong> اجتياز " + summary.passedCount +
+    " من " + summary.total + " دروس في مسار تعلم تشخيص OBD-II بالعربية.</p>" +
+    (summary.lessons.length ? "<ul>" + summary.lessons.map(t =>
+      "<li>" + esc(t) + "</li>").join("") + "</ul>" : "") +
+    "<p>التاريخ: " + esc(summary.date) + "</p><p>" + esc(summary.disclaimer) + "</p></div>";
+}
+function renderCertSummary() {
+  const summary = completionSummary($("certName") ? $("certName").value : "",
+    lessonResults, new Date().toISOString().slice(0, 10));
+  $("certOut").innerHTML = "<p>اجتزت اختبارات " + summary.passedCount + " من " +
+    summary.total + " دروس" + (summary.complete ? " — المسار كامل 🎓" : "") + ".</p>";
+}
+$("certBtn").onclick = () => {
+  const summary = completionSummary($("certName").value, lessonResults,
+    new Date().toISOString().slice(0, 10));
+  $("printReport").innerHTML = certHtml(summary);
+  window.print();
+};
+renderLessons();
+// Diagnostic decision trees
+let treeState = null;
+let sessions = store.get("obd-sessions", []);
+$("treeChips").innerHTML = Object.entries(TREES).map(([id, t]) =>
+  '<button type="button" class="chip" data-tree="' + esc(id) + '">' + esc(t.title) + "</button>").join("");
+function renderTree() {
+  if (!treeState) { $("treeBox").innerHTML = "<p>اختر سيناريو للبدء.</p>"; return; }
+  const node = treeNode(treeState.id, treeState.node);
+  if (!node) { $("treeBox").innerHTML = ""; return; }
+  if (node.result) {
+    $("treeBox").innerHTML = "<h3>" + esc(node.result) + "</h3>" +
+      (node.safety ? '<p class="warn"><strong>سلامة:</strong> ' + esc(node.safety) + "</p>" : "") +
+      "<p>أسلم فحص تالٍ (إرشاد لا تشخيص نهائي):</p><ul>" +
+      node.checks.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
+      '<div class="grid">' + (node.codes || []).filter(c => byCode[c])
+        .map(c => cardHtml(byCode[c])).join("") + "</div>" +
+      '<p><button class="btn" id="treeSave" type="button">حفظ الجلسة</button>' +
+      '<button class="btn" id="treeToJob" type="button">إرسال النتيجة لبطاقة العمل</button>' +
+      '<button class="btn ghost" id="treeToReport" type="button">إضافة أكوادها لتقريري</button>' +
+      '<button class="btn ghost" id="treeRestart" type="button">ابدأ من جديد</button></p>' +
+      '<p id="treeMsg" aria-live="polite"></p>';
+  } else {
+    $("treeBox").innerHTML = "<h3>" + esc(node.q) + "</h3>" +
+      node.options.map((o, i) => '<button type="button" class="btn ghost tree-opt" data-i="' +
+        i + '">' + esc(o.label) + "</button>").join("") +
+      (treeState.path.length ? '<p><button class="btn ghost" id="treeBack" type="button">رجوع خطوة</button></p>' : "");
+    $("treeBox").querySelectorAll(".tree-opt").forEach(btn => {
+      btn.onclick = () => {
+        treeState.path.push(treeState.node);
+        treeState.node = node.options[Number(btn.dataset.i)].next;
+        renderTree();
+      };
+    });
+    const back = $("treeBack");
+    if (back) back.onclick = () => { treeState.node = treeState.path.pop(); renderTree(); };
+  }
+  const saveBtn = $("treeSave");
+  if (saveBtn) saveBtn.onclick = () => {
+    const session = makeSession(treeState.id, treeState.path, treeState.node, Date.now());
+    if (!session) return;
+    sessions = [session, ...sessions].slice(0, 20);
+    store.set("obd-sessions", sessions); renderSessions(); renderGarage();
+    $("treeMsg").textContent = "حُفظت الجلسة على جهازك؛ يمكنك استئنافها من القائمة أسفل.";
+  };
+  const toJob = $("treeToJob");
+  if (toJob) toJob.onclick = () => {
+    const session = makeSession(treeState.id, treeState.path, treeState.node, Date.now());
+    const job = sessionToJob(session);
+    if (!job) return;
+    $("jobComplaint").value = job.complaint; $("jobCodes").value = job.codes;
+    $("jobChecks").value = job.checks; $("jobResult").value = job.result;
+    openTab("job");
+  };
+  const toReport = $("treeToReport");
+  if (toReport) toReport.onclick = () => {
+    (node.codes || []).forEach(c => { if (byCode[c] && !report.includes(c)) report.push(c); });
+    store.set("obd-report", report); renderReport();
+    $("treeMsg").textContent = "أُضيفت أكواد النتيجة إلى تقريرك.";
+  };
+  const restart = $("treeRestart");
+  if (restart) restart.onclick = () => {
+    treeState = {id: treeState.id, node: TREES[treeState.id].start, path: []};
+    renderTree();
+  };
+}
+$("treeChips").querySelectorAll(".chip").forEach(ch => {
+  ch.onclick = () => {
+    $("treeChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === ch));
+    treeState = {id: ch.dataset.tree, node: TREES[ch.dataset.tree].start, path: []};
+    renderTree();
+  };
+});
+renderTree();
+function renderSessions() {
+  $("sessionList").innerHTML = sessions.length ? sessions.map((sn, i) =>
+    '<div class="lesson"><h4>' + esc(sn.title) + " — " + esc(sn.result) + "</h4>" +
+    "<p>" + new Date(sn.ts).toLocaleString("ar") + " | أكواد: " +
+    esc(sn.codes.join("، ") || "لا أكواد") + "</p>" +
+    '<button type="button" class="btn ghost" data-resume="' + i + '">استئناف</button>' +
+    '<button type="button" class="btn ghost" data-session-job="' + i + '">لبطاقة العمل</button>' +
+    '<button type="button" class="btn ghost" data-session-del="' + i + '">حذف</button></div>'
+  ).join("") : "<p>لا جلسات محفوظة بعد. أكمل شجرة تشخيص واضغط «حفظ الجلسة».</p>";
+  $("sessionList").querySelectorAll("[data-resume]").forEach(btn => {
+    btn.onclick = () => {
+      const sn = sessions[Number(btn.dataset.resume)];
+      treeState = {id: sn.treeId, node: sn.node, path: sn.path.slice()};
+      renderTree();
+    };
+  });
+  $("sessionList").querySelectorAll("[data-session-job]").forEach(btn => {
+    btn.onclick = () => {
+      const job = sessionToJob(sessions[Number(btn.dataset.sessionJob)]);
+      $("jobComplaint").value = job.complaint; $("jobCodes").value = job.codes;
+      $("jobChecks").value = job.checks; $("jobResult").value = job.result;
+      openTab("job");
+    };
+  });
+  $("sessionList").querySelectorAll("[data-session-del]").forEach(btn => {
+    btn.onclick = () => {
+      sessions.splice(Number(btn.dataset.sessionDel), 1);
+      store.set("obd-sessions", sessions); renderSessions(); renderGarage();
+    };
+  });
+}
+renderSessions();
+// Workshop job card
+function jobFields() {
+  return {vehicle: $("jobVehicle").value, vin: $("jobVin").value,
+    complaint: $("jobComplaint").value, codes: $("jobCodes").value,
+    checks: $("jobChecks").value, result: $("jobResult").value,
+    tech: $("jobTech").value, odo: $("jobOdo").value};
+}
+function jobHtml(card) {
+  const row = (k, v) => v ? "<tr><th>" + esc(k) + "</th><td>" + esc(v) + "</td></tr>" : "";
+  return "<h1>بطاقة عمل ورشة — OBD Arabic</h1>" +
+    "<p>التاريخ: " + new Date().toLocaleDateString("ar") + "</p><table>" +
+    row("المركبة", card.vehicle) + row("رقم الهيكل (مخفي جزئيا)", card.vinMasked) +
+    row("عداد الكيلومترات", card.odo) + row("شكوى العميل", card.complaint) +
+    row("الأكواد المقروءة", card.codes.join("، ")) +
+    row("فحوصات منفذة", card.checks) + row("النتيجة / التوصية", card.result) +
+    row("الفني", card.tech) + "</table>" +
+    (card.codes.length ? "<h2>معاني الأكواد</h2>" + card.codes.map(c => byCode[c] ?
+      '<div class="rep-code"><p><span class="code">' + esc(c) + "</span> — " +
+      esc(byCode[c].title_ar) + "</p><p><strong>أول فحص:</strong> " +
+      esc(byCode[c].suggested_first_checks[0]) + "</p></div>" :
+      '<div class="rep-code"><p><span class="code">' + esc(c) +
+      "</span> — غير موجود في القاعدة القياسية (قد يكون خاصا بالصانع)</p></div>").join("") : "") +
+    (card.hints.length ? "<h2>تلميحات السبب المشترك</h2><ul>" +
+      card.hints.map(h => "<li>" + esc(h) + "</li>").join("") + "</ul>" : "") +
+    '<div class="sign"><p>توقيع الفني: ______________</p><p>توقيع العميل: ______________</p></div>' +
+    "<p>معلومات تعليمية عامة عن الأكواد القياسية، لا تغني عن دليل الصيانة الرسمي للصانع وإجراءات السلامة المعتمدة. لا يشارك رقم VIN كاملا علنا.</p>";
+}
+$("jobFromReport").onclick = () => { $("jobCodes").value = report.join(" "); };
+$("printJobBtn").onclick = () => {
+  const card = jobCard(jobFields());
+  $("jobPreview").innerHTML = '<div class="panel">' + jobHtml(card) + "</div>";
+  $("printReport").innerHTML = jobHtml(card);
+  window.print();
+};
+// Gamified garage (local only)
+function renderGarage() {
+  const stats = garageStats({lessonsDone: lessonsDone.length, quizRight: quiz.right,
+    flashKnown: flashState.known, streakBest: streakState.best,
+    sessions: sessions.length, favs: favs.length});
+  $("garageOut").innerHTML = "<p>المستوى <strong>" + stats.level + "</strong> — " +
+    esc(stats.title) + " | نقاط الخبرة <strong>" + stats.xp + "</strong> (المستوى التالي عند " +
+    stats.nextLevelXp + ")</p>" +
+    '<div class="progress"><i style="width:' +
+    Math.min(100, Math.round(stats.xp * 100 / stats.nextLevelXp)) + '%"></i></div>' +
+    "<h3>الشارات (" + stats.earnedCount + " من " + stats.badges.length + ")</h3>" +
+    stats.badges.map(b => '<span class="badge-card ' + (b.earned ? "earned" : "locked") +
+      '">' + b.icon + " " + esc(b.label) + (b.earned ? " ✓" : "") + "</span>").join("");
+  const wk = weeklyChallenge(new Date().toISOString().slice(0, 10));
+  $("weeklyOut").innerHTML = "<p>" + esc(wk.text) + "</p>" +
+    '<button type="button" class="btn ghost" id="weeklyGo">افتح مستكشف السيارة</button>';
+  $("weeklyGo").onclick = () => openTab("explore");
+  renderBoard();
+}
+function renderBoard() {
+  const board = store.get("obd-garage-board", []);
+  $("boardOut").innerHTML = board.length ?
+    "<table class='cmp-t'><tr><th>الاسم</th><th>النقاط</th><th>التاريخ</th></tr>" +
+    board.map(e => "<tr><td>" + esc(e.name) + "</td><td>" + e.xp + "</td><td>" +
+      esc(e.date) + "</td></tr>").join("") + "</table>" :
+    "<p>لا سجلات محلية بعد.</p>";
+}
+$("boardBtn").onclick = () => {
+  const name = $("playerName").value.trim() || "فني الكراج";
+  const stats = garageStats({lessonsDone: lessonsDone.length, quizRight: quiz.right,
+    flashKnown: flashState.known, streakBest: streakState.best,
+    sessions: sessions.length, favs: favs.length});
+  const board = store.get("obd-garage-board", [])
+    .filter(e => e.name !== name)
+    .concat([{name, xp: stats.xp, date: new Date().toISOString().slice(0, 10)}])
+    .sort((a, b) => b.xp - a.xp).slice(0, 10);
+  store.set("obd-garage-board", board); renderBoard();
+};
+renderGarage();
+// Interactive glossary
+function renderGlossary() {
+  const terms = searchGlossary($("glossQ").value);
+  $("glossOut").innerHTML = terms.length ? terms.map(g =>
+    '<div class="lesson"><h3><span class="mono">' + esc(g.term) + "</span> — " +
+    esc(g.ar) + "</h3><p>" + esc(g.def) + "</p></div>").join("") :
+    "<p>لا مصطلح مطابق. جرّب الاختصار الإنجليزي كما يظهر في جهاز الفحص.</p>";
+}
+$("glossQ").addEventListener("input", renderGlossary);
+renderGlossary();
+// PWA install prompt helper
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault(); deferredInstall = ev; $("installBtn").hidden = false;
+});
+$("installBtn").onclick = async () => {
+  if (!deferredInstall) {
+    $("installMsg").textContent =
+      "من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» لتثبيته والعمل دون إنترنت.";
+    return;
+  }
+  deferredInstall.prompt();
+  const choice = await deferredInstall.userChoice;
+  $("installMsg").textContent = choice.outcome === "accepted" ?
+    "تم التثبيت؛ افتحه من شاشتك الرئيسية دون إنترنت." : "يمكنك تثبيته لاحقا من قائمة المتصفح.";
+  deferredInstall = null; $("installBtn").hidden = true;
+};
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
+
+
+// Dialect alias chips (Saudi workshop slang examples)
+$("aliasChips").innerHTML = ["بواجي","بلف الحرارة","طرمبة بنزين","دبة التلوث",
+  "حساس القربة","نتعة القير","لمبة المكينة","سخانات الديزل"].map(w =>
+  '<button type="button" class="chip" data-alias="' + esc(w) + '">' + esc(w) + "</button>").join("");
+$("aliasChips").querySelectorAll(".chip").forEach(ch => {
+  ch.onclick = () => { q.value = ch.dataset.alias; render(); };
+});
+// Spaced repetition review queue
+let srsState = store.get("obd-srs", {});
+let srsQueue = [], srsCurrent = null;
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function renderSrsStats() {
+  const st = srsStats(srsState, todayStr());
+  $("srsStats").textContent = st.total ?
+    "بطاقات في جدولك: " + st.total + " | مستحقة اليوم: " + st.due +
+    " | ثبتت (مراجعتان فأكثر): " + st.learned +
+    (st.nextDue ? " | أقرب مراجعة قادمة: " + st.nextDue : "") :
+    "لا بطاقات في جدولك بعد؛ قيّم أي بطاقة مذاكرة أو ابدأ مراجعة اليوم لتنشئ أول بطاقاتك.";
+}
+function showSrsCard() {
+  if (!srsQueue.length) {
+    srsCurrent = null;
+    $("srsBox").innerHTML = "<p>انتهت مراجعة اليوم 🎉 عد غدا للبطاقات المستحقة، أو قيّم بطاقات جديدة من الأعلى.</p>";
+    renderSrsStats(); return;
+  }
+  srsCurrent = flashcardFor(srsQueue[0]);
+  $("srsBox").innerHTML = '<div class="flash" id="srsFlash"><div class="flash-inner">' +
+    '<div class="flash-face"><span class="code">' + esc(srsCurrent.code) +
+    "</span><p>ما معناه وأول فحص له؟ اضغط البطاقة لقلبها</p></div>" +
+    '<div class="flash-face flash-back">' + esc(srsCurrent.back) + "</div></div></div>" +
+    "<p style='text-align:center'>قيّم تذكّرك: " +
+    [[1,"نسيت"],[3,"صعب"],[4,"جيد"],[5,"سهل"]].map(([g, label]) =>
+      '<button type="button" class="btn ghost" data-grade="' + g + '">' + label + "</button>").join("") +
+    "</p><p>المتبقي في جلسة اليوم: " + srsQueue.length + "</p>";
+  $("srsFlash").onclick = () => $("srsFlash").classList.toggle("flipped");
+  $("srsBox").querySelectorAll("[data-grade]").forEach(btn => {
+    btn.onclick = () => {
+      const code = srsQueue.shift();
+      srsState[code] = gradeSrs(srsState[code] || {code},
+        Number(btn.dataset.grade), todayStr());
+      store.set("obd-srs", srsState);
+      flashState.total++;
+      if (Number(btn.dataset.grade) >= 3) flashState.known++;
+      store.set("obd-flash", flashState); renderStreak(); renderGarage();
+      showSrsCard();
+    };
+  });
+}
+$("srsStart").onclick = () => {
+  srsQueue = srsDueQueue(srsState, todayStr(), 20);
+  if (!srsQueue.length) {
+    const fresh = [...favs.filter(c => !srsState[c]),
+      ...DATA.filter(r => !srsState[r.code]).slice(0, 200)
+        .map(r => r.code).filter(c => !favs.includes(c))];
+    srsQueue = [...new Set(fresh)].slice(0, 10);
+    if (!srsQueue.length) {
+      $("srsBox").innerHTML = "<p>لا بطاقات مستحقة ولا جديدة؛ جدولك مكتمل اليوم.</p>";
+      return;
+    }
+    $("srsBox").innerHTML = "<p>لا مستحقات اليوم؛ هذه بطاقات جديدة لجدولك:</p>";
+  }
+  showSrsCard();
+};
+renderSrsStats();
+// Teacher exam generator + printing (answer key on its own page)
+for (const [key, name] of Object.entries(SYSTEMS)) {
+  const o = document.createElement("option"); o.value = key; o.textContent = name;
+  $("examSystem").appendChild(o);
+}
+for (const l of LESSONS) {
+  const o = document.createElement("option"); o.value = l.id; o.textContent = l.title;
+  $("examLesson").appendChild(o);
+}
+let currentExam = null;
+function examHtml(exam, withKey) {
+  const letters = "أبجد";
+  let html = "<h1>" + esc(exam.title) + "</h1>" +
+    "<p>الاسم: " + esc($("examName").value.trim() || "________________") +
+    " | التاريخ: " + new Date().toLocaleDateString("ar") +
+    " | عدد الأسئلة: " + exam.count + "</p>" +
+    "<p>" + esc(exam.disclaimer) + "</p>" +
+    exam.questions.map((qq, i) =>
+      '<div class="rep-code"><p><strong>' + (i + 1) + ". " + esc(qq.question) +
+      "</strong></p>" + qq.options.map((o, j) =>
+        "<p>" + letters[j] + ") " + esc(o) + "</p>").join("") + "</div>").join("");
+  if (withKey) html += '<div class="page-break"></div>' + examKeyHtml(exam);
+  return html;
+}
+function examKeyHtml(exam) {
+  return "<h1>مفتاح إجابة: " + esc(exam.title) + "</h1>" +
+    "<p>للمعلم فقط — لا توزع هذه الصفحة مع ورقة الأسئلة.</p>" +
+    "<table><tr><th>السؤال</th><th>الكود</th><th>الإجابة</th></tr>" +
+    examAnswerKey(exam).map(k => "<tr><td>" + k.n + "</td><td><span class='code'>" +
+      esc(k.code) + "</span></td><td>" + esc(k.letter) + ") " + esc(k.answer) +
+      "</td></tr>").join("") + "</table><p>" + esc(exam.disclaimer) + "</p>";
+}
+$("examGen").onclick = () => {
+  const seed = $("examSeed").value.trim();
+  currentExam = makeExam({
+    system: $("examSource").value === "system" ? $("examSystem").value : "",
+    lessonId: $("examSource").value === "lesson" ? $("examLesson").value : "",
+    count: Number($("examCount").value) || 10,
+    title: $("examTitle").value.trim(),
+    rand: seed ? seededRand("exam-" + seed) : Math.random});
+  $("examOut").innerHTML = currentExam ?
+    '<div class="panel">' + examHtml(currentExam, false) + "</div>" :
+    "<p>تعذر توليد الاختبار؛ اختر نظاما أو درسا صالحا.</p>";
+};
+$("examPrint").onclick = () => {
+  if (!currentExam) $("examGen").click();
+  if (!currentExam) return;
+  $("printReport").innerHTML = examHtml(currentExam, false);
+  window.print();
+};
+$("examKeyPrint").onclick = () => {
+  if (!currentExam) $("examGen").click();
+  if (!currentExam) return;
+  $("printReport").innerHTML = examKeyHtml(currentExam);
+  window.print();
+};
+// Local progress backup: export / import / reset (confirm before overwrite)
+function collectProgress() {
+  const data = {};
+  for (const k of PROGRESS_KEYS) {
+    try {
+      const v = JSON.parse(localStorage.getItem(k));
+      if (v !== null && v !== undefined) data[k] = v;
+    } catch (e) {}
+  }
+  return data;
+}
+$("exportBtn").onclick = () => {
+  const backup = exportProgress(collectProgress(), todayStr());
+  const text = JSON.stringify(backup, null, 2);
+  $("backupText").value = text;
+  const blob = new Blob([text], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "obd-arabic-progress-" + todayStr() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("backupMsg").textContent = "صُدّر تقدمك إلى ملف JSON، ونسخته في المربع أسفل للنسخ اليدوي.";
+};
+function applyImport(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); }
+  catch (e) { $("backupMsg").textContent = "النص ليس JSON صالحا؛ لم يتغير تقدمك."; return; }
+  const checked = validateProgress(parsed);
+  if (!checked.ok) {
+    $("backupMsg").textContent = "رفض الاستيراد: " + checked.errors.join("؛ ") +
+      " — لم يتغير تقدمك.";
+    return;
+  }
+  if (!confirm("سيستبدل الاستيراد تقدمك الحالي على هذا الجهاز. متابعة؟")) {
+    $("backupMsg").textContent = "أُلغي الاستيراد؛ تقدمك كما هو.";
+    return;
+  }
+  for (const k of PROGRESS_KEYS) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(checked.data)) store.set(k, v);
+  $("backupMsg").textContent = "استُورد التقدم؛ تعاد تحميل الصفحة لتطبيقه.";
+  setTimeout(() => location.reload(), 600);
+}
+$("importTextBtn").onclick = () => applyImport($("backupText").value);
+$("importFile").addEventListener("change", ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  file.text().then(applyImport).catch(() => {
+    $("backupMsg").textContent = "تعذر قراءة الملف؛ لم يتغير تقدمك.";
+  });
+  ev.target.value = "";
+});
+$("resetBtn").onclick = () => {
+  if (!confirm("تصفير نهائي: سيحذف مفضلتك ودروسك ونقاطك وجلساتك وبطاقاتك من هذا الجهاز. صدّرت نسخة احتياطية؟")) return;
+  if (!confirm("تأكيد أخير: حذف كل التقدم المحلي الآن؟")) return;
+  for (const k of PROGRESS_KEYS) localStorage.removeItem(k);
+  $("backupMsg").textContent = "صُفّر التقدم؛ تعاد تحميل الصفحة.";
+  setTimeout(() => location.reload(), 600);
+};
+
 // Shareable hash link: #P0300 opens that code
 if (/^#[PBCU][0-9A-F]{4}$/.test(location.hash) && byCode[location.hash.slice(1)])
   showDetail(byCode[location.hash.slice(1)], false);
@@ -704,7 +2182,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v0.8.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v1.2.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
