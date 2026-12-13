@@ -30,9 +30,9 @@ def _checklists():
 
 
 def test_audit_passes_on_real_dataset():
-    report = audit_data.audit(_records(), _checklists(), min_codes=4510)
+    report = audit_data.audit(_records(), _checklists(), min_codes=4830)
     assert report["ok"], report["errors"]
-    assert report["codes"] >= 4510
+    assert report["codes"] >= 4830
 
 
 def test_audit_catches_duplicates_and_bad_fields():
@@ -49,6 +49,6 @@ def test_audit_catches_duplicates_and_bad_fields():
 
 
 def test_audit_cli_json_exit_code(capsys):
-    assert audit_data.main(["--json", "--min-codes", "4510"]) == 0
+    assert audit_data.main(["--json", "--min-codes", "4830"]) == 0
     report = json.loads(capsys.readouterr().out)
-    assert report["ok"] and report["codes"] >= 4510
+    assert report["ok"] and report["codes"] >= 4830
