@@ -1,17 +1,68 @@
 # OBD Arabic — بحث أكواد أعطال OBD-II بالعربية
 
-أداة سطر أوامر مفتوحة المصدر تساعد طلاب وفنيي تقنية السيارات الناطقين بالعربية على فهم
-أكواد أعطال OBD-II القياسية: معنى الكود بالعربية والإنجليزية، النظام المتأثر، مستوى
-الخطورة، الأسباب الشائعة، والفحوصات الأولية المقترحة قبل استبدال أي قطعة.
+[![CI](https://github.com/AnasA707/obd-arabic/actions/workflows/ci.yml/badge.svg)](https://github.com/AnasA707/obd-arabic/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
+[![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-orange.svg)](CHANGELOG.md)
+
+**لماذا؟** أغلب مراجع أكواد الأعطال بالإنجليزية، فيضطر طالب وفني السيارات
+الناطق بالعربية لفك اللغة قبل تعلم التشخيص نفسه. هذا المشروع يخدم التعليم
+الفني العربي والورش المستقلة الناطقة بالعربية، وهي فئة كبيرة تفتقر لأدوات
+تشخيص مفتوحة بلغتها: بيانات منظمة قابلة للتحقق آليا، اختبارات وCI،
+ومصطلحات موحدة تقابل أسماء أجهزة الفحص الإنجليزية. **OBD Arabic** يشرح
+**660 كودا قياسيا شائعا** بالعربية: المعنى، النظام المتأثر، مستوى الخطورة،
+الأسباب الشائعة، والفحوصات الأولية الآمنة قبل استبدال أي قطعة — من سطر
+الأوامر أو من صفحة ويب عربية تعمل على الجوال دون إنترنت.
+
+**Why?** Most fault-code references are English-only, so Arabic-speaking
+automotive students must decode the language before learning diagnosis
+itself. OBD Arabic explains **660 common generic OBD-II codes** in Arabic —
+meaning, system, severity, common causes, and safe first checks — from the
+CLI or an offline Arabic web page for phones.
+
+## المزايا
+
+- 🔎 بحث فوري بالكود أو بكلمة عربية/إنجليزية، مع تطبيع الحروف العربية في الويب
+- 🗂️ 660 كودا عبر 11 نظاما، مع تصفية حسب النظام والخطورة
+- 📱 صفحة ويب عربية RTL مكتملة ذاتيا للجوال والورشة: [docs/index.html](docs/index.html)
+- 📚 10 أدلة تشخيص بالعربية ومسرد مصطلحات: [docs/guides/](docs/guides/)، [docs/glossary.md](docs/glossary.md)
+- 📤 تصدير CSV/JSON وإخراج JSON لكل الأوامر، وإحصاءات `stats`
+- 🎓 وضع مذاكرة `quiz`: اختبار اختيار من متعدد لمعاني الأكواد مع بذرة قابلة للمشاركة
+- 🛡️ أكواد هيكل وجسم (ABS/TPMS/وسائد هوائية SRS) مع تنبيهات سلامة صريحة
+- 🔗 اقتراح أكواد ذات صلة عند البحث عن كود، وورقة ورشة قابلة للطباعة: [docs/workshop-sheet.md](docs/workshop-sheet.md)
+- ✅ اختبارات تحقق من البيانات وCI على Python 3.11 و3.12
+
+## مثال سريع
+
+```text
+$ obd-arabic P0300
+
+P0300 — اختلال احتراق عشوائي في أسطوانات متعددة
+  English: Random/Multiple Cylinder Misfire Detected
+  النظام: الإشعال (ignition) | الخطورة: عالية
+  أسباب شائعة:
+    - ضعف ضغط الوقود
+    - تسرب هواء كبير
+    - شمعات أو ملفات إشعال ضعيفة
+  فحوصات أولية مقترحة:
+    - فحص شمعات الاحتراق وملفات الإشعال
+    - قياس ضغط الوقود
+    - فحص تسربات السحب وقراءة عدادات الاختلال
+```
+
+**بداية سريعة للويب:** افتح [docs/index.html](docs/index.html) في أي متصفح
+(تعمل دون إنترنت)، أو نسخة GitHub Pages عند تفعيلها من إعدادات المستودع.
 
 > **تنبيه:** هذه المعلومات تعليمية عامة عن الأكواد القياسية، ولا تغني عن دليل
 > الصيانة الرسمي للصانع وإجراءات السلامة المعتمدة. الكود يحدد الدائرة أو النظام
-> المشتبه به، ولا يعني تلقائيا أن القطعة المذكورة تالفة.
+> المشتبه به، ولا يعني تلقائيا أن القطعة المذكورة تالفة. أطفئ المحرك قبل فصل
+> الفيش، ولا تقصر أسلاكا حية، ووميض لمبة فحص المحرك مع اختلال شديد يستدعي
+> تخفيف الحمل والتوقف بأمان لحماية المحول الحفاز.
 
 ## التثبيت
 
 ```bash
-git clone <رابط المستودع>
+git clone https://github.com/AnasA707/obd-arabic.git
 cd obd-arabic
 pip install .
 ```
@@ -60,6 +111,23 @@ obd-arabic list --severity critical
 obd-arabic stats
 ```
 
+وضع المذاكرة للطلاب (اختبار اختيار من متعدد، والبذرة تجعل الاختبار قابلا
+للتكرار والمشاركة مع الزملاء):
+
+```bash
+obd-arabic quiz --count 10
+obd-arabic quiz --count 5 --seed 7 --system chassis
+obd-arabic P0300 P0171   # أكواد معا: تلميحات سبب مشترك محتمل
+```
+
+تصدير الأكواد إلى ملف CSV (يفتح في جداول البيانات) أو JSON، مع إمكان
+التصفية حسب النظام والخطورة:
+
+```bash
+obd-arabic export --output codes.csv
+obd-arabic export --format json --system cooling --output cooling.json
+```
+
 ## البحث من المتصفح والجوال
 
 صفحة بحث عربية كاملة في [docs/index.html](docs/index.html): بحث فوري بالكود أو
@@ -79,17 +147,31 @@ python3 scripts/build_web.py
 - [الخليط الفقير والغني](docs/guides/lean-rich.md)
 - [نظام التبريد وارتفاع الحرارة](docs/guides/cooling.md)
 - [صعوبة التشغيل ونظام الشحن](docs/guides/starting-charging.md)
+- [المحرك لا يعمل: لا تدوير / تدوير دون اشتعال](docs/guides/no-start.md)
+- [لمبة ABS وحساسات سرعة العجلات](docs/guides/abs-brakes.md)
+- [مشاكل تبديل ناقل الحركة الأوتوماتيكي](docs/guides/transmission-shifting.md)
+- [الإطار المجمد والبيانات الحية (Freeze Frame & PIDs)](docs/guides/freeze-frame-pids.md)
+- [نظام أبخرة الوقود (EVAP)](docs/guides/evap.md)
+- [الوعي بسلامة الهجينة والكهربائية](docs/guides/hybrid-ev-safety.md)
+- [لماذا لا تستبدل القطعة بعد؟ أخطاء تشخيص شائعة](docs/guides/why-not-replace-yet.md)
 
-الأنظمة المتاحة: `air_intake` (سحب الهواء)، `chassis` (الهيكل والمكابح)،
+وورقة ورشة قابلة للطباعة بأشهر الأكواد في [docs/workshop-sheet.md](docs/workshop-sheet.md)، ومسرد مصطلحات التشخيص (Freeze Frame، Fuel Trim، Closed Loop وغيرها)
+مشروحا ببساطة في [docs/glossary.md](docs/glossary.md).
+
+الأنظمة المتاحة: `air_intake` (سحب الهواء)، `body` (الجسم وأنظمة السلامة)،
+`chassis` (الهيكل والمكابح)،
 `cooling` (التبريد)، `electrical` (الكهرباء)، `emissions` (الانبعاثات)،
 `engine` (المحرك)، `fuel_system` (نظام الوقود)، `ignition` (الإشعال)،
 `network` (شبكة الاتصال)، `transmission` (ناقل الحركة).
 
 ## البيانات
 
-تضم قاعدة البيانات الحالية 236 كودا قياسيا شائعا عبر 10 أنظمة، مكتوبة بصياغة
-أصلية لهذا المشروع. الأكواد الخاصة بالصانعين غير مشمولة حاليا؛ راجع دليل
-الصيانة الرسمي لمركبتك عند ظهور كود غير موجود هنا.
+تضم قاعدة البيانات الحالية 660 كودا قياسيا شائعا عبر 11 نظاما، مكتوبة بصياغة
+أصلية لهذا المشروع. تنبيه مهم: تعريفات أكواد الهيكل (C) والجسم (B) تختلف
+بين الصانعين أكثر من أكواد المحرك القياسية، فتأكد دائما من تعريف الكود
+لمركبتك تحديدا قبل شراء أي قطعة. أكواد الوسائد الهوائية (SRS) خطرة:
+لا تقس دوائر النشر بملتيميتر عادي، واتبع إجراءات فصل البطارية والانتظار
+في دليل الصانع، وأوكل العمل لفني مؤهل.
 
 ## المساهمة
 
@@ -117,14 +199,18 @@ obd-arabic search misfire
 obd-arabic list --system ignition --json
 obd-arabic list --severity critical
 obd-arabic stats
+obd-arabic export --output codes.csv
 ```
 
-The bundled dataset covers 236 common generic codes across 10 systems, written
+The bundled dataset covers 660 common generic codes across 11 systems, written
 in original wording for this project. Manufacturer-specific codes are not
 included yet. A self-contained Arabic RTL web lookup for phones lives in
 [docs/index.html](docs/index.html) (regenerate with `scripts/build_web.py`),
-Arabic diagnostic workflow guides are in [docs/guides/](docs/guides/), and the
-project plan is in [ROADMAP.md](ROADMAP.md).
+Arabic diagnostic workflow guides are in [docs/guides/](docs/guides/), an
+Arabic diagnostics glossary is in [docs/glossary.md](docs/glossary.md), related codes are suggested on lookup, a printable workshop sheet is in
+docs/workshop-sheet.md, codes can be exported with `obd-arabic export` (CSV/JSON), students can
+practise with `obd-arabic quiz` (seeded multiple-choice), and the project plan is
+in [ROADMAP.md](ROADMAP.md).
 
 **Disclaimer:** This is general educational information about generic codes. It
 does not replace the manufacturer's service manual or approved safety

@@ -13,6 +13,19 @@ contributions are welcome.
   databases, or websites.
 - **Improve the CLI or tests** — small, focused changes are easiest to review.
 
+## جرّبه على أكواد حقيقية (طلاب SJAHI والورش)
+
+أثمن مساهمة الآن هي التجربة الحقيقية، لا البرمجة:
+
+1. افتح صفحة الويب `docs/index.html` على جوالك وابحث عن كود قابلته فعلا
+   في التدريب أو الورشة.
+2. إذا لم تجد الكود، أو وجدت شرحا غير واضح، افتح Issue بقالب
+   **Code request / correction** واكتب: الكود، نوع السيارة وسنتها إن أمكن،
+   وما الذي توقعته. لا ترسل بيانات شخصية أو رقم هيكل كاملا.
+3. إذا أفادك الشرح في حالة حقيقية، شارك ذلك في Issue أو نقاش؛ قصص
+   الاستخدام الحقيقي تساعدنا نرتب أولويات الأكواد التالية.
+4. تصحيح ترجمة مصطلح واحد مساهمة كاملة ومقدّرة.
+
 ## Adding a code / إضافة كود
 
 Add an entry to `src/obd_arabic/data/codes.json` with all fields:

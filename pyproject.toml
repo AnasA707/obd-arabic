@@ -4,18 +4,34 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obd-arabic"
-version = "0.2.0"
-description = "Arabic OBD-II fault-code lookup tool for automotive students and technicians"
+version = "0.5.0"
+description = "Arabic OBD-II fault-code lookup tool for automotive students and technicians — شرح أكواد أعطال السيارات بالعربية"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Anas" }]
-keywords = ["obd-ii", "diagnostics", "arabic", "automotive"]
+authors = [{ name = "Anas Alabdali" }]
+keywords = ["obd-ii", "obd2", "diagnostics", "arabic", "automotive", "fault-codes", "education"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
     "License :: OSI Approved :: MIT License",
+    "Natural Language :: Arabic",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Education",
+    "Topic :: Utilities",
 ]
+
+[project.urls]
+Homepage = "https://github.com/AnasA707/obd-arabic"
+Repository = "https://github.com/AnasA707/obd-arabic"
+Issues = "https://github.com/AnasA707/obd-arabic/issues"
+Changelog = "https://github.com/AnasA707/obd-arabic/blob/main/CHANGELOG.md"
 
 [project.scripts]
 obd-arabic = "obd_arabic.cli:main"
