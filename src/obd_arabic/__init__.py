@@ -21,4 +21,4 @@ __all__ = [
     "related_codes",
     "search_codes",
 ]
-__version__ = "3.7.0"
+__version__ = "4.0.0"
