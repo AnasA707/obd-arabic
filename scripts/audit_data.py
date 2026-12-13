@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the obd-arabic dataset for quality problems. CI-ready.
 
-Usage: python3 scripts/audit_data.py [--json] [--min-codes 3950]
+Usage: python3 scripts/audit_data.py [--json] [--min-codes 4510]
 Exit code 1 when errors are found; warnings never fail the build.
 Checks: duplicate/unsorted codes, code pattern, complete fields, Arabic
 titles, valid system/severity, duplicate English titles, placeholder text,
@@ -39,7 +39,7 @@ TERMINOLOGY = {
 }
 
 
-def audit(records: list, checklists: list, min_codes: int = 3950) -> dict:
+def audit(records: list, checklists: list, min_codes: int = 4510) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     if len(records) < min_codes:
@@ -106,7 +106,7 @@ def audit(records: list, checklists: list, min_codes: int = 3950) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="machine-readable output")
-    parser.add_argument("--min-codes", type=int, default=3950)
+    parser.add_argument("--min-codes", type=int, default=4510)
     args = parser.parse_args(argv)
     records = json.loads(CODES.read_text(encoding="utf-8"))
     checklists = (
