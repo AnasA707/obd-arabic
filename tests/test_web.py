@@ -81,6 +81,27 @@ def test_creative_web_features() -> None:
         "ليس اختبارا رسميا", "page-break",
         "DIALECT_ALIASES", "dialectMatches", "بواجي", "بلف الحرارة",
         "طرمبة بنزين", "دبة التلوث", "جرّب بالعامية",
+        "tooSimilar", "textSimilarity", "examExplanations", "ورقة الشرح",
+        "CASES", "caseById", "حالات تدريبية", "ليست حالات عملاء حقيقية",
+        "اكشف الخطوة التالية",
+        "SIM_SCENARIOS", "simulateLive", "محاكي البيانات الحية",
+        "حقن أعطال", "simGauges",
+        "makeCaseQuiz", "scoreCaseQuiz", "اختبار الحالة",  # case quiz
+        "freezeSnapshot", "snapshotToJob", "لقطة إطار مجمد",  # snapshot export
+        "makeGuessRound", "scoreGuess", "خمّن العطل", "obd-guess",  # game
+        "speechTextForCode", "pickArabicVoice", "speechSynthesis",
+        "استمع للشرح بالعربية",  # Arabic TTS
+        "GUESS_LEVELS", "guessLevel", "guessTimed", "وضع مؤقت",  # game levels/timer
+        "speechTextForLesson", "استمع لملخص الدرس والدليل",  # lesson TTS
+        "foldArabic", "editDistance", "fuzzyWordMatch", "نتائج تقريبية",  # fuzzy search
+        "dailyGuessRound", "dailyGuessStatus", "جولة اليوم", "obd-daily-guess",
+        "didYouMean", "هل تقصد", "didYouMean",  # suggestions
+        "makeDuel", "duelAnswer", "تحدي لاعبين", "obd-duel",  # 2-player quiz
+        "duelRematch", "duelQuestionFor", "duelSystem", "مباراة إعادة",
+        "recordDailyGuess", "dailyStreak", "dailyShareText",
+        "obd-daily-history", "دون كشف الإجابة",  # daily streak/share
+        "posterData", "posterShareText", "posterPattern", "طباعة الملصق",
+        "ليست رمز QR",  # printable poster, decorative pattern only
     ]:
         assert marker in html, marker
     # Still self-contained: no external scripts/styles.

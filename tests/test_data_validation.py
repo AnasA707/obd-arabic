@@ -5,13 +5,13 @@ import re
 from obd_arabic import load_codes
 from obd_arabic.core import SEVERITY_AR, SYSTEMS_AR
 
-CODE_RE = re.compile(r"^[PBCU][0-9]{4}$")
+CODE_RE = re.compile(r"^[PBCU][0-9][0-9A-F]{3}$")
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 
 
 def test_dataset_size_and_unique_codes():
     records = load_codes()
-    assert len(records) >= 1120
+    assert len(records) >= 1460
     codes = [record["code"] for record in records]
     assert len(set(codes)) == len(codes)
     assert codes == sorted(codes)
