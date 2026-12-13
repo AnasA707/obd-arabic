@@ -17,6 +17,7 @@ OUT = ROOT / "docs" / "index.html"
 
 SYSTEMS_AR = {
     "air_intake": "سحب الهواء",
+    "body": "الجسم وأنظمة السلامة",
     "chassis": "الهيكل والمكابح",
     "cooling": "التبريد",
     "electrical": "الكهرباء",
