@@ -256,14 +256,33 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <p><button class="btn" id="dailyQuizBtn" type="button">تحدي اليوم</button>
 <button class="btn" id="quizStart" type="button">سؤال جديد</button></p>
 <h3>تحدي لاعبين على جهاز واحد 👥</h3>
-<p>مرّر الجهاز بينكما: يتناوب لاعبان على أسئلة من قاعدة الأكواد، 10 نقاط للإجابة الصحيحة، والنتيجة محلية على هذا الجهاز فقط لا ترتيب عالمي. اختر نظاما واحدا للتركيز عليه أو اترك كل الأنظمة، وبعد النهاية زر «مباراة إعادة» يبدأ جولة جديدة بنفس اللاعبين والنظام مع تتبع انتصارات السلسلة.</p>
+<p>مرّر الجهاز بينكما: يتناوب لاعبان على أسئلة من قاعدة الأكواد، 10 نقاط للإجابة الصحيحة، والنتيجة محلية على هذا الجهاز فقط لا ترتيب عالمي. اختر نظاما واحدا للتركيز عليه أو اترك كل الأنظمة، وبعد النهاية زر «مباراة إعادة» يبدأ جولة جديدة بنفس اللاعبين والنظام مع تتبع انتصارات السلسلة. صيغة «الأول إلى 3 انتصارات» تحسم بطل السلسلة عند فوز لاعب بثلاث مباريات.</p>
 <div class="controls"><input id="duelNameA" placeholder="اسم اللاعب الأول" aria-label="اسم اللاعب الأول">
 <input id="duelNameB" placeholder="اسم اللاعب الثاني" aria-label="اسم اللاعب الثاني">
 <label>أسئلة لكل لاعب <select id="duelRounds" aria-label="عدد أسئلة كل لاعب">
 <option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select></label>
 <label>نظام الأسئلة <select id="duelSystem" aria-label="نظام أسئلة التحدي"><option value="">كل الأنظمة</option></select></label>
+<label>صيغة المواجهة <select id="duelFormat" aria-label="صيغة مواجهة اللاعبين">
+<option value="single">مباراة واحدة</option>
+<option value="best3">الأفضل من خمس: الأول إلى 3 انتصارات 🏆</option></select></label>
 <button class="btn" id="duelStart" type="button">ابدأ تحدي اللاعبين</button></div>
 <div id="duelBox"></div>
+<h3>بطولة الأسبوع المحلية 🏟️</h3>
+<p>بطولة خروج مغلوب لأربعة أو ثمانية لاعبين على هذا الجهاز: في صيغة الثمانية ربع نهائي ثم نصف نهائي ثم نهائي، وفي الأربعة نصفا نهائي ثم نهائي، وكل مباراة تحدي لاعبين بأسئلة من قاعدة الأكواد (التعادل يعاد). تُحفظ البطولة محليا مرتبطة بأسبوعها؛ عند بدء أسبوع جديد تبدأ بطولة جديدة. محلية فقط، لا ترتيب عالمي ولا خادم.</p>
+<div class="controls"><label>عدد اللاعبين <select id="tourSize" aria-label="عدد لاعبي البطولة">
+<option value="4">4 لاعبين</option>
+<option value="8">8 لاعبين — ربع نهائي 🏟️</option></select></label>
+<input id="tourName1" placeholder="اللاعب 1" aria-label="اسم لاعب البطولة الأول">
+<input id="tourName2" placeholder="اللاعب 2" aria-label="اسم لاعب البطولة الثاني">
+<input id="tourName3" placeholder="اللاعب 3" aria-label="اسم لاعب البطولة الثالث">
+<input id="tourName4" placeholder="اللاعب 4" aria-label="اسم لاعب البطولة الرابع">
+<span id="tourExtraNames" hidden><input id="tourName5" placeholder="اللاعب 5" aria-label="اسم لاعب البطولة الخامس">
+<input id="tourName6" placeholder="اللاعب 6" aria-label="اسم لاعب البطولة السادس">
+<input id="tourName7" placeholder="اللاعب 7" aria-label="اسم لاعب البطولة السابع">
+<input id="tourName8" placeholder="اللاعب 8" aria-label="اسم لاعب البطولة الثامن"></span>
+<button class="btn" id="tourStart" type="button">ابدأ بطولة الأسبوع</button></div>
+<div id="tourBox"></div>
+<div id="champBox"></div>
 <h3>بطاقات مذاكرة</h3>
 <div class="flash" id="flashCard"><div class="flash-inner">
 <div class="flash-face" id="flashFront">اضغط «بطاقة جديدة» ثم اضغط البطاقة لقلبها</div>
@@ -466,7 +485,16 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <h3>ملصق وبطاقة مشاركة للطباعة 🖨️</h3>
 <p>اطبع ملصقا عربيا تعرّف به زملاءك بالمشروع (للوحة المعهد أو الورشة) أو انسخ نص مشاركة جاهزا. النقشة المربعة على الملصق زخرفية فقط وليست رمز QR ولا تُمسح؛ الرابط مكتوب نصا واضحا تحتها.</p>
 <p><button class="btn" id="posterBtn" type="button">طباعة الملصق</button>
-<button class="btn ghost" id="posterCopyBtn" type="button">نسخ نص المشاركة</button></p>
+<button class="btn ghost" id="posterDailyBtn" type="button">طباعة ملصق كود اليوم 📅</button>
+<button class="btn ghost" id="posterCopyBtn" type="button">نسخ نص المشاركة</button>
+<button class="btn ghost" id="posterDailyCopyBtn" type="button">نسخ مشاركة كود اليوم</button>
+<button class="btn ghost" id="posterWeekBtn" type="button">طباعة ملصق أكواد الأسبوع 🗓️</button>
+<button class="btn ghost" id="posterWeekCopyBtn" type="button">نسخ مشاركة أكواد الأسبوع</button>
+<button class="btn ghost" id="posterMonthBtn" type="button">طباعة تقويم أكواد الشهر 📆</button>
+<button class="btn ghost" id="posterMonthCopyBtn" type="button">نسخ مشاركة تقويم الشهر</button>
+<button class="btn ghost" id="posterYearBtn" type="button">طباعة تقويم أكواد السنة 🗓️</button>
+<button class="btn ghost" id="posterYearCopyBtn" type="button">نسخ مشاركة تقويم السنة</button></p>
+<p>ملصق كود اليوم نسخة يومية من الملصق تحمل كود اليوم نفسه عند كل من يفتح الموقع (ببذرة التاريخ): معناه ونظامه وأول فحص آمن له، مناسب للوحة المعهد كل صباح. وملصق أكواد الأسبوع أرشيف أسبوعي يجمع أكواد الأيام السبعة (الاثنين إلى الأحد) في ورقة واحدة للوحة أو دفتر المذاكرة، وتقويم أكواد الشهر يجمع كود كل يوم من أيام الشهر الحالي في ملصق تقويم واحد، وتقويم أكواد السنة يجمع أكواد أيام السنة كلها شهرا شهرا في ملصق واحد للمذاكرة طوال العام.</p>
 <p id="posterMsg" aria-live="polite"></p>
 <h3>نسخة احتياطية من تقدمي</h3>
 <p>صدّر تقدمك المحلي (مفضلة، دروس، اختبارات، بطاقات التكرار المتباعد، جلسات، نقاط) إلى ملف JSON تنقله لجوال آخر أو تحفظه قبل مسح بيانات المتصفح. لا يرسل أي شيء لأي خادم؛ الملف يبقى عندك.</p>
@@ -1220,7 +1248,8 @@ function flashcardFor(code) {
 const PROGRESS_KEYS = ["obd-favs","obd-history","obd-report","obd-quiz",
   "obd-streak","obd-flash","obd-lessons","obd-lesson-quiz","obd-sessions",
   "obd-garage-board","obd-theme","obd-srs","obd-snapshot","obd-guess",
-  "obd-duel","obd-daily-guess","obd-daily-history"];
+  "obd-duel","obd-daily-guess","obd-daily-history","obd-tournament",
+  "obd-champions"];
 function exportProgress(data, dateStr) {
   const out = {};
   for (const k of PROGRESS_KEYS)
@@ -1239,7 +1268,7 @@ function validateProgress(obj) {
   const data = {};
   if (!errors.length) {
     const arrayKeys = ["obd-favs","obd-history","obd-report","obd-lessons",
-      "obd-sessions","obd-garage-board","obd-daily-history"];
+      "obd-sessions","obd-garage-board","obd-daily-history","obd-champions"];
     for (const k of PROGRESS_KEYS) {
       if (obj.data[k] === undefined) continue;
       if (arrayKeys.includes(k) && !Array.isArray(obj.data[k])) {
@@ -1693,7 +1722,7 @@ function didYouMean(query, limit) {
   });
   return out.sort((a, b) => a.distance - b.distance).slice(0, limit || 5);
 }
-function makeDuel(nameA, nameB, roundsPerPlayer, system, series) {
+function makeDuel(nameA, nameB, roundsPerPlayer, system, series, format) {
   const rounds = Math.max(1, Math.min(20, Math.round(roundsPerPlayer) || 5));
   const clean = (name, fallback) => String(name || "").trim().slice(0, 24) || fallback;
   const sys = SYSTEMS[system] ? system : "";
@@ -1701,18 +1730,23 @@ function makeDuel(nameA, nameB, roundsPerPlayer, system, series) {
     {wins: [series.wins[0] || 0, series.wins[1] || 0],
      ties: series.ties || 0, played: series.played || 0} :
     {wins: [0, 0], ties: 0, played: 0};
+  const fmt = format === "best3" ? "best3" : "single";
   return {players: [
       {name: clean(nameA, "اللاعب الأول"), score: 0, correct: 0, answered: 0},
       {name: clean(nameB, "اللاعب الثاني"), score: 0, correct: 0, answered: 0}],
     turn: 0, roundsPerPlayer: rounds, totalQuestions: rounds * 2,
-    system: sys, series: ser,
+    system: sys, series: ser, format: fmt, targetWins: fmt === "best3" ? 3 : 1,
+    seriesWinner: null,
     answeredTotal: 0, finished: false, winner: null, tie: false};
 }
 function duelRematch(state) {
-  // New match, same players/rounds/system; series record carries over.
+  // New match, same players/rounds/system/format; series carries over
+  // unless the best-of series is already decided, then a fresh series.
   if (!state || !state.players) return makeDuel("", "", 5, "");
+  const decided = state.format === "best3" && state.seriesWinner;
   return makeDuel(state.players[0].name, state.players[1].name,
-    state.roundsPerPlayer, state.system, state.series);
+    state.roundsPerPlayer, state.system,
+    decided ? null : state.series, state.format);
 }
 function duelQuestionFor(state, rand) {
   // System picker: questions (and their codes) stay inside the system.
@@ -1734,15 +1768,19 @@ function duelAnswer(state, correct) {
   const series = state.series ?
     {wins: [...state.series.wins], ties: state.series.ties || 0,
      played: state.series.played || 0} : {wins: [0, 0], ties: 0, played: 0};
+  let seriesWinner = state.seriesWinner || null;
   if (finished) {
     series.played++;
     if (players[0].score === players[1].score) { tie = true; series.ties++; }
     else {
       const wi = players[0].score > players[1].score ? 0 : 1;
       winner = players[wi].name; series.wins[wi]++;
+      if (state.format === "best3" && series.wins[wi] >= (state.targetWins || 3))
+        seriesWinner = winner;  // first to 3 match wins takes the series
     }
   }
   return {...state, players, answeredTotal, finished, winner, tie, series,
+    seriesWinner,
     turn: finished ? state.turn : 1 - state.turn};
 }
 
@@ -1803,6 +1841,258 @@ function posterData(count) {
       "يعمل دون إنترنت بعد أول فتح — ثبّته كتطبيق"],
     url: SITE_URL, pattern: posterPattern("obd-arabic-" + count, 12),
     note: "النقشة المربعة زخرفية فقط وليست رمز QR؛ اكتب الرابط كما هو."};
+}
+
+// --- v1.8: poster code-of-the-day variant, weekly tournament bracket ---
+function posterDailyData(count, dateStr) {
+  // Daily variant: same code of the day for everyone (date-seeded).
+  const rec = codeOfDay(String(dateStr));
+  const base = posterData(count);
+  return {...base, variant: "daily", date: String(dateStr),
+    tagline: "كود اليوم " + dateStr + ": " + rec.code,
+    dailyCode: {code: rec.code, title_ar: rec.title_ar,
+      system: SYSTEMS[rec.system] || rec.system,
+      severity: SEVERITY[rec.severity] || rec.severity,
+      firstCheck: rec.suggested_first_checks[0]},
+    features: [rec.code + " — " + rec.title_ar,
+      "النظام: " + (SYSTEMS[rec.system] || rec.system) +
+        " | الخطورة: " + (SEVERITY[rec.severity] || rec.severity),
+      "أول فحص آمن: " + rec.suggested_first_checks[0],
+      count + " كودا مشروحا بالعربية، يعمل دون إنترنت"],
+    pattern: posterPattern("poster-daily-" + dateStr + "-" + rec.code, 12)};
+}
+function posterDailyShareText(count, dateStr) {
+  const d = posterDailyData(count, dateStr);
+  return "📅 كود اليوم في OBD Arabic (" + dateStr + "): " + d.dailyCode.code +
+    " — " + d.dailyCode.title_ar + "\nأول فحص آمن: " +
+    d.dailyCode.firstCheck + "\n" + count +
+    " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
+}
+// --- v1.9: week codes archive poster, 8-player tournament ---
+const WEEKDAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس",
+  "الجمعة","السبت"];
+function weekCodes(dateStr) {
+  // Archive of the week's daily codes: Monday..Sunday, same for everyone
+  // (each day is the date-seeded codeOfDay for that date).
+  const weekKey = tournamentWeekKey(dateStr);
+  const monday = Date.parse(weekKey + "T00:00:00Z");
+  return Array.from({length: 7}, (_, i) => {
+    const d = new Date(monday + i * 86400000);
+    const date = d.toISOString().slice(0, 10);
+    const rec = codeOfDay(date);
+    return {date, weekday: WEEKDAYS_AR[d.getUTCDay()], code: rec.code,
+      title_ar: rec.title_ar, system: SYSTEMS[rec.system] || rec.system,
+      severity: SEVERITY[rec.severity] || rec.severity,
+      firstCheck: rec.suggested_first_checks[0]};
+  });
+}
+function posterWeekData(count, dateStr) {
+  const weekKey = tournamentWeekKey(dateStr);
+  const days = weekCodes(dateStr);
+  const base = posterData(count);
+  return {...base, variant: "week", weekKey, days,
+    tagline: "أكواد أسبوع " + weekKey + " — سبعة أكواد للمذاكرة",
+    features: days.map(d => d.weekday + " " + d.date + ": " + d.code +
+      " — " + d.title_ar).concat(
+      [count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]),
+    pattern: posterPattern("poster-week-" + weekKey, 12)};
+}
+function posterWeekShareText(count, dateStr) {
+  const d = posterWeekData(count, dateStr);
+  return "🗓️ أكواد أسبوع " + d.weekKey + " في OBD Arabic:\n" +
+    d.days.map(x => x.weekday + ": " + x.code + " — " + x.title_ar)
+      .join("\n") +
+    "\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
+}
+function tournamentWeekKey(dateStr) {
+  return weeklyChallenge(dateStr).weekKey;  // Monday of that week
+}
+function makeTournament(names, dateStr, system, size) {
+  // 4 players: semifinals -> final. 8 players: quarterfinals -> semis ->
+  // final. Invalid size falls back to 4 (or 8 when 8 names are given).
+  const wanted = Number(size) === 8 || (size == null && (names || []).length > 4)
+    ? 8 : 4;
+  const clean = (name, i) => String(name || "").trim().slice(0, 24) ||
+    "اللاعب " + (i + 1);
+  const players = Array.from({length: wanted},
+    (_, i) => clean((names || [])[i], i));
+  const pair = i => ({a: players[i], b: players[i + 1], winner: null});
+  const quarters = wanted === 8 ? [pair(0), pair(2), pair(4), pair(6)] : [];
+  const semis = wanted === 8
+    ? [{a: null, b: null, winner: null}, {a: null, b: null, winner: null}]
+    : [pair(0), pair(2)];
+  return {weekKey: tournamentWeekKey(dateStr), players, size: wanted,
+    system: SYSTEMS[system] ? system : "",
+    quarters, semis, final: null, champion: null};
+}
+function tournamentMatch(t) {
+  // Next unplayed match: quarters (8-player), semifinals, then the final.
+  if (!t || t.champion) return null;
+  const quarters = t.quarters || [];
+  for (let i = 0; i < quarters.length; i++)
+    if (!quarters[i].winner)
+      return {stage: "quarter", index: i, a: quarters[i].a,
+        b: quarters[i].b, label: "ربع النهائي " + (i + 1)};
+  for (let i = 0; i < 2; i++)
+    if (t.semis[i].a && t.semis[i].b && !t.semis[i].winner)
+      return {stage: "semi", index: i, a: t.semis[i].a, b: t.semis[i].b,
+        label: "نصف النهائي " + (i + 1)};
+  if (t.final && !t.final.winner)
+    return {stage: "final", index: 0, a: t.final.a, b: t.final.b,
+      label: "النهائي 🏆"};
+  return null;
+}
+function recordTournamentMatch(t, winnerName) {
+  // Only the current match's players can win it; ties are replayed, so a
+  // draw (null/unknown name) records nothing.
+  const m = tournamentMatch(t);
+  if (!m || (winnerName !== m.a && winnerName !== m.b)) return t;
+  const next = {...t,
+    quarters: (t.quarters || []).map(s => ({...s})),
+    semis: t.semis.map(s => ({...s})),
+    final: t.final ? {...t.final} : null};
+  if (m.stage === "quarter") {
+    next.quarters[m.index].winner = winnerName;
+    // Quarter winners 1+2 meet in semi 1, winners 3+4 in semi 2.
+    const semi = next.semis[Math.floor(m.index / 2)];
+    if (m.index % 2 === 0) semi.a = winnerName; else semi.b = winnerName;
+  } else if (m.stage === "semi") {
+    next.semis[m.index].winner = winnerName;
+    if (next.semis[0].winner && next.semis[1].winner)
+      next.final = {a: next.semis[0].winner, b: next.semis[1].winner,
+        winner: null};
+  } else {
+    next.final.winner = winnerName;
+    next.champion = winnerName;
+  }
+  return next;
+}
+
+// --- v2.0: champion history across weeks, month codes calendar poster ---
+function recordChampion(history, t) {
+  // Archive a finished weekly tournament champion, one entry per week
+  // (first recorded result for that week stands), newest last, cap 52.
+  const list = Array.isArray(history) ? history.filter(h => h && h.weekKey && h.champion) : [];
+  if (!t || !t.champion || !t.weekKey) return list.slice(-52);
+  if (list.some(h => h.weekKey === t.weekKey)) return list.slice(-52);
+  return list.concat([{weekKey: t.weekKey, champion: String(t.champion),
+    size: t.size === 8 ? 8 : 4, players: (t.players || []).slice()}])
+    .sort((a, b) => a.weekKey < b.weekKey ? -1 : 1).slice(-52);
+}
+function championStats(history) {
+  const list = Array.isArray(history) ? history.filter(h => h && h.champion) : [];
+  const titles = {};
+  for (const h of list) titles[h.champion] = (titles[h.champion] || 0) + 1;
+  const ranked = Object.entries(titles)
+    .map(([name, count]) => ({name, count}))
+    .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1));
+  return {weeks: list.length, titles, ranked,
+    mostTitles: ranked.length ? ranked[0] : null,
+    latest: list.length ? list[list.length - 1] : null};
+}
+const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو",
+  "أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function monthCodes(dateStr) {
+  // Calendar archive: every day of dateStr's month with its date-seeded
+  // code of the day (same for everyone), Monday-first blank offset.
+  const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(dateStr));
+  if (!m) return null;
+  const year = Number(m[1]), month = Number(m[2]);
+  if (month < 1 || month > 12) return null;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const days = Array.from({length: daysInMonth}, (_, i) => {
+    const date = year + "-" + String(month).padStart(2, "0") + "-" +
+      String(i + 1).padStart(2, "0");
+    const rec = codeOfDay(date);
+    return {date, day: i + 1,
+      weekday: WEEKDAYS_AR[new Date(Date.UTC(year, month - 1, i + 1)).getUTCDay()],
+      code: rec.code, title_ar: rec.title_ar,
+      system: SYSTEMS[rec.system] || rec.system,
+      severity: SEVERITY[rec.severity] || rec.severity,
+      firstCheck: rec.suggested_first_checks[0]};
+  });
+  return {monthKey: year + "-" + String(month).padStart(2, "0"),
+    monthName: MONTHS_AR[month - 1], year, daysInMonth,
+    firstOffset: (firstDow + 6) % 7, days};
+}
+function posterMonthData(count, dateStr) {
+  const cal = monthCodes(dateStr);
+  if (!cal) return null;
+  const base = posterData(count);
+  return {...base, variant: "month", monthKey: cal.monthKey, calendar: cal,
+    tagline: "تقويم أكواد " + cal.monthName + " " + cal.year +
+      " — كود لكل يوم",
+    features: cal.days.map(d => d.day + " " + cal.monthName + " (" +
+      d.weekday + "): " + d.code + " — " + d.title_ar).concat(
+      [count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]),
+    pattern: posterPattern("poster-month-" + cal.monthKey, 12)};
+}
+function posterMonthShareText(count, dateStr) {
+  const d = posterMonthData(count, dateStr);
+  if (!d) return "";
+  return "📆 تقويم أكواد " + d.calendar.monthName + " " + d.calendar.year +
+    " في OBD Arabic:\n" +
+    d.calendar.days.map(x => x.day + ": " + x.code + " — " + x.title_ar)
+      .join("\n") +
+    "\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
+}
+
+// --- v2.1: season standings, year codes calendar poster ---
+function seasonStandings(history, year) {
+  // Local season table from archived weekly champions of one calendar
+  // year (weekKey prefix): 10 points per title + 1 per appearance in
+  // that week's bracket (players list). Local-only, no global ranking.
+  const y = String(year || "");
+  const list = (Array.isArray(history) ? history : [])
+    .filter(h => h && h.champion && h.weekKey &&
+      (!y || String(h.weekKey).slice(0, 4) === y));
+  const byName = {};
+  const row = name => byName[name] ||
+    (byName[name] = {name, titles: 0, appearances: 0, points: 0});
+  for (const h of list) {
+    row(String(h.champion)).titles++;
+    const players = Array.isArray(h.players) && h.players.length ?
+      h.players : [h.champion];
+    for (const name of new Set(players.map(String))) row(name).appearances++;
+  }
+  const ranked = Object.values(byName).map(r =>
+    ({...r, points: r.titles * 10 + r.appearances}))
+    .sort((a, b) => b.points - a.points || b.titles - a.titles ||
+      b.appearances - a.appearances || (a.name < b.name ? -1 : 1));
+  return {year: y, weeks: list.length, ranked,
+    leader: ranked.length ? ranked[0] : null};
+}
+function yearCodes(dateStr) {
+  // Whole-year archive: 12 month calendars, each day its date-seeded
+  // code of the day (same for everyone), leap-year correct.
+  const m = /^(\d{4})-\d{2}-\d{2}$/.exec(String(dateStr));
+  if (!m) return null;
+  const year = Number(m[1]);
+  const months = Array.from({length: 12}, (_, i) =>
+    monthCodes(year + "-" + String(i + 1).padStart(2, "0") + "-01"));
+  return {year, months,
+    totalDays: months.reduce((n, cal) => n + cal.daysInMonth, 0)};
+}
+function posterYearData(count, dateStr) {
+  const cal = yearCodes(dateStr);
+  if (!cal) return null;
+  const base = posterData(count);
+  return {...base, variant: "year", year: cal.year, calendar: cal,
+    tagline: "تقويم أكواد سنة " + cal.year + " — كود لكل يوم",
+    features: cal.months.map(mo => mo.monthName + ": " +
+      mo.days.map(d => d.day + "=" + d.code).join(" ")).concat(
+      [count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]),
+    pattern: posterPattern("poster-year-" + cal.year, 12)};
+}
+function posterYearShareText(count, dateStr) {
+  const d = posterYearData(count, dateStr);
+  if (!d) return "";
+  return "🗓️ تقويم أكواد سنة " + d.year + " في OBD Arabic (" +
+    d.calendar.totalDays + " يوما):\n" +
+    d.calendar.months.map(mo => mo.monthName + ": " +
+      mo.days.map(x => x.day + "=" + x.code).join(" ")).join("\n") +
+    "\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
 }
 
 // __PURE_END__
@@ -3051,7 +3341,23 @@ function renderDuelQuestion() {
     const [a, b] = duelState.players;
     store.set("obd-duel", {players: duelState.players, winner: duelState.winner,
       tie: duelState.tie, system: duelState.system, series: duelState.series,
+      format: duelState.format, seriesWinner: duelState.seriesWinner,
       date: new Date().toISOString().slice(0, 10)});
+    if (tournamentPending) {
+      const pending = tournamentPending; tournamentPending = null;
+      if (duelState.tie) {
+        $("tourBox").dataset.note = "تعادل في " + pending.label +
+          " — أعد المباراة لحسم المتأهل.";
+      } else {
+        tournamentState = recordTournamentMatch(tournamentState,
+          duelState.winner);
+        store.set("obd-tournament", tournamentState);
+        if (tournamentState.champion)
+          store.set("obd-champions", recordChampion(
+            store.get("obd-champions", []), tournamentState));
+      }
+      renderTournament();
+    }
     $("duelBox").innerHTML = "<p><strong>انتهى التحدي 🏁 " +
       (duelState.tie ? "تعادل!" : "الفائز: " + esc(duelState.winner)) +
       "</strong></p><p>" + esc(a.name) + ": " + a.score + " نقطة (" +
@@ -3061,8 +3367,17 @@ function renderDuelQuestion() {
       " — " + duelState.series.wins[1] + " " + esc(b.name) +
       (duelState.series.ties ? " (تعادل " + duelState.series.ties + ")" : "") +
       (duelState.system ? " | النظام: " + esc(SYSTEMS[duelState.system]) : "") +
-      "</p><p>النتيجة محلية على هذا الجهاز فقط.</p>" +
-      '<p><button type="button" class="btn" id="duelRematch">مباراة إعادة 🔁</button></p>';
+      "</p>" +
+      (duelState.format === "best3" ?
+        "<p><strong>الأول إلى 3 انتصارات: " + duelState.series.wins[0] +
+        " — " + duelState.series.wins[1] + "</strong>" +
+        (duelState.seriesWinner ?
+          " 🏆 بطل السلسلة: " + esc(duelState.seriesWinner) :
+          " — المباراة التالية تحسم التقدم.") + "</p>" : "") +
+      "<p>النتيجة محلية على هذا الجهاز فقط.</p>" +
+      '<p><button type="button" class="btn" id="duelRematch">' +
+      (duelState.seriesWinner ? "سلسلة جديدة 🔁" : "مباراة إعادة 🔁") +
+      "</button></p>";
     $("duelRematch").onclick = () => {
       duelState = duelRematch(duelState); renderDuelQuestion();
     };
@@ -3101,10 +3416,110 @@ function renderDuelQuestion() {
   });
 }
 $("duelStart").onclick = () => {
+  tournamentPending = null;
   duelState = makeDuel($("duelNameA").value, $("duelNameB").value,
-    Number($("duelRounds").value), $("duelSystem").value);
+    Number($("duelRounds").value), $("duelSystem").value, null,
+    $("duelFormat").value);
   renderDuelQuestion();
 };
+
+// Weekly tournament bracket (4 or 8 players, local only, week-scoped)
+let tournamentState = store.get("obd-tournament", null);
+let tournamentPending = null;
+function renderTournament() {
+  const box = $("tourBox");
+  const today = new Date().toISOString().slice(0, 10);
+  if (!tournamentState) {
+    box.innerHTML = "<p>لا بطولة جارية. أدخل أسماء اللاعبين وابدأ بطولة أسبوع " +
+      tournamentWeekKey(today) + ".</p>"; return;
+  }
+  const t = tournamentState;
+  const line = m => esc(m.a || "؟") + " × " + esc(m.b || "؟") +
+    (m.winner ? " ← تأهل: <strong>" + esc(m.winner) + "</strong>" : "");
+  let html = "<p>بطولة أسبوع " + esc(t.weekKey) + " (" +
+    (t.size === 8 ? "8 لاعبين" : "4 لاعبين") + ")" +
+    (t.weekKey !== tournamentWeekKey(today) ?
+      " (أسبوع سابق — ابدأ بطولة جديدة لهذا الأسبوع)" : "") + "</p>";
+  if (t.quarters && t.quarters.length)
+    html += "<p>" + t.quarters.map((q, i) =>
+      "ربع النهائي " + (i + 1) + ": " + line(q)).join("<br>") + "</p>";
+  html += "<p>نصف النهائي 1: " + line(t.semis[0]) + "<br>نصف النهائي 2: " +
+    line(t.semis[1]) + "</p>";
+  if (t.final) html += "<p>النهائي: " + line(t.final) + "</p>";
+  if (t.champion)
+    html += "<p><strong>🏆 بطل بطولة الأسبوع: " + esc(t.champion) +
+      "</strong> (محليا على هذا الجهاز)</p>";
+  const m = tournamentMatch(t);
+  if (box.dataset.note) { html += "<p>" + esc(box.dataset.note) + "</p>";
+    box.dataset.note = ""; }
+  if (m && t.weekKey === tournamentWeekKey(today))
+    html += '<p><button type="button" class="btn" id="tourPlay">العب ' +
+      esc(m.label) + ": " + esc(m.a) + " × " + esc(m.b) + "</button></p>";
+  box.innerHTML = html;
+  const play = $("tourPlay");
+  if (play) play.onclick = () => {
+    tournamentPending = m;
+    duelState = makeDuel(m.a, m.b, Number($("duelRounds").value),
+      $("duelSystem").value);
+    renderDuelQuestion();
+    $("duelBox").scrollIntoView({behavior: "smooth"});
+  };
+}
+$("tourSize").onchange = () => {
+  $("tourExtraNames").hidden = $("tourSize").value !== "8";
+};
+$("tourStart").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const size = Number($("tourSize").value) === 8 ? 8 : 4;
+  const names = [1, 2, 3, 4, 5, 6, 7, 8].slice(0, size)
+    .map(i => $("tourName" + i).value);
+  tournamentState = makeTournament(names, today, $("duelSystem").value, size);
+  tournamentPending = null;
+  store.set("obd-tournament", tournamentState);
+  renderTournament();
+  renderChampions();
+};
+function seasonHtml(history) {
+  const year = new Date().toISOString().slice(0, 4);
+  const season = seasonStandings(history, year);
+  if (!season.weeks) return "";
+  const daily = dailyStreak(store.get("obd-daily-history", []),
+    new Date().toISOString().slice(0, 10));
+  return "<p><strong>ترتيب موسم " + esc(year) + " 🏆</strong> (" +
+    season.weeks + " أسبوعا، 10 نقاط للقب ونقطة للمشاركة، " +
+    "محليا على هذا الجهاز فقط، لا ترتيب عالمي)<br>" +
+    season.ranked.map((r, i) => (i + 1) + ". " + esc(r.name) + " — " +
+      r.points + " نقطة (" + r.titles + " لقبا، " + r.appearances +
+      " مشاركة)").join("<br>") + "</p>" +
+    (daily.correctDays ? "<p>أيامك الصحيحة في جولة اليوم هذا الموسم: " +
+      daily.correctDays + " (سلسلة حالية " + daily.streak + ")</p>" : "");
+}
+function renderChampions() {
+  const box = $("champBox"); if (!box) return;
+  // Archive a finished bracket even if it ended before this feature.
+  if (tournamentState && tournamentState.champion)
+    store.set("obd-champions", recordChampion(
+      store.get("obd-champions", []), tournamentState));
+  const history = store.get("obd-champions", []);
+  const stats = championStats(history);
+  if (!stats.weeks) {
+    box.innerHTML = "<p>سجل أبطال الأسابيع 🏅: لا بطل مسجل بعد — " +
+      "أنهِ بطولة أسبوع وسيُحفظ بطلها هنا عبر الأسابيع (محليا فقط).</p>" +
+      "<p>ترتيب الموسم 🏆: يظهر هنا بعد أول بطولة منتهية " +
+      "(10 نقاط لكل لقب ونقطة لكل مشاركة، محليا فقط).</p>";
+    return;
+  }
+  box.innerHTML = "<p><strong>سجل أبطال الأسابيع 🏅</strong> (" +
+    stats.weeks + " أسبوعا مسجلا، محليا على هذا الجهاز فقط)</p><p>" +
+    history.slice().reverse().map(h => "أسبوع " + esc(h.weekKey) +
+      ": 🏆 " + esc(h.champion) + " (" + (h.size === 8 ? "8" : "4") +
+      " لاعبين)").join("<br>") + "</p>" +
+    (stats.mostTitles ? "<p>الأكثر تتويجا: <strong>" +
+      esc(stats.mostTitles.name) + "</strong> (" + stats.mostTitles.count +
+      " لقبا)</p>" : "") + seasonHtml(history);
+}
+renderTournament();
+renderChampions();
 
 // Printable poster / share card (decorative pattern, explicitly not QR)
 $("posterBtn").onclick = () => {
@@ -3120,6 +3535,50 @@ $("posterBtn").onclick = () => {
     "</p><p>مشروع مفتوح المصدر برخصة MIT — المعلومات تعليمية ولا تغني عن دليل الصانع.</p></div>";
   window.print();
 };
+function printPoster(poster) {
+  $("printReport").innerHTML = '<div class="poster"><h1>🔧 ' +
+    esc(poster.title) + "</h1><p class='big'><strong>" +
+    esc(poster.tagline) + "</strong></p><p class='big'>" + poster.count +
+    " كودا قياسيا مشروحا</p><ul style='text-align:right;display:inline-block'>" +
+    poster.features.map(f => "<li>" + esc(f) + "</li>").join("") +
+    '</ul><div class="poster-pattern" aria-hidden="true">' +
+    poster.pattern.map(on => '<i class="' + (on ? "on" : "") + '"></i>').join("") +
+    "</div><p>" + esc(poster.note) + "</p><p class='url'>" + esc(poster.url) +
+    "</p><p>مشروع مفتوح المصدر برخصة MIT — المعلومات تعليمية ولا تغني عن دليل الصانع.</p></div>";
+  window.print();
+}
+$("posterDailyBtn").onclick = () =>
+  printPoster(posterDailyData(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+function sharePosterText(text) {
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("posterMsg").textContent = "نُسخ نص المشاركة ✓ الصقه لأصدقائك.";
+    }).catch(() => { $("posterMsg").textContent = text; });
+  else $("posterMsg").textContent = text;
+}
+$("posterDailyCopyBtn").onclick = () =>
+  sharePosterText(posterDailyShareText(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterWeekBtn").onclick = () =>
+  printPoster(posterWeekData(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterWeekCopyBtn").onclick = () =>
+  sharePosterText(posterWeekShareText(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterMonthBtn").onclick = () =>
+  printPoster(posterMonthData(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterMonthCopyBtn").onclick = () =>
+  sharePosterText(posterMonthShareText(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterYearBtn").onclick = () =>
+  printPoster(posterYearData(DATA.length,
+    new Date().toISOString().slice(0, 10)));
+$("posterYearCopyBtn").onclick = () =>
+  sharePosterText(posterYearShareText(DATA.length,
+    new Date().toISOString().slice(0, 10)));
 $("posterCopyBtn").onclick = () => {
   const text = posterShareText(DATA.length);
   if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
@@ -3208,7 +3667,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v1.7.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v2.1.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
