@@ -6,6 +6,107 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-14
+
+### Added
+
+- Milestone dates share text and printable poster:
+  "مشاركة تواريخ المعالم" shares the first-earning date
+  of each 3/5/10 streak milestone (remaining wins for
+  locked ones, missing dates never invented) with the
+  code count and site link, and "طباعة ملصق تواريخ
+  المعالم" prints a one-sheet poster with earned/locked
+  milestones, best streak, and a decorative non-QR
+  pattern. Pure `wallMilestoneDatesShareText`/
+  `posterWallMilestoneDatesData`; local-only, no global
+  ranking, progress untouched.
+- 80 codes P0E79-P0EC8 (3390 -> 3470, no skips):
+  coolant bypass valve A stuck open/closed and valve B
+  control circuit/stuck, auxiliary cooling coolant
+  temperature sensor A, battery charger B temperature
+  (critical: stop charging), input voltage/current and
+  input sensors, drive motor A/B inverter voltage
+  sensor B, DC/DC converter voltage sensor C, current
+  sensors B/C, converter B performance and over
+  temperature (critical), auxiliary cooling performance,
+  A/C compressor motor voltage sensor B, current sensor
+  and phase U/V/W current sensors (high current
+  critical), A/C refrigerant temperature sensors A/B
+  (never vent refrigerant), compressor speed sensor,
+  and A/C power supply relay control, with HV caveats.
+
+## [4.2.0] - 2026-12-14
+
+### Added
+
+- Milestone earning dates: each earned 3/5/10 streak
+  milestone now shows the date it was first earned
+  (chronological scan of the local wall-comparison
+  history; entries without a valid date say so instead
+  of inventing one) in the milestones text, share text,
+  and printable poster, plus a dedicated
+  "تواريخ تحقيق المعالم" button listing earned dates
+  and remaining wins for locked milestones. Pure
+  `wallMilestoneDatesText`/`wallMilestoneEarnedSuffix`;
+  local-only, no global ranking, progress untouched.
+- 80 codes P0E28-P0E78 (3310 -> 3390; P0E43 skipped,
+  no documented generic definition): drive motor
+  inverter temperature sensor H, internal battery
+  monitor performance, battery charger A fuse and
+  high-voltage fuses B/C (critical: never bypass or
+  substitute), DC/DC converter voltage sensors A/B,
+  pack coolant pump speed too high/low, control-pilot
+  warning light and charge status indicators A/B,
+  pack voltage sense E-H, DC/DC temperature sensor C
+  and enable intermittent, charger control module
+  processor performance, charge connector temperature
+  A too high (critical: stop charging), charge mode
+  control, charger enable/control circuits, charging
+  precharge contactor and control (critical: stuck
+  closed/open, never bypass), generator torque
+  delivered performance, control pilot signal
+  frequency too low/high, internal isolation fault
+  (critical), coolant bypass valve A control, all
+  with HV caveats.
+- Arabic guide
+  `docs/guides/wall-milestone-dates-hybrid-fuses.md`
+  (49 guides), linked from the web-features guide.
+
+## [4.1.0] - 2026-12-14
+
+### Added
+
+- Wall milestone countdown share text + printable poster:
+  "مشاركة العد التنازلي" shares how many consecutive
+  comparison wins remain from the current run to the next
+  unearned 3/5/10 streak milestone, with earned count,
+  best streak, and the site URL; "طباعة ملصق العد
+  التنازلي" prints a one-sheet countdown poster (needed
+  wins, best/current streak, earned milestones;
+  all-earned state celebrates, empty history explains
+  how to start instead). Pure
+  `wallMilestoneCountdownShareText`/
+  `posterWallMilestoneCountdownData`; local-only, no
+  global ranking, decorative pattern explicitly not a
+  QR code, progress untouched.
+- 80 codes P0DD8-P0E27 (3230 -> 3310): cell balancing
+  circuits L-N, auxiliary transmission fluid pump A
+  motor over-temperature, charge status indicator B,
+  pack cell voltage low/high (critical: never charge or
+  jump a deeply discharged pack, stop charging on high
+  cell voltage), pack coolant control valve C,
+  pedestrian alert control module, generator inverter
+  temperature sensors B/C, generator phase correlation
+  and position learn, battery charger coolant valve,
+  generator phase U/V/W current sensors and phase
+  circuits, generator inverter power supply A, pack
+  coolant heaters A/B, pack coolant pump B and driver
+  current/temperature, drive motor inverter temperature
+  sensor G, all with HV caveats.
+- Arabic guide
+  `docs/guides/wall-countdown-share-poster-hybrid-balancing.md`
+  (48 guides), linked from the web-features guide.
+
 ## [4.0.0] - 2026-12-14
 
 ### Added
