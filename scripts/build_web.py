@@ -485,6 +485,15 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <p><button class="btn ghost" id="hallShareBtn" type="button">مشاركة قاعة المشاهير 🌟</button>
 <button class="btn" id="hallPosterBtn" type="button">طباعة ملصق قاعة المشاهير 🖨️</button></p>
 <p id="hallMsg" aria-live="polite"></p>
+<h3>جدار الإنجازات 🧱</h3>
+<p>بلاطات إنجازك المحلية في جدار واحد: الشارات المكتسبة والمقفلة، ألقاب الأسابيع، صدارة الموسم، وسلاسل الأيام. شارك جدارك مع زملائك؛ محلي على هذا الجهاز فقط، لا ترتيب عالمي.</p>
+<div id="wallOut"></div>
+<p><button class="btn ghost" id="wallShareBtn" type="button">مشاركة جدار الإنجازات 🧱</button>
+<button class="btn" id="wallPosterBtn" type="button">طباعة ملصق الإنجازات 🖨️</button>
+<button class="btn ghost" id="wallExportBtn" type="button">تصدير تقدم الجدار JSON ⬇️</button>
+<button class="btn ghost" id="wallImportBtn" type="button">استيراد تقدم الجدار JSON ⬆️</button>
+<input id="wallImportFile" type="file" accept="application/json,.json" hidden></p>
+<p id="wallMsg" aria-live="polite" style="white-space:pre-line"></p>
 <h3>تحدي الأسبوع</h3>
 <div id="weeklyOut"></div>
 <h3>لوحة الشرف المحلية</h3>
@@ -1126,6 +1135,161 @@ function posterHallData(count, hall) {
     tagline: "🌟 قاعة المشاهير — " + hall.rank + " (" + hall.score + " نقطة)",
     features,
     pattern: posterPattern("poster-hall-" + hall.rank + "-" + hall.score, 12)};
+}
+// --- v2.7: achievement wall (tiles + share) ---
+function achievementWall(input) {
+  const hall = hallOfFame(input || {});
+  const garage = garageStats((input && input.garage) || {});
+  const tiles = garage.badges.map(b => ({icon: b.icon, label: b.label,
+    earned: b.earned, detail: b.earned ? "مكتسبة ✓" : "مقفلة 🔒"}));
+  tiles.push({icon: "🏅", label: "بطل أسبوع",
+    earned: hall.championWeeks >= 1,
+    detail: hall.championWeeks + " أسبوعا مسجلا"});
+  tiles.push({icon: "👑", label: "متصدر موسم",
+    earned: !!hall.seasonLeader,
+    detail: hall.seasonLeader ? hall.seasonLeader.name : "لا موسم بعد"});
+  tiles.push({icon: "📅", label: "سلسلة جولة يوم 3 أيام",
+    earned: hall.dailyStreak >= 3,
+    detail: "الحالية " + hall.dailyStreak + " يوم"});
+  tiles.push({icon: "🌟", label: "نجم الكراج",
+    earned: hall.score >= 1500,
+    detail: "نقاط القاعة " + hall.score});
+  const earnedCount = tiles.filter(t => t.earned).length;
+  const next = tiles.find(t => !t.earned);
+  return {tiles, earnedCount, total: tiles.length,
+    percent: Math.round(earnedCount * 100 / tiles.length),
+    nextLocked: next ? next.label : "", rank: hall.rank,
+    score: hall.score};
+}
+function achievementWallShareText(wall, count) {
+  if (!wall) return "";
+  const earned = wall.tiles.filter(t => t.earned)
+    .map(t => t.icon + " " + t.label);
+  return "🧱 جدار إنجازاتي في OBD Arabic\n" +
+    "أنجزت " + wall.earnedCount + " من " + wall.total +
+    " بلاطة (" + wall.percent + "٪) | " + wall.rank +
+    " | نقاط القاعة " + wall.score + "\n" +
+    (earned.length ? earned.join("، ") + "\n" : "") +
+    (wall.nextLocked ? "الهدف التالي: " + wall.nextLocked + "\n" : "") +
+    "جدار محلي على جهازي فقط، لا ترتيب عالمي.\n" +
+    count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
+}
+// --- v2.8: achievement wall printable poster ---
+function posterAchievementData(count, wall) {
+  // One-sheet printable achievement poster from the local wall.
+  // Always returns a poster (fresh wall shows 0% + first goal).
+  // Local-only, no global ranking; decorative non-QR pattern.
+  if (!wall) return null;
+  const base = posterData(count);
+  const earned = wall.tiles.filter(t => t.earned);
+  const features = ["🧱 اكتمل " + wall.percent + "٪ من جدار الإنجازات (" +
+      wall.earnedCount + " من " + wall.total + " بلاطة)",
+    wall.rank + " | نقاط القاعة " + wall.score];
+  if (earned.length)
+    features.push("البلاطات المكتسبة: " +
+      earned.map(t => t.icon + " " + t.label).join("، "));
+  features.push(wall.nextLocked ? "الهدف التالي: " + wall.nextLocked
+    : "الجدار مكتمل 🎉 كل البلاطات مكتسبة");
+  features.push("جدار محلي على هذا الجهاز فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "achievement", wall,
+    tagline: "🧱 جدار الإنجازات — " + wall.percent + "٪ (" +
+      wall.earnedCount + "/" + wall.total + ")",
+    features,
+    pattern: posterPattern("poster-achievement-" + wall.percent + "-" +
+      wall.score, 12)};
+}
+// --- v2.9: achievement wall progress export (local JSON download) ---
+function wallProgressExport(wall, count, dateStr) {
+  if (!wall) return "";
+  return JSON.stringify({app: "obd-arabic", kind: "achievement-wall",
+    exported: dateStr || "", codes: count, localOnly: true,
+    percent: wall.percent, earned: wall.earnedCount, total: wall.total,
+    rank: wall.rank, hallScore: wall.score,
+    nextLocked: wall.nextLocked || "",
+    tiles: wall.tiles.map(t => ({label: t.label, earned: !!t.earned,
+      detail: t.detail}))}, null, 2);
+}
+// --- v3.0: achievement wall progress import (validate + snapshot) ---
+function wallProgressImport(text) {
+  // Parses a wallProgressExport JSON file. Returns a normalised
+  // read-only snapshot, or null for anything invalid/foreign.
+  // Import never overwrites local progress; it only displays.
+  let obj;
+  try { obj = JSON.parse(String(text || "")); } catch (e) { return null; }
+  if (!obj || obj.app !== "obd-arabic" ||
+      obj.kind !== "achievement-wall" || obj.localOnly !== true ||
+      !Array.isArray(obj.tiles) || !obj.tiles.length) return null;
+  const tiles = [];
+  for (const t of obj.tiles) {
+    if (!t || typeof t.label !== "string" || !t.label.trim()) return null;
+    tiles.push({label: t.label.trim().slice(0, 80),
+      earned: !!t.earned,
+      detail: typeof t.detail === "string" ? t.detail.slice(0, 80) : ""});
+  }
+  const earned = tiles.filter(t => t.earned).length;
+  return {percent: Math.round(earned * 100 / tiles.length),
+    earned, total: tiles.length,
+    rank: typeof obj.rank === "string" ? obj.rank.slice(0, 60) : "",
+    hallScore: Number.isFinite(obj.hallScore) ? obj.hallScore : 0,
+    nextLocked: typeof obj.nextLocked === "string"
+      ? obj.nextLocked.slice(0, 80) : "",
+    exported: typeof obj.exported === "string"
+      ? obj.exported.slice(0, 20) : "",
+    codes: Number.isFinite(obj.codes) ? obj.codes : 0, tiles};
+}
+function wallImportSummary(snap) {
+  if (!snap) return "";
+  const earned = snap.tiles.filter(t => t.earned).map(t => t.label);
+  return "⬆️ جدار مستورد (لقطة للعرض فقط، لم يتغير تقدمك المحلي): " +
+    snap.earned + " من " + snap.total + " بلاطة (" + snap.percent +
+    "٪)" + (snap.rank ? " | " + snap.rank : "") +
+    " | نقاط القاعة " + snap.hallScore +
+    (earned.length ? "\nالمكتسبة: " + earned.join("، ") : "") +
+    (snap.nextLocked ? "\nالهدف التالي: " + snap.nextLocked : "") +
+    (snap.exported ? "\nتاريخ التصدير: " + snap.exported : "");
+}
+// --- v3.1: achievement wall comparison (your wall vs imported) ---
+function wallCompare(mine, snap) {
+  // Pure side-by-side comparison of the local wall (achievementWall
+  // shape) with an imported snapshot (wallProgressImport shape).
+  // Read-only: neither wall is modified, no global ranking.
+  if (!mine || !snap || !Array.isArray(mine.tiles) ||
+      !Array.isArray(snap.tiles)) return null;
+  const mineEarned = new Set(mine.tiles.filter(t => t.earned)
+    .map(t => t.label));
+  const snapEarned = new Set(snap.tiles.filter(t => t.earned)
+    .map(t => t.label));
+  const onlyMine = [...mineEarned].filter(l => !snapEarned.has(l));
+  const onlySnap = [...snapEarned].filter(l => !mineEarned.has(l));
+  const both = [...mineEarned].filter(l => snapEarned.has(l));
+  const percentDiff = mine.percent - snap.percent;
+  const scoreDiff = mine.score - snap.hallScore;
+  const leader = percentDiff !== 0 ? (percentDiff > 0 ? "mine" : "snap")
+    : scoreDiff !== 0 ? (scoreDiff > 0 ? "mine" : "snap") : "tie";
+  return {mineEarned: mine.earnedCount, mineTotal: mine.total,
+    minePercent: mine.percent, mineScore: mine.score,
+    snapEarned: snap.earned, snapTotal: snap.total,
+    snapPercent: snap.percent, snapScore: snap.hallScore,
+    percentDiff, scoreDiff, onlyMine, onlySnap, both, leader};
+}
+function wallCompareText(mine, snap) {
+  const c = wallCompare(mine, snap);
+  if (!c) return "";
+  const verdict = c.leader === "tie" ? "تعادل بين الجدارين 🤝"
+    : c.leader === "mine" ? "جدارك متقدم 🏆" : "الجدار المستورد متقدم 🏆";
+  return "⚖️ مقارنة الجدارين جنبا إلى جنب:\n" +
+    "أنت: " + c.mineEarned + " من " + c.mineTotal + " بلاطة (" +
+    c.minePercent + "٪) | نقاط القاعة " + c.mineScore + "\n" +
+    "المستورد: " + c.snapEarned + " من " + c.snapTotal + " بلاطة (" +
+    c.snapPercent + "٪) | نقاط القاعة " + c.snapScore + "\n" +
+    verdict + " (فرق النسبة " + (c.percentDiff > 0 ? "+" : "") +
+    c.percentDiff + "٪، فرق النقاط " + (c.scoreDiff > 0 ? "+" : "") +
+    c.scoreDiff + ")" +
+    (c.onlyMine.length ? "\nعندك وحدك: " + c.onlyMine.join("، ") : "") +
+    (c.onlySnap.length ? "\nعنده وحده: " + c.onlySnap.join("، ") : "") +
+    (c.both.length ? "\nمشتركة بينكما: " + c.both.join("، ") : "") +
+    "\nمقارنة محلية للعرض فقط؛ تقدمك المحلي لم يتغير، لا ترتيب عالمي.";
 }
 function weeklyChallenge(dateStr) {
   const d = new Date(String(dateStr) + "T00:00:00Z");
@@ -3020,13 +3184,22 @@ function renderGarage() {
     stats.badges.map(b => '<span class="badge-card ' + (b.earned ? "earned" : "locked") +
       '">' + b.icon + " " + esc(b.label) + (b.earned ? " ✓" : "") + "</span>").join("");
   const todayHall = new Date().toISOString().slice(0, 10);
-  const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
+  const hallInput = {garage: {lessonsDone: lessonsDone.length,
       quizRight: quiz.right, flashKnown: flashState.known,
       streakBest: streakState.best, sessions: sessions.length,
       favs: favs.length},
     champions: store.get("obd-champions", []),
     daily: dailyStreak(store.get("obd-daily-history", []), todayHall),
-    year: todayHall.slice(0, 4)});
+    year: todayHall.slice(0, 4)};
+  const hall = hallOfFame(hallInput);
+  const wall = achievementWall(hallInput);
+  $("wallOut").innerHTML = "<p><strong>اكتمل " + wall.percent +
+    "٪ من الجدار</strong> (" + wall.earnedCount + "/" + wall.total + ")" +
+    (wall.nextLocked ? " — الهدف التالي: " + esc(wall.nextLocked) :
+      " — الجدار مكتمل 🎉") + "</p><p>" + wall.tiles.map(t =>
+      '<span class="badge-card ' + (t.earned ? "earned" : "locked") +
+      '">' + t.icon + " " + esc(t.label) + "<br><small>" +
+      esc(t.detail) + "</small></span>").join("") + "</p>";
   $("hallOut").innerHTML = "<p><strong>" + esc(hall.rank) +
     "</strong> — نقاط القاعة <strong>" + hall.score + "</strong> | المستوى " +
     hall.level + " (" + esc(hall.title) + ") | الشارات " +
@@ -3085,6 +3258,83 @@ $("hallShareBtn").onclick = () => {
       $("hallMsg").textContent = "نُسخ نص قاعة المشاهير ✓ الصقه لأصدقائك.";
     }).catch(() => { $("hallMsg").textContent = text; });
   else $("hallMsg").textContent = text;
+};
+$("wallShareBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const wall = achievementWall({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), today),
+    year: today.slice(0, 4)});
+  const text = achievementWallShareText(wall, DATA.length);
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent = "نُسخ نص جدار الإنجازات ✓ الصقه لأصدقائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+
+$("wallPosterBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const wall = achievementWall({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), today),
+    year: today.slice(0, 4)});
+  printPoster(posterAchievementData(DATA.length, wall));
+};
+$("wallExportBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const wall = achievementWall({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), today),
+    year: today.slice(0, 4)});
+  const text = wallProgressExport(wall, DATA.length, today);
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text],
+      {type: "application/json"}));
+    a.download = "obd-arabic-wall-" + today + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    $("wallMsg").textContent = "نُزّل ملف تقدم الجدار JSON ✓ محلي فقط.";
+  } catch (e) { $("wallMsg").textContent = text; }
+};
+$("wallImportBtn").onclick = () => { $("wallImportFile").click(); };
+$("wallImportFile").onchange = (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const snap = wallProgressImport(reader.result);
+    if (!snap) {
+      $("wallMsg").textContent =
+        "ملف غير صالح: اختر ملف تقدم جدار JSON صدّرته من OBD Arabic.";
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const mine = achievementWall({garage: {lessonsDone: lessonsDone.length,
+        quizRight: quiz.right, flashKnown: flashState.known,
+        streakBest: streakState.best, sessions: sessions.length,
+        favs: favs.length},
+      champions: store.get("obd-champions", []),
+      daily: dailyStreak(store.get("obd-daily-history", []), today),
+      year: today.slice(0, 4)});
+    $("wallMsg").textContent = wallImportSummary(snap) + "\n" +
+      wallCompareText(mine, snap);
+  };
+  reader.onerror = () => {
+    $("wallMsg").textContent = "تعذرت قراءة الملف؛ حاول مجددا.";
+  };
+  reader.readAsText(file);
 };
 $("hallPosterBtn").onclick = () => {
   const today = new Date().toISOString().slice(0, 10);
@@ -3921,7 +4171,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v2.6.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v3.1.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
