@@ -501,7 +501,11 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <button class="btn" id="wallHistoryPosterBtn" type="button">طباعة ملصق سجل المقارنات 🖨️</button>
 <button class="btn ghost" id="wallHistoryStreakBtn" type="button">أطول سلسلة تقدم 🔥</button>
 <button class="btn ghost" id="wallHistoryStreakShareBtn" type="button">مشاركة سلسلة التقدم 🔥</button>
-<button class="btn" id="wallHistoryStreakPosterBtn" type="button">طباعة ملصق سلسلة التقدم 🖨️</button></p>
+<button class="btn" id="wallHistoryStreakPosterBtn" type="button">طباعة ملصق سلسلة التقدم 🖨️</button>
+<button class="btn ghost" id="wallHistoryStreakMilestonesBtn" type="button">معالم سلسلة التقدم 🏅</button>
+<button class="btn ghost" id="wallStreakMilestonesShareBtn" type="button">مشاركة معالم السلسلة 🏅</button>
+<button class="btn" id="wallStreakMilestonesPosterBtn" type="button">طباعة ملصق معالم السلسلة 🖨️</button>
+<button class="btn ghost" id="wallMilestoneCountdownBtn" type="button">العد التنازلي للمعلم القادم ⏳</button></p>
 <p id="wallMsg" aria-live="polite" style="white-space:pre-line"></p>
 <h3>تحدي الأسبوع</h3>
 <div id="weeklyOut"></div>
@@ -1480,7 +1484,8 @@ function wallHistoryStreakShareText(history, count) {
   // so the handler can explain how to start instead.
   const s = wallHistoryBestStreak(history);
   if (!s) return "";
-  return wallHistoryStreakText(history) + "\n" + count +
+  return wallHistoryStreakText(history) + "\n" +
+    wallStreakMilestonesText(history) + "\n" + count +
     " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
     "https://anasa707.github.io/obd-arabic/";
 }
@@ -1496,6 +1501,7 @@ function posterWallStreakData(count, history) {
     s.current ? "🔥 سلسلتك الحالية: " + s.current +
       " مقارنة متتالية" : "لا سلسلة حالية — المقارنة القادمة فرصتك",
     "🗂️ تقدمت " + s.wins + " من " + s.total + " مقارنة محفوظة",
+    "🏅 معالم محققة: " + wallStreakMilestones(history).filter(m => m.earned).length + " من 3 (3/5/10 تقدم متتالٍ)",
     "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي",
     count + " كودا مشروحا بالعربية، يعمل دون إنترنت"];
   return {...base, variant: "wall-streak", streak: s,
@@ -1503,6 +1509,93 @@ function posterWallStreakData(count, history) {
     features,
     pattern: posterPattern("poster-wall-streak-" + s.best + "-" +
       s.current + "-" + s.wins + "-" + s.total, 12)};
+}
+// --- v3.8: wall streak milestones 3/5/10 (local) ---
+function wallStreakMilestones(history) {
+  // Milestone badges for consecutive comparison wins, based on
+  // the best local streak. Pure; empty/invalid history returns
+  // null. Local-only, no global ranking, progress untouched.
+  const s = wallHistoryBestStreak(history);
+  if (!s) return null;
+  return [3, 5, 10].map(target => ({target,
+    label: "سلسلة " + target + " تقدم متتالٍ",
+    earned: s.best >= target,
+    remaining: Math.max(0, target - s.best)}));
+}
+function wallStreakMilestonesText(history) {
+  const list = wallStreakMilestones(history);
+  if (!list)
+    return "🏅 لا معالم سلسلة بعد: استورد ملف جدار زميل " +
+      "وستُحفظ المقارنة في سجلك المحلي وتبدأ سلسلتك.";
+  const s = wallHistoryBestStreak(history);
+  const lines = list.map(m => (m.earned ? "🏅 " : "🔒 ") +
+    m.label + (m.earned ? " — محققة" :
+      " — باقي " + m.remaining + " تقدم متتالٍ"));
+  return "🏅 معالم سلسلة تقدم مقارنات الجدارين (أطول سلسلة " +
+    s.best + "):\n" + lines.join("\n") + "\n" +
+    wallMilestoneCountdownText(history) +
+    "\nسجل محلي على هذا الجهاز فقط، لا ترتيب عالمي.";
+}
+// --- v3.9: wall streak milestones share text + poster ---
+function wallStreakMilestonesShareText(history, count) {
+  // Shareable milestones summary. Pure; empty history
+  // returns "" so the handler can explain how to start.
+  if (!wallStreakMilestones(history)) return "";
+  return wallStreakMilestonesText(history) + "\n" + count +
+    " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+function posterWallStreakMilestonesData(count, history) {
+  // One-sheet printable milestones poster. Local-only, no
+  // global ranking; decorative non-QR pattern. Empty or
+  // invalid history returns null.
+  const list = wallStreakMilestones(history);
+  if (!list) return null;
+  const s = wallHistoryBestStreak(history);
+  const earned = list.filter(m => m.earned).length;
+  const base = posterData(count);
+  const features = list.map(m => (m.earned ? "🏅 " : "🔒 ") +
+      m.label + (m.earned ? " — محققة" :
+        " — باقي " + m.remaining + " تقدم متتالٍ"))
+    .concat([wallMilestoneCountdownText(history),
+      "🔥 أطول سلسلة تقدم: " + s.best +
+        " مقارنة متتالية تقدمت فيها",
+      "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي",
+      count + " كودا مشروحا بالعربية، يعمل دون إنترنت"]);
+  return {...base, variant: "wall-streak-milestones",
+    milestones: list, streak: s,
+    tagline: "🏅 معالم محققة: " + earned + " من 3 (3/5/10)",
+    features,
+    pattern: posterPattern("poster-wall-streak-milestones-" +
+      s.best + "-" + earned, 12)};
+}
+// --- v4.0: wall milestone countdown (local) ---
+function wallMilestoneCountdown(history) {
+  // How many consecutive comparison wins from now reach the
+  // next unearned 3/5/10 milestone, counting the current run
+  // (a broken run restarts the countdown). Pure; empty or
+  // invalid history returns null. Local-only, no ranking.
+  const s = wallHistoryBestStreak(history);
+  if (!s) return null;
+  const earned = [3, 5, 10].filter(t => s.best >= t).length;
+  const nextTarget = [3, 5, 10].find(t => s.best < t) || null;
+  return {best: s.best, current: s.current, earned,
+    nextTarget, allEarned: nextTarget === null,
+    needed: nextTarget === null ? 0 :
+      Math.max(1, nextTarget - s.current)};
+}
+function wallMilestoneCountdownText(history) {
+  const c = wallMilestoneCountdown(history);
+  if (!c)
+    return "⏳ لا عد تنازلي بعد: استورد ملف جدار زميل " +
+      "وستُحفظ المقارنة في سجلك المحلي ويبدأ العد.";
+  if (c.allEarned)
+    return "⏳ كل معالم السلسلة محققة (3/5/10) — " +
+      "أطول سلسلة " + c.best + " تقدم متتالٍ 🏆";
+  return "⏳ العد التنازلي للمعلم القادم: باقي " + c.needed +
+    " تقدم متتالٍ من الآن لمعلم سلسلة " + c.nextTarget +
+    (c.current ? " (سلسلتك الحالية " + c.current + ")" :
+      " (لا سلسلة حالية، العد يبدأ من المقارنة القادمة)") + ".";
 }
 function wallHistoryClear(history) {
   // Returns the cleared history (always a new empty array).
@@ -3653,6 +3746,37 @@ $("wallHistoryStreakPosterBtn").onclick = () => {
   }
   printPoster(poster);
 };
+$("wallHistoryStreakMilestonesBtn").onclick = () => {
+  $("wallMsg").textContent = wallStreakMilestonesText(
+    store.get("obd-wall-compare-history", []));
+};
+$("wallStreakMilestonesShareBtn").onclick = () => {
+  const text = wallStreakMilestonesShareText(
+    store.get("obd-wall-compare-history", []), DATA.length);
+  if (!text) {
+    $("wallMsg").textContent = wallStreakMilestonesText([]);
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent = "نُسخ نص معالم السلسلة ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallStreakMilestonesPosterBtn").onclick = () => {
+  const poster = posterWallStreakMilestonesData(DATA.length,
+    store.get("obd-wall-compare-history", []));
+  if (!poster) {
+    $("wallMsg").textContent = wallStreakMilestonesText([]);
+    return;
+  }
+  printPoster(poster);
+};
+$("wallMilestoneCountdownBtn").onclick = () => {
+  $("wallMsg").textContent = wallMilestoneCountdownText(
+    store.get("obd-wall-compare-history", []));
+};
 $("hallPosterBtn").onclick = () => {
   const today = new Date().toISOString().slice(0, 10);
   const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
@@ -4488,7 +4612,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v3.7.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v4.0.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
