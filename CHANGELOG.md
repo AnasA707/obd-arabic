@@ -6,6 +6,125 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-14
+
+### Added
+
+- Season standings: a local season table under the champion
+  history, computed from archived weekly champions of the
+  current calendar year (10 points per title + 1 per bracket
+  appearance, ties broken by titles then appearances), with
+  your personal daily-round correct days and current streak.
+  Local-only, no global ranking.
+- Year codes calendar poster: a printable one-sheet calendar
+  collecting every day of the current year (12 months, leap-
+  year correct) with its date-seeded code of the day (same for
+  everyone), plus a shareable text listing the year month by
+  month. The square pattern stays decorative and explicitly
+  not a QR code.
+- Dataset expanded from 1676 to 1743 codes (+67, original
+  Arabic, titles verified against generic-code references):
+  lost-communication modules continued (column lock, digital
+  audio C/D, entrapment, image processing, headlamp, parking
+  assist B, entertainment, seat E/F, impact classification,
+  remote start, displays/interfaces, special-purpose modules,
+  seat switches, speech recognition, rear camera,
+  U0236-U0264), hybrid/converter lost-communication modules
+  (radiator anti-tamper, transmission fluid pump, DC/AC and
+  AC/DC converters, hybrid powertrain, NOX sensors,
+  U0286-U029E), and software-incompatibility codes
+  U0300-U0309. Audit warning-free; validation/audit floor
+  raised to 1740+; web/PWA cache bumped.
+- Arabic guide `docs/guides/season-year-poster.md`
+  (28 guides total).
+
+## [2.0.0] - 2026-12-14
+
+### Added
+
+- Champion history across weeks: finished weekly tournament
+  champions are archived locally (one entry per week, first
+  result stands, capped at 52 weeks) with a history list and
+  most-titles summary under the bracket; included in the
+  progress backup. Local-only, no global ranking.
+- Month codes calendar poster: a printable calendar collecting
+  every day of the current month with its date-seeded code of
+  the day (same for everyone) and Arabic meaning, plus a
+  shareable text listing the month. The square pattern stays
+  decorative and explicitly not a QR code.
+- Dataset expanded from 1593 to 1676 codes (+83, original
+  Arabic, titles verified against generic-code references):
+  vehicle communication bus families completed (high/medium/low
+  speed CAN and buses A-E: performance, open, low, high and
+  shorted lines, U0003-U0072) and lost-communication modules
+  (door switches and window motors A-G, heated steering wheel,
+  rear gate, rain sensing, cruise front distance sensor,
+  U0215-U0235); U0002 corrected to high-speed CAN bus
+  performance (was duplicating the low-speed title). Audit
+  warning-free; validation/audit floor
+  raised to 1660+; web/PWA cache bumped.
+- Arabic guide `docs/guides/champions-month-poster.md`
+  (27 guides total).
+
+## [1.9.0] - 2026-12-14
+
+### Added
+
+- Weekly tournament 8-player option: the local bracket now offers
+  4 or 8 players; the 8-player format adds quarterfinals before
+  the semifinals and final, played through the duel quiz on one
+  device, week-scoped and local-only as before. Ties are
+  replayed and only the current match's players can advance.
+- Week codes archive poster: a printable poster collecting the
+  week's seven daily codes (Monday to Sunday, each the same
+  date-seeded code of the day for everyone) with meanings in one
+  sheet for the institute board or study notebook, plus a
+  shareable text listing the week. The square pattern stays
+  decorative and explicitly not a QR code.
+- Dataset expanded from 1524 to 1593 codes (+69, original
+  Arabic, titles verified against generic-code references):
+  cylinder deactivation completed — cylinder 4 exhaust valve
+  control (P3429-P3432), cylinders 5-12 deactivation/intake and
+  exhaust valve control circuits (P3433-P3496, oil
+  level/viscosity/pressure first checks), and cylinder
+  deactivation system bank 2 (P3497). Audit warning-free;
+  validation/audit floor raised to 1590+; web/PWA cache bumped.
+- Arabic guide `docs/guides/tournament8-week-poster.md`
+  (26 guides total).
+
+## [1.8.0] - 2026-12-14
+
+### Added
+
+- Duel best-of series: the 2-player quiz gains a format picker —
+  single match, or best-of-five "first to 3 match wins" with a
+  series champion announced as soon as a player reaches three
+  wins, then a fresh-series rematch. Ties count for neither.
+  Still local-only.
+- Poster code-of-the-day variant: a daily printable poster
+  carrying the same date-seeded code of the day for everyone
+  (meaning, system, severity, safest first check) plus a
+  shareable text. The square pattern stays decorative and
+  explicitly not a QR code.
+- Weekly tournament bracket: a local 4-player single-elimination
+  bracket (two semifinals, then a final) played through the duel
+  quiz on one device, saved locally scoped to its week and
+  included in the progress backup; ties are replayed, and a new
+  week starts a new tournament. Local-only, no global ranking.
+- Dataset expanded from 1460 to 1524 codes: pressure control
+  solenoid H intermittent/control-circuit family completed
+  (P281A-P281E), solenoid J (P281F, P2820-P2827) and K
+  (P2828-P2829, P282A-P282F, P2830), O2 sensor
+  range/performance and negative-voltage families
+  (P2A00-P2A11), and cylinder deactivation system bank 1 with
+  cylinders 1-6 intake/exhaust valve control circuits
+  (P3400-P3428, oil level/viscosity/pressure first checks).
+  Titles verified against generic-code references; audit
+  warning-free. Validation/audit floor raised to 1520+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/tournament-daily-poster.md`
+  (25 guides total).
+
 ## [1.7.0] - 2026-12-13
 
 ### Added

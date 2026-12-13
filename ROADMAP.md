@@ -6,7 +6,7 @@ where it is going; items move up only when they are actually done.
 ## Done
 
 - [x] CLI lookup, Arabic/English search, list by system, `--json` output (v0.1.0)
-- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0), then 1194 (v1.3.0), then 1258 (v1.4.0), then 1326 (v1.5.0), then 1396 (v1.6.0), then 1460 (v1.7.0)
+- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0), then 1194 (v1.3.0), then 1258 (v1.4.0), then 1326 (v1.5.0), then 1396 (v1.6.0), then 1460 (v1.7.0), then 1524 (v1.8.0), then 1593 (v1.9.0), then 1676 (v2.0.0), then 1743 (v2.1.0)
 - [x] `export` command (CSV/JSON), Arabic glossary, no-start/ABS/transmission guides (v0.3.0)
 - [x] Self-contained Arabic RTL web lookup for phones (`docs/index.html`)
 - [x] `stats` command and severity filtering
@@ -30,6 +30,10 @@ where it is going; items move up only when they are actually done.
 - [x] Guess-game difficulty levels (easy/medium/hard) + optional timed mode with speed bonus, Arabic TTS for lesson/guide summaries, Arabic typo-tolerant fuzzy search incl. dialect slang (v1.5.0)
 - [x] Daily seeded guess round (same for everyone that day, one scored attempt), "did you mean" suggestion chips, 2-player pass-and-play quiz on one device (v1.6.0)
 - [x] Duel system picker + rematch with series record, daily-round streak history with spoiler-free share text, printable poster/share card with decorative non-QR pattern (v1.7.0)
+- [x] Duel best-of first-to-3 series, poster code-of-the-day variant, weekly 4-player local tournament bracket (v1.8.0)
+- [x] Weekly tournament 8-player option (quarterfinals), week codes archive poster (Mon-Sun daily codes in one printable sheet + share text) (v1.9.0)
+- [x] Champion history across weeks (archived weekly winners + most-titles, local-only), month codes calendar poster (every day's date-seeded code in one printable calendar + share text) (v2.0.0)
+- [x] Season standings from champion history (10 points per title + 1 per appearance, local-only, with personal daily-round days), year codes calendar poster (all 12 months of date-seeded daily codes in one printable sheet + share text) (v2.1.0)
 
 ## Next
 
