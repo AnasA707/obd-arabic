@@ -6,6 +6,190 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Added
+
+- Duel system picker and rematch: the 2-player quiz can focus on
+  one system (questions stay inside it), and a rematch button
+  restarts with the same players/rounds/system while tracking the
+  series record (wins/ties) across matches. Still local-only.
+- Daily-round streak and share text: daily results are kept as a
+  local history (one entry per date, first result stands), the
+  consecutive-correct-day streak is shown, and a spoiler-free
+  share text (never includes the answer) can be shared/copied so
+  friends can still play the same daily round. History is
+  included in the progress backup whitelist.
+- Printable poster / share card in the garage tab: an Arabic
+  poster with the code count, feature list, and the site URL as
+  plain text, plus a copyable share text. The square pattern on
+  the poster is decorative only and explicitly labelled not a
+  QR code (no external QR library, nothing scannable faked).
+- Dataset expanded from 1396 to 1460 codes: torque-converter
+  clutch pressure-control solenoid family (P2756-P2764),
+  input/turbine speed sensor B (P2765-P2768), TCC circuit
+  low/high (P2769-P2770), 4WD low switch (P2771-P2774),
+  upshift/downshift switches (P2775-P2782), torque-converter
+  temperature too high (P2783, critical), input speed A/B
+  correlation and clutch/actuator overtemperature and adaptive
+  learning limits (P2784-P2789), gate-select/gear-shift
+  direction circuits (P2790-P2795), auxiliary transmission
+  fluid pump (P2796-P2799), transmission range sensor B,
+  A/B correlation and alignment (P2800-P2806), and pressure
+  control solenoids G (P2807-P2815) and H (P2816-P2819).
+  Titles verified against generic-code references; audit
+  warning-free. Validation/audit floor raised to 1460+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/duel-daily-poster.md`
+  (24 guides total).
+
+## [1.6.0] - 2026-12-13
+
+### Added
+
+- Daily seeded guess round: "جولة اليوم" in the guess game is
+  generated from a date-only seed at fixed medium level, so
+  everyone opening the site that day gets the same case and
+  options; one scored attempt per day, stored locally.
+- "Did you mean" suggestion chips in search: when a typo'd query
+  returns few results, nearest vocabulary words from the dataset,
+  Saudi dialect aliases, and glossary are offered as tappable
+  corrected queries. Code-like queries stay exact.
+- Two-player pass-and-play quiz in the study tab: named players
+  alternate questions on one device (3/5/10 each, 10 points per
+  correct answer), winner/tie announced, last result stored
+  locally and included in the progress backup. No global ranking.
+- Dataset expanded from 1326 to 1396 codes: torque-management
+  feedback signal B (P2641-P2644), rocker-arm actuator A/B
+  bank 1 (P2645-P2654, oil-level/pressure first checks),
+  transmission friction-element apply time A-F (P2700-P2705),
+  shift solenoid F (P2706-P2710), unexpected gear disengagement
+  and hydraulic leakage (P2711-P2712), pressure-control
+  solenoids D/E/F full families (P2713-P2739), transmission
+  fluid temperature sensor B (P2740-P2744), intermediate shaft
+  speed sensors B/C (P2745-P2752), and transmission fluid
+  cooler control (P2753-P2755). Titles verified against
+  generic-code references; audit warning-free.
+  Validation/audit floor raised to 1390+; web/PWA cache bumped.
+- Arabic guide `docs/guides/daily-duel-suggestions.md`
+  (23 guides total).
+
+## [1.5.0] - 2026-12-13
+
+### Added
+
+- "Guess the fault" difficulty levels and timed mode: easy (full
+  clues + system hint, 10 points, 60s), medium (no vehicle,
+  15 points, 45s), hard (complaint only, 25 points, 30s);
+  optional countdown with a speed bonus up to 10 points, and a
+  timeout counts as a wrong answer and reveals the root cause.
+  Local score/streak unchanged in spirit and still on-device only.
+- Arabic text-to-speech for lesson/guide summaries in the learning
+  path: each lesson speaks its title, goal/guide summary, try-it
+  codes with meanings, and checkpoint question (speechSynthesis,
+  ar-SA), with stop button and honest no-Arabic-voice fallback.
+- Arabic typo-tolerant fuzzy search: letter folding (hamza forms,
+  ة/ه, ى/ي, ؤ/و, ئ/ي, tatweel, repeated letters) plus a bounded
+  edit-distance pass (1 edit for medium words, 2 for long) that
+  only runs when exact search is nearly empty; approximate hits
+  are labelled, exact results rank first, and Saudi dialect slang
+  matching tolerates typos too.
+- Dataset expanded from 1258 to 1326 codes: ignition coils E-L
+  primary low/high and secondary (P2312-P2335), lost
+  communication with door/roof/seat/steering-column/mirror/remote
+  modules (U0199-U0214, with door-harness and water-ingress
+  checks), ECM engine-off timer (P2610), cam/crank signal output
+  and throttle-position output circuits (P2614-P2622), injector
+  control pressure regulator (P2623-P2625), wideband O2 pumping
+  current trim both banks (P2626-P2631), fuel pump B control and
+  A/B low flow (P2632-P2636), and torque-management feedback
+  signal A (P2637-P2640). Titles verified against generic-code
+  references; audit warning-free. Validation/audit floor raised
+  to 1320+; web/PWA cache bumped.
+- Arabic guide `docs/guides/levels-voice-fuzzy.md` (22 guides
+  total).
+
+## [1.4.0] - 2026-12-13
+
+### Added
+
+- Case-linked quiz in the case-study tab: three questions per case
+  (expected code set, safest first check, key lesson) with
+  near-duplicate-filtered options, 70% pass mark, and explanations
+  from the case steps after scoring.
+- Simulator freeze-frame snapshot export: current RPM/coolant/MAF/
+  STFT/LTFT values plus scenario codes can be sent to the workshop
+  job card or attached to the printable diagnostic report, clearly
+  labelled educational simulation values, not a real vehicle reading.
+- "Guess the fault" game tab: complaint + vehicle + simulated live
+  data clues, choose the likeliest code set; 10 points per correct
+  answer plus a streak bonus, local score/streak persisted on-device
+  and included in the progress backup.
+- Arabic text-to-speech for code explanations in the detail view
+  (speechSynthesis, ar-SA, Arabic voice preferred) with stop button
+  and an honest fallback message when no Arabic voice is installed.
+- Dataset expanded from 1194 to 1258 codes: higher-load lean/rich
+  and stuck O2 signal (P2191-P2199), NOx sensor bank 1
+  (P2200-P2204), rear O2 stuck lean/rich (P2270-P2273), intake leak
+  and MAF restriction (P2279-P2280), O2 out of range on deceleration
+  and pedal incompatibility (P2297-P2299), ignition coils A-D
+  primary low/high and secondary (P2300-P2311), and hybrid
+  HV interlock variants, engine failed to start, control modules,
+  battery power-off/charge/temperature/deterioration/replace,
+  cooling fans 1-2, temperature sensor, contactors, and voltage
+  isolation fault (P0A0B-P0AA6, explicit high-voltage caveats).
+  Titles verified against generic-code references; audit
+  warning-free. Validation/audit floor raised to 1250+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/game-and-voice.md` (21 guides total).
+
+## [1.3.0] - 2026-12-13
+
+### Added
+
+- Teacher exam quality pass: distractors that are near-duplicates of
+  the answer or of another option (token similarity >= 0.6 or
+  substring containment, e.g. low/high titles of the same circuit)
+  are rejected, so questions are not ambiguous; each question now
+  carries an explanation (meaning, common cause, first check) and a
+  printable explanation sheet is available next to the answer key.
+- Case-study library in the web page: 12 realistic Arabic diagnostic
+  stories (lean vacuum leak, single-cylinder misfire, stuck-open
+  thermostat, EVAP cap leak, catalyst killed by neglected misfire,
+  crank-sensor no-start, slipping belt charging, shift solenoid,
+  ABS wheel-speed wiring, contaminated MAF, fan-relay overheating,
+  low-battery network codes), clearly labelled illustrative
+  training cases, revealed step by step
+  (complaint -> codes -> tests -> root cause -> lesson) with code
+  chips linking to each code's page.
+- Live-data simulator with animated gauges (RPM, coolant, MAF,
+  STFT, LTFT) and six fault-injection scenarios (normal reference,
+  vacuum leak, misfire, rich, stuck-open thermostat, overheating),
+  deterministic pure logic, clearly labelled educational sample
+  values, not a real vehicle connection.
+- Dataset expanded from 1137 to 1194 codes: wastegate solenoid B
+  high (P0250), up/down shift switch and 5-6 shift (P0827-P0829),
+  transmission pressure high and MIL-request circuit
+  (P0869, P0898-P0899), gate/gear-shift control errors and
+  intermittent circuits (P0908-P0909, P0919, P0941, P0959),
+  shift solenoids C-F and fluid-pressure sensors E/F
+  (P0980-P0999), fuel-additive and body module A lost communication
+  (U0118, U0141), hybrid motor-electronics cooling, DC/DC converter
+  and HV interlock (P0A00-P0A0A, with high-voltage safety caveats),
+  post-catalyst fuel trim (P2096-P2099), and off-idle/idle
+  lean-rich (P2177-P2180, P2187-P2190). Code pattern widened to
+  allow hex letters (P0Axx) in core, audit, tests, and voice search.
+  Validation/audit floor raised to 1190+; web/PWA cache bumped.
+- Arabic guide `docs/guides/cases-and-simulator.md` (20 guides total).
+
+### Fixed
+
+- P0972-P0979 corrected to shift solenoids A/B/C control circuits
+  (range/low/high); they were mislabelled as pressure-control
+  solenoids D/E. P0248/P0249 corrected to wastegate solenoid B
+  range/performance and circuit low (P0250 is circuit high).
+  Audit remains warning-free.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

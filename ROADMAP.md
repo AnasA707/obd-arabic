@@ -6,7 +6,7 @@ where it is going; items move up only when they are actually done.
 ## Done
 
 - [x] CLI lookup, Arabic/English search, list by system, `--json` output (v0.1.0)
-- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0)
+- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0), then 1194 (v1.3.0), then 1258 (v1.4.0), then 1326 (v1.5.0), then 1396 (v1.6.0), then 1460 (v1.7.0)
 - [x] `export` command (CSV/JSON), Arabic glossary, no-start/ABS/transmission guides (v0.3.0)
 - [x] Self-contained Arabic RTL web lookup for phones (`docs/index.html`)
 - [x] `stats` command and severity filtering
@@ -25,6 +25,11 @@ where it is going; items move up only when they are actually done.
 - [x] Lesson quizzes with 70% pass mark + honest self-study completion summary, saved/resumable diagnostic sessions with job-card/report export, gamified local garage (XP/badges/weekly challenge/local-only board), interactive glossary with term chips in code detail, lazy-render search + PWA install prompt (v1.1.0)
 - [x] Duplicate English titles from audit fixed (P0185-P0188 shift, P0631 TCM, U0119 fuel-cell module, EBCM second circuits) — audit now warning-free (v1.1.0)
 - [x] Spaced-repetition flashcards (SM-2 lite due queue), local progress export/import/reset JSON backup, teacher mode printable exam with separate answer-key page, Saudi dialect search aliases (v1.2.0)
+- [x] Exam distractor quality pass (near-duplicate options rejected) + printable explanation sheet, 12 illustrative diagnostic case studies with step-by-step reveal, animated live-data simulator with fault-injection scenarios (v1.3.0)
+- [x] Case-linked quizzes (70% pass), simulator freeze-frame snapshot export to job card/report, "guess the fault" game with local score/streak, Arabic text-to-speech for code explanations (v1.4.0)
+- [x] Guess-game difficulty levels (easy/medium/hard) + optional timed mode with speed bonus, Arabic TTS for lesson/guide summaries, Arabic typo-tolerant fuzzy search incl. dialect slang (v1.5.0)
+- [x] Daily seeded guess round (same for everyone that day, one scored attempt), "did you mean" suggestion chips, 2-player pass-and-play quiz on one device (v1.6.0)
+- [x] Duel system picker + rematch with series record, daily-round streak history with spoiler-free share text, printable poster/share card with decorative non-QR pattern (v1.7.0)
 
 ## Next
 
