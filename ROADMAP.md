@@ -6,7 +6,7 @@ where it is going; items move up only when they are actually done.
 ## Done
 
 - [x] CLI lookup, Arabic/English search, list by system, `--json` output (v0.1.0)
-- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0), then 1194 (v1.3.0), then 1258 (v1.4.0), then 1326 (v1.5.0), then 1396 (v1.6.0), then 1460 (v1.7.0), then 1524 (v1.8.0), then 1593 (v1.9.0), then 1676 (v2.0.0), then 1743 (v2.1.0)
+- [x] Dataset expanded to 236 common generic codes (v0.2.0), then 375 (v0.3.0), then 587 (v0.4.0), then 660 with chassis/body coverage (v0.5.0), then 739 (v0.6.0), then 813 (v0.7.0), then 875 (v0.8.0), then 925 (v0.9.0), then 985 (v1.0.0), then 1067 (v1.1.0), then 1137 (v1.2.0), then 1194 (v1.3.0), then 1258 (v1.4.0), then 1326 (v1.5.0), then 1396 (v1.6.0), then 1460 (v1.7.0), then 1524 (v1.8.0), then 1593 (v1.9.0), then 1676 (v2.0.0), then 1743 (v2.1.0), then 1810 (v2.2.0), then 1880 (v2.3.0), then 1954 (v2.4.0), then 2034 (v2.5.0), then 2114 (v2.6.0)
 - [x] `export` command (CSV/JSON), Arabic glossary, no-start/ABS/transmission guides (v0.3.0)
 - [x] Self-contained Arabic RTL web lookup for phones (`docs/index.html`)
 - [x] `stats` command and severity filtering
@@ -34,6 +34,11 @@ where it is going; items move up only when they are actually done.
 - [x] Weekly tournament 8-player option (quarterfinals), week codes archive poster (Mon-Sun daily codes in one printable sheet + share text) (v1.9.0)
 - [x] Champion history across weeks (archived weekly winners + most-titles, local-only), month codes calendar poster (every day's date-seeded code in one printable calendar + share text) (v2.0.0)
 - [x] Season standings from champion history (10 points per title + 1 per appearance, local-only, with personal daily-round days), year codes calendar poster (all 12 months of date-seeded daily codes in one printable sheet + share text) (v2.1.0)
+- [x] Season standings share text (ranked points/titles/appearances + personal daily days, local-only, Web Share/clipboard), invalid-data U0400 family dataset batch (U0400-U0454) (v2.2.0)
+- [x] Season standings printable poster (one-sheet local season table + personal daily days, decorative non-QR pattern), invalid-data family continued (U0455-U0517) (v2.3.0)
+- [x] Hall of fame page combining badges/level, champion history/season leader, daily-round and study streaks with share text (local-only), lost-communication smart-sensor family U0600-U064F, dataset breaks 2000 codes (v2.5.0)
+- [x] Hall of fame printable poster (one-sheet local hall board, decorative non-QR pattern), lost-communication smart-sensor family continued U0650-U069F (v2.6.0)
+- [x] Champion poster variant (one-sheet poster honouring the local season leader + runner-up, decorative non-QR pattern), invalid-data family continued (U0518-U059F) (v2.4.0)
 
 ## Next
 

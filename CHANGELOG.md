@@ -6,6 +6,148 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-14
+
+### Added
+
+- Hall of fame printable poster: a «طباعة ملصق قاعة المشاهير»
+  button beside the hall share button prints (or saves as PDF) a
+  one-sheet poster of the local hall board — rank and hall score,
+  level and earned badges, archived weekly champions/most titles
+  and season leader, daily-round correct days/streak and best
+  study streak — with the site URL as plain text. Even a fresh
+  board prints with the starting rank. Explicitly local-only, no
+  global ranking; the square pattern stays decorative and
+  explicitly not a QR code.
+- Dataset expanded from 2034 to 2114 codes (+80, original
+  Arabic, titles verified against generic-code references):
+  the lost-communication smart-sensor/actuator family continued
+  U0650-U069F (exhaust pressure valves, EGR sensors/temperature,
+  diesel intake airflow, boost/bypass position and turbo speed,
+  HVAC cabin actuators, fuel rail bank 2/reductant/oil
+  temperature+level, charge-air cooler, low-pressure fuel,
+  coolant pumps/heater/fans 3-4, ion sense, fuel level,
+  transmission fluid pressure, disconnect clutch, barometric,
+  extra throttle/pedal, catalyst/exhaust temperature and
+  pressure, humidity, hybrid battery coolant pumps, particulate
+  pressure C/D), with power/ground and local digital-signal
+  (SENT/LIN/CAN) first checks, overheating caution on coolant
+  pumps, manual oil-level check for U0668, and HV cautions on
+  hybrid entries. Audit warning-free; validation/audit floor
+  raised to 2100+; web/PWA cache bumped.
+- Arabic guide `docs/guides/hall-poster-smart-sensors.md`
+  (33 guides total).
+
+## [2.5.0] - 2026-12-14
+
+### Added
+
+- Hall of fame page («قاعة المشاهير 🌟») in the garage tab: one
+  local board combining study badges/level/XP, archived weekly
+  champions and the season leader, daily-round correct days and
+  current streak, and best study streak, with a combined hall
+  score/rank and share text. Explicitly local-only, no global
+  ranking.
+- Dataset expanded from 1954 to 2034 codes (+80, original
+  Arabic, titles verified against generic-code references),
+  breaking 2000 codes: the lost-communication smart-sensor/
+  actuator family U0600-U064F (oil/fuel/particulate pressure,
+  throttle/pedal, MAP/MAF, boost, intake temperature, coolant
+  bypass/pumps/fans, reductant, exhaust temperature, A/C
+  refrigerant sensors/valves, hybrid/EV coolant and battery
+  current sensors, EVAP, wastegate, EGR/intake-runner position),
+  with power/ground and local digital-signal (SENT/LIN/CAN)
+  first checks, an urgent actual-oil-pressure check for U0600,
+  and HV cautions on hybrid entries. Audit warning-free;
+  validation/audit floor raised to 2020+; web/PWA cache bumped.
+- Arabic guide `docs/guides/hall-of-fame-smart-sensors.md`
+  (32 guides total).
+
+## [2.4.0] - 2026-12-14
+
+### Added
+
+- Champion poster variant: a «طباعة ملصق بطل الموسم» button
+  under the champion history prints (or saves as PDF) a
+  one-sheet poster honouring the local season leader — name,
+  weekly titles, appearances and points (10 per title + 1 per
+  appearance), plus the runner-up — with the site URL as plain
+  text, and a matching share text. Explicitly local-only, no
+  global ranking; the square pattern stays decorative and
+  explicitly not a QR code; an empty season explains itself
+  instead of printing nothing.
+- Dataset expanded from 1880 to 1954 codes (+74, original
+  Arabic, titles verified against generic-code references):
+  the invalid-data-received family continued U0518-U059F
+  (door switches C-G, door window motors A-G, heated steering
+  wheel, rear gate, rain sensing, side obstacle detection,
+  entrapment, image processing, headlamps, parking assist,
+  running boards, entertainment, seats, interior lighting,
+  impact classification, remote start, front display/controls
+  interfaces, special-purpose modules, seat switches, audio
+  amplifier B, speech recognition, rear camera, hybrid/
+  converter modules, NOX sensors; ISO/SAE reserved codes
+  skipped), with the same implausible-vs-lost-communication
+  checks. Audit warning-free; validation/audit floor raised
+  to 1950+; web/PWA cache bumped.
+- Arabic guide `docs/guides/champion-poster-invalid-data.md`
+  (31 guides total).
+
+## [2.3.0] - 2026-12-14
+
+### Added
+
+- Season standings printable poster: a «طباعة ملصق ترتيب
+  الموسم» button under the champion history prints (or saves
+  as PDF) a one-sheet poster of the local season table —
+  ranked points (10 per title + 1 per appearance), titles and
+  appearances, plus your personal daily-round correct days and
+  streak — with the site URL as plain text. Explicitly
+  local-only, no global ranking; the square pattern stays
+  decorative and explicitly not a QR code; an empty season
+  explains itself instead of printing nothing.
+- Dataset expanded from 1810 to 1880 codes (+70, original
+  Arabic, titles verified against generic-code references):
+  the invalid-data-received family continued U0455-U0517
+  (restraints occupant classification, coolant temperature,
+  information centers, head-up display, parking assist,
+  audible alert, compass, navigation, rear HVAC, fuel cell,
+  starter/generator, restraints sensors A-N, seatbelt
+  pretensioners, lighting, radio/audio/disc, telephone,
+  telematics, door modules A-G, folding/movable roof, seat
+  modules A-D, yaw rate, mirrors, remote actuation, door
+  switches A/B; ISO/SAE reserved codes skipped), with the
+  same implausible-vs-lost-communication checks. Audit
+  warning-free; validation/audit floor raised to 1880+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/season-poster-invalid-data.md`
+  (30 guides total).
+
+## [2.2.0] - 2026-12-14
+
+### Added
+
+- Season standings share text: a «مشاركة ترتيب الموسم» button
+  under the champion history shares/copies the local season
+  table (ranked points, titles and appearances, plus your
+  personal daily-round correct days and streak) via the Web
+  Share API with clipboard fallback. Explicitly local-only, no
+  global ranking; an empty season explains itself instead of
+  sharing nothing.
+- Dataset expanded from 1743 to 1810 codes (+67, original
+  Arabic, titles verified against generic-code references):
+  the invalid-data-received family U0400-U0454 (ECM/PCM, TCM,
+  gear shift, throttle, ABS, vehicle dynamics, brakes,
+  steering, body, instrument panel, immobilizer, steering
+  angle, tire pressure, gateways A-E, restraints, and more),
+  with causes/checks distinguishing implausible data from lost
+  communication (check companion codes, voltage, source live
+  data and software/calibration match before replacing any
+  module). Audit warning-free; validation/audit floor raised
+  to 1810+; web/PWA cache bumped.
+- Arabic guide `docs/guides/season-share-invalid-data.md`
+  (29 guides total).
+
 ## [2.1.0] - 2026-12-14
 
 ### Added
