@@ -492,7 +492,16 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <button class="btn" id="wallPosterBtn" type="button">طباعة ملصق الإنجازات 🖨️</button>
 <button class="btn ghost" id="wallExportBtn" type="button">تصدير تقدم الجدار JSON ⬇️</button>
 <button class="btn ghost" id="wallImportBtn" type="button">استيراد تقدم الجدار JSON ⬆️</button>
-<input id="wallImportFile" type="file" accept="application/json,.json" hidden></p>
+<input id="wallImportFile" type="file" accept="application/json,.json" hidden>
+<button class="btn ghost" id="wallCompareShareBtn" type="button" hidden>مشاركة مقارنة الجدارين ⚖️</button>
+<button class="btn" id="wallComparePosterBtn" type="button" hidden>طباعة ملصق مقارنة الجدارين 🖨️</button>
+<button class="btn ghost" id="wallHistoryBtn" type="button">سجل مقارنات الجدارين 🗂️</button>
+<button class="btn ghost" id="wallHistoryShareBtn" type="button">مشاركة سجل المقارنات 🗂️</button>
+<button class="btn ghost" id="wallHistoryClearBtn" type="button">مسح سجل المقارنات 🗑️</button>
+<button class="btn" id="wallHistoryPosterBtn" type="button">طباعة ملصق سجل المقارنات 🖨️</button>
+<button class="btn ghost" id="wallHistoryStreakBtn" type="button">أطول سلسلة تقدم 🔥</button>
+<button class="btn ghost" id="wallHistoryStreakShareBtn" type="button">مشاركة سلسلة التقدم 🔥</button>
+<button class="btn" id="wallHistoryStreakPosterBtn" type="button">طباعة ملصق سلسلة التقدم 🖨️</button></p>
 <p id="wallMsg" aria-live="polite" style="white-space:pre-line"></p>
 <h3>تحدي الأسبوع</h3>
 <div id="weeklyOut"></div>
@@ -1291,6 +1300,216 @@ function wallCompareText(mine, snap) {
     (c.both.length ? "\nمشتركة بينكما: " + c.both.join("، ") : "") +
     "\nمقارنة محلية للعرض فقط؛ تقدمك المحلي لم يتغير، لا ترتيب عالمي.";
 }
+// --- v3.2: wall comparison share text + printable poster ---
+function wallCompareShareText(mine, snap, count) {
+  const c = wallCompare(mine, snap);
+  if (!c) return "";
+  const verdict = c.leader === "tie" ? "تعادل بين الجدارين 🤝"
+    : c.leader === "mine" ? "جداري متقدم 🏆" : "جدار زميلي متقدم 🏆";
+  return "⚖️ قارنت جدار إنجازاتي بجدار زميل في OBD Arabic (" +
+    count + " كودا بالعربية):\n" +
+    "أنا: " + c.mineEarned + " من " + c.mineTotal + " بلاطة (" +
+    c.minePercent + "٪) | نقاط القاعة " + c.mineScore + "\n" +
+    "زميلي: " + c.snapEarned + " من " + c.snapTotal + " بلاطة (" +
+    c.snapPercent + "٪) | نقاط القاعة " + c.snapScore + "\n" +
+    verdict + " (فرق النسبة " + (c.percentDiff > 0 ? "+" : "") +
+    c.percentDiff + "٪، فرق النقاط " + (c.scoreDiff > 0 ? "+" : "") +
+    c.scoreDiff + ")" +
+    (c.onlyMine.length ? "\nعندي وحدي: " + c.onlyMine.join("، ") : "") +
+    (c.onlySnap.length ? "\nعنده وحده: " + c.onlySnap.join("، ") : "") +
+    "\nhttps://anasa707.github.io/obd-arabic/ — مقارنة محلية، لا ترتيب عالمي.";
+}
+function posterWallCompareData(count, mine, snap) {
+  // One-sheet printable poster of a wall-vs-wall comparison.
+  // Local-only, no global ranking; decorative non-QR pattern.
+  const c = wallCompare(mine, snap);
+  if (!c) return null;
+  const base = posterData(count);
+  const verdict = c.leader === "tie" ? "تعادل بين الجدارين 🤝"
+    : c.leader === "mine" ? "جدارك متقدم 🏆" : "الجدار المستورد متقدم 🏆";
+  const features = ["⚖️ أنت: " + c.mineEarned + " من " + c.mineTotal +
+      " بلاطة (" + c.minePercent + "٪) | نقاط القاعة " + c.mineScore,
+    "المستورد: " + c.snapEarned + " من " + c.snapTotal + " بلاطة (" +
+      c.snapPercent + "٪) | نقاط القاعة " + c.snapScore,
+    verdict + " (فرق النسبة " + (c.percentDiff > 0 ? "+" : "") +
+      c.percentDiff + "٪، فرق النقاط " + (c.scoreDiff > 0 ? "+" : "") +
+      c.scoreDiff + ")"];
+  if (c.onlyMine.length)
+    features.push("عندك وحدك: " + c.onlyMine.join("، "));
+  if (c.onlySnap.length)
+    features.push("عنده وحده: " + c.onlySnap.join("، "));
+  if (c.both.length)
+    features.push("مشتركة بينكما: " + c.both.join("، "));
+  features.push("مقارنة محلية للعرض فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "wall-compare", compare: c,
+    tagline: "⚖️ مقارنة الجدارين — " + c.minePercent + "٪ مقابل " +
+      c.snapPercent + "٪",
+    features,
+    pattern: posterPattern("poster-wall-compare-" + c.minePercent + "-" +
+      c.snapPercent + "-" + c.scoreDiff, 12)};
+}
+
+// --- v3.3: wall comparison history (local, capped) ---
+function wallCompareHistoryAdd(history, mine, snap, dateStr) {
+  // Returns a NEW history array (newest first, max 20) with this
+  // comparison prepended. Pure/read-only: inputs are not mutated,
+  // malformed prior entries are dropped, no global ranking.
+  const c = wallCompare(mine, snap);
+  const prior = (Array.isArray(history) ? history : []).filter(e =>
+    e && typeof e === "object" && Number.isFinite(e.minePercent) &&
+    Number.isFinite(e.snapPercent) && Number.isFinite(e.mineScore) &&
+    Number.isFinite(e.snapScore));
+  if (!c) return prior.slice(0, 20);
+  const entry = {date: typeof dateStr === "string" ? dateStr.slice(0, 10) : "",
+    exported: snap.exported || "",
+    mineEarned: c.mineEarned, mineTotal: c.mineTotal,
+    minePercent: c.minePercent, mineScore: c.mineScore,
+    snapEarned: c.snapEarned, snapTotal: c.snapTotal,
+    snapPercent: c.snapPercent, snapScore: c.snapScore,
+    percentDiff: c.percentDiff, scoreDiff: c.scoreDiff, leader: c.leader};
+  return [entry, ...prior].slice(0, 20);
+}
+function wallCompareHistoryText(history) {
+  const list = (Array.isArray(history) ? history : []).filter(e =>
+    e && Number.isFinite(e.minePercent) && Number.isFinite(e.snapPercent));
+  if (!list.length)
+    return "🗂️ سجل مقارنات الجدارين فارغ بعد: استورد ملف جدار زميل " +
+      "وستُحفظ المقارنة هنا محليا (آخر 20 مقارنة).";
+  const wins = list.filter(e => e.leader === "mine").length;
+  const losses = list.filter(e => e.leader === "snap").length;
+  const ties = list.length - wins - losses;
+  const lines = list.map((e, i) => {
+    const verdict = e.leader === "mine" ? "جدارك متقدم 🏆"
+      : e.leader === "snap" ? "المستورد متقدم 🏆" : "تعادل 🤝";
+    return (i + 1) + ". " + (e.date || "—") + ": أنت " + e.minePercent +
+      "٪ (" + e.mineScore + ") مقابل " + e.snapPercent + "٪ (" +
+      e.snapScore + ") — " + verdict;
+  });
+  const streak = wallHistoryBestStreak(list);
+  return "🗂️ سجل مقارنات الجدارين المحلي (" + list.length +
+    " مقارنة: تقدمت " + wins + "، تأخرت " + losses + "، تعادل " +
+    ties + "):\n" + lines.join("\n") +
+    "\n🔥 أطول سلسلة تقدم: " + streak.best + " مقارنة متتالية" +
+    (streak.current ? " (الحالية " + streak.current + ")" : "") +
+    "\nسجل محلي على هذا الجهاز فقط، لا ترتيب عالمي.";
+}
+// --- v3.4: wall comparison history share + clear (local) ---
+function wallHistoryShareText(history, count) {
+  // Shareable summary of the local comparison history. Pure;
+  // empty history returns "" so the handler can explain instead.
+  const list = (Array.isArray(history) ? history : []).filter(e =>
+    e && Number.isFinite(e.minePercent) && Number.isFinite(e.snapPercent));
+  if (!list.length) return "";
+  return wallCompareHistoryText(list) + "\n" + count +
+    " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+// --- v3.5: wall comparison history printable poster (local) ---
+function posterWallHistoryData(count, history) {
+  // One-sheet printable poster of the local comparison history.
+  // Local-only, no global ranking; decorative non-QR pattern.
+  // Empty/invalid history returns null so handler can explain.
+  const list = (Array.isArray(history) ? history : []).filter(e =>
+    e && Number.isFinite(e.minePercent) && Number.isFinite(e.snapPercent));
+  if (!list.length) return null;
+  const wins = list.filter(e => e.leader === "mine").length;
+  const losses = list.filter(e => e.leader === "snap").length;
+  const ties = list.length - wins - losses;
+  const base = posterData(count);
+  const streak = wallHistoryBestStreak(list);
+  const features = ["🗂️ " + list.length + " مقارنة محفوظة: تقدمت " + wins +
+      "، تأخرت " + losses + "، تعادل " + ties,
+    "🔥 أطول سلسلة تقدم: " + streak.best + " مقارنة متتالية" +
+      (streak.current ? " (الحالية " + streak.current + ")" : "")];
+  list.slice(0, 8).forEach(e => {
+    const verdict = e.leader === "mine" ? "أنت متقدم 🏆"
+      : e.leader === "snap" ? "المستورد متقدم 🏆" : "تعادل 🤝";
+    features.push((e.date || "—") + ": أنت " + e.minePercent + "٪ (" +
+      e.mineScore + ") مقابل " + e.snapPercent + "٪ (" + e.snapScore +
+      ") — " + verdict);
+  });
+  if (list.length > 8)
+    features.push("و" + (list.length - 8) + " مقارنات أقدم في السجل");
+  features.push("سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "wall-history", history: list,
+    tagline: "🗂️ سجل مقارنات الجدارين — تقدمت " + wins + " من " +
+      list.length,
+    features,
+    pattern: posterPattern("poster-wall-history-" + list.length + "-" +
+      wins + "-" + losses + "-" + ties, 12)};
+}
+// --- v3.6: wall comparison history best streak (local) ---
+function wallHistoryBestStreak(history) {
+  // Longest run of consecutive "mine" verdicts in the local
+  // comparison history (stored newest first, so chronological
+  // order is the reverse), plus the current run from the newest
+  // entry backwards. Pure; empty/invalid history returns null.
+  // Local-only, no global ranking.
+  const list = (Array.isArray(history) ? history : []).filter(e =>
+    e && Number.isFinite(e.minePercent) && Number.isFinite(e.snapPercent));
+  if (!list.length) return null;
+  let best = 0, run = 0;
+  [...list].reverse().forEach(e => {
+    run = e.leader === "mine" ? run + 1 : 0;
+    if (run > best) best = run;
+  });
+  let current = 0;
+  for (const e of list) {
+    if (e.leader !== "mine") break;
+    current++;
+  }
+  const wins = list.filter(e => e.leader === "mine").length;
+  return {best, current, wins, total: list.length};
+}
+function wallHistoryStreakText(history) {
+  const s = wallHistoryBestStreak(history);
+  if (!s)
+    return "🔥 لا سلسلة بعد: استورد ملف جدار زميل وستُحفظ " +
+      "المقارنة في سجلك المحلي وتبدأ سلسلتك.";
+  return "🔥 أطول سلسلة تقدم في سجل مقارنات الجدارين: " + s.best +
+    " مقارنة متتالية تقدمت فيها" +
+    (s.current ? "، وسلسلتك الحالية " + s.current : "، ولا سلسلة حالية") +
+    " (تقدمت " + s.wins + " من " + s.total + ").\n" +
+    "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي.";
+}
+// --- v3.7: wall streak share text + printable poster (local) ---
+function wallHistoryStreakShareText(history, count) {
+  // Shareable streak summary. Pure; empty history returns ""
+  // so the handler can explain how to start instead.
+  const s = wallHistoryBestStreak(history);
+  if (!s) return "";
+  return wallHistoryStreakText(history) + "\n" + count +
+    " كودا مشروحا بالعربية، يعمل دون إنترنت: " +
+    "https://anasa707.github.io/obd-arabic/";
+}
+function posterWallStreakData(count, history) {
+  // One-sheet printable poster of the local streak. Local-only,
+  // no global ranking; decorative non-QR pattern. Empty or
+  // invalid history returns null so handler can explain.
+  const s = wallHistoryBestStreak(history);
+  if (!s) return null;
+  const base = posterData(count);
+  const features = ["🔥 أطول سلسلة تقدم: " + s.best +
+      " مقارنة متتالية تقدمت فيها",
+    s.current ? "🔥 سلسلتك الحالية: " + s.current +
+      " مقارنة متتالية" : "لا سلسلة حالية — المقارنة القادمة فرصتك",
+    "🗂️ تقدمت " + s.wins + " من " + s.total + " مقارنة محفوظة",
+    "سجل محلي على هذا الجهاز فقط، لا ترتيب عالمي",
+    count + " كودا مشروحا بالعربية، يعمل دون إنترنت"];
+  return {...base, variant: "wall-streak", streak: s,
+    tagline: "🔥 أطول سلسلة تقدم: " + s.best + " متتالية",
+    features,
+    pattern: posterPattern("poster-wall-streak-" + s.best + "-" +
+      s.current + "-" + s.wins + "-" + s.total, 12)};
+}
+function wallHistoryClear(history) {
+  // Returns the cleared history (always a new empty array).
+  // Pure: the input array is never mutated; only the history
+  // key is cleared by the handler, progress itself is untouched.
+  return Array.isArray(history) ? [] : [];
+}
 function weeklyChallenge(dateStr) {
   const d = new Date(String(dateStr) + "T00:00:00Z");
   const monday = new Date(d);
@@ -1495,7 +1714,7 @@ const PROGRESS_KEYS = ["obd-favs","obd-history","obd-report","obd-quiz",
   "obd-streak","obd-flash","obd-lessons","obd-lesson-quiz","obd-sessions",
   "obd-garage-board","obd-theme","obd-srs","obd-snapshot","obd-guess",
   "obd-duel","obd-daily-guess","obd-daily-history","obd-tournament",
-  "obd-champions"];
+  "obd-champions","obd-wall-compare-history"];
 function exportProgress(data, dateStr) {
   const out = {};
   for (const k of PROGRESS_KEYS)
@@ -1514,7 +1733,8 @@ function validateProgress(obj) {
   const data = {};
   if (!errors.length) {
     const arrayKeys = ["obd-favs","obd-history","obd-report","obd-lessons",
-      "obd-sessions","obd-garage-board","obd-daily-history","obd-champions"];
+      "obd-sessions","obd-garage-board","obd-daily-history","obd-champions",
+      "obd-wall-compare-history"];
     for (const k of PROGRESS_KEYS) {
       if (obj.data[k] === undefined) continue;
       if (arrayKeys.includes(k) && !Array.isArray(obj.data[k])) {
@@ -3328,13 +3548,110 @@ $("wallImportFile").onchange = (ev) => {
       champions: store.get("obd-champions", []),
       daily: dailyStreak(store.get("obd-daily-history", []), today),
       year: today.slice(0, 4)});
+    lastWallCompare = {mine, snap};
+    const wallHistory = wallCompareHistoryAdd(
+      store.get("obd-wall-compare-history", []), mine, snap, today);
+    store.set("obd-wall-compare-history", wallHistory);
+    $("wallCompareShareBtn").hidden = false;
+    $("wallComparePosterBtn").hidden = false;
     $("wallMsg").textContent = wallImportSummary(snap) + "\n" +
-      wallCompareText(mine, snap);
+      wallCompareText(mine, snap) +
+      "\n🗂️ حُفظت المقارنة في سجلك المحلي (" + wallHistory.length +
+      " من 20).";
   };
   reader.onerror = () => {
     $("wallMsg").textContent = "تعذرت قراءة الملف؛ حاول مجددا.";
   };
   reader.readAsText(file);
+};
+let lastWallCompare = null;
+$("wallCompareShareBtn").onclick = () => {
+  if (!lastWallCompare) {
+    $("wallMsg").textContent = "استورد ملف جدار زميل أولا لتظهر المقارنة.";
+    return;
+  }
+  const text = wallCompareShareText(lastWallCompare.mine,
+    lastWallCompare.snap, DATA.length);
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent = "نُسخ نص مقارنة الجدارين ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallComparePosterBtn").onclick = () => {
+  if (!lastWallCompare) {
+    $("wallMsg").textContent = "استورد ملف جدار زميل أولا لتظهر المقارنة.";
+    return;
+  }
+  printPoster(posterWallCompareData(DATA.length,
+    lastWallCompare.mine, lastWallCompare.snap));
+};
+$("wallHistoryBtn").onclick = () => {
+  $("wallMsg").textContent = wallCompareHistoryText(
+    store.get("obd-wall-compare-history", []));
+};
+$("wallHistoryShareBtn").onclick = () => {
+  const text = wallHistoryShareText(
+    store.get("obd-wall-compare-history", []), DATA.length);
+  if (!text) {
+    $("wallMsg").textContent = wallCompareHistoryText([]);
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent = "نُسخ نص سجل المقارنات ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallHistoryClearBtn").onclick = () => {
+  const history = store.get("obd-wall-compare-history", []);
+  if (!Array.isArray(history) || !history.length) {
+    $("wallMsg").textContent = wallCompareHistoryText([]);
+    return;
+  }
+  if (!confirm("مسح سجل مقارنات الجدارين المحلي (" + history.length +
+      " مقارنة)؟ تقدمك نفسه لن يتأثر.")) return;
+  store.set("obd-wall-compare-history", wallHistoryClear(history));
+  $("wallMsg").textContent =
+    "مُسح سجل مقارنات الجدارين ✓ تقدمك المحلي كما هو.";
+};
+$("wallHistoryPosterBtn").onclick = () => {
+  const poster = posterWallHistoryData(DATA.length,
+    store.get("obd-wall-compare-history", []));
+  if (!poster) {
+    $("wallMsg").textContent = wallCompareHistoryText([]);
+    return;
+  }
+  printPoster(poster);
+};
+$("wallHistoryStreakBtn").onclick = () => {
+  $("wallMsg").textContent = wallHistoryStreakText(
+    store.get("obd-wall-compare-history", []));
+};
+$("wallHistoryStreakShareBtn").onclick = () => {
+  const text = wallHistoryStreakShareText(
+    store.get("obd-wall-compare-history", []), DATA.length);
+  if (!text) {
+    $("wallMsg").textContent = wallHistoryStreakText([]);
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("wallMsg").textContent = "نُسخ نص سلسلة التقدم ✓ الصقه لزملائك.";
+    }).catch(() => { $("wallMsg").textContent = text; });
+  else $("wallMsg").textContent = text;
+};
+$("wallHistoryStreakPosterBtn").onclick = () => {
+  const poster = posterWallStreakData(DATA.length,
+    store.get("obd-wall-compare-history", []));
+  if (!poster) {
+    $("wallMsg").textContent = wallHistoryStreakText([]);
+    return;
+  }
+  printPoster(poster);
 };
 $("hallPosterBtn").onclick = () => {
   const today = new Date().toISOString().slice(0, 10);
@@ -4171,7 +4488,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v3.1.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v3.7.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
