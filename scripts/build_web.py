@@ -283,6 +283,10 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <button class="btn" id="tourStart" type="button">ابدأ بطولة الأسبوع</button></div>
 <div id="tourBox"></div>
 <div id="champBox"></div>
+<p><button class="btn ghost" id="seasonShareBtn" type="button">مشاركة ترتيب الموسم 🏆</button>
+<button class="btn ghost" id="seasonPosterBtn" type="button">طباعة ملصق ترتيب الموسم 🖨️</button>
+<button class="btn ghost" id="championPosterBtn" type="button">طباعة ملصق بطل الموسم 👑</button></p>
+<p id="seasonMsg" aria-live="polite"></p>
 <h3>بطاقات مذاكرة</h3>
 <div class="flash" id="flashCard"><div class="flash-inner">
 <div class="flash-face" id="flashFront">اضغط «بطاقة جديدة» ثم اضغط البطاقة لقلبها</div>
@@ -475,6 +479,12 @@ table.cmp-t td,table.cmp-t th{border:1px solid var(--border);padding:.45rem .6re
 <h2>كراجي 🏆 — نقاط وشارات الدراسة</h2>
 <p>نقاط خبرة وشارات من مذاكرتك: دروس منجزة، إجابات صحيحة، بطاقات عرفتها، سلسلة تحدي اليوم، وجلسات تشخيص محفوظة. كل شيء محلي على جهازك فقط؛ لا حساب ولا خادم.</p>
 <div id="garageOut"></div>
+<h3>قاعة المشاهير 🌟</h3>
+<p>لوحة واحدة تجمع إنجازاتك المحلية: الشارات والمستوى، أبطال الأسابيع وترتيب الموسم، وسلاسل جولة اليوم وتحدي الدراسة. محلية على هذا الجهاز فقط، ليست ترتيبا عالميا.</p>
+<div id="hallOut"></div>
+<p><button class="btn ghost" id="hallShareBtn" type="button">مشاركة قاعة المشاهير 🌟</button>
+<button class="btn" id="hallPosterBtn" type="button">طباعة ملصق قاعة المشاهير 🖨️</button></p>
+<p id="hallMsg" aria-live="polite"></p>
 <h3>تحدي الأسبوع</h3>
 <div id="weeklyOut"></div>
 <h3>لوحة الشرف المحلية</h3>
@@ -1044,6 +1054,78 @@ function garageStats(state) {
   return {xp, level, title: titles[Math.min(level - 1, titles.length - 1)],
     nextLevelXp: level * level * 100, badges,
     earnedCount: badges.filter(b => b.earned).length};
+}
+// --- v2.5: hall of fame combining badges/champions/streaks ---
+function hallOfFame(input) {
+  input = input || {};
+  const garage = garageStats(input.garage || {});
+  const champions = championStats(input.champions || []);
+  const season = seasonStandings(input.champions || [],
+    input.year || new Date().toISOString().slice(0, 4));
+  const daily = input.daily || {streak: 0, played: 0, correctDays: 0};
+  const studyBest = (input.garage && input.garage.streakBest) || 0;
+  const score = garage.xp + garage.earnedCount * 50 +
+    champions.weeks * 30 + (season.leader ? season.leader.points : 0) +
+    daily.correctDays * 15 + daily.streak * 10 + studyBest * 10;
+  const rank = score >= 3000 ? "أسطورة قاعة المشاهير" :
+    score >= 1500 ? "نجم الكراج" : score >= 700 ? "بطل صاعد" :
+    score >= 200 ? "وجه معروف في الورشة" : "بداية الطريق";
+  return {xp: garage.xp, level: garage.level, title: garage.title,
+    badgesEarned: garage.earnedCount, badgesTotal: garage.badges.length,
+    earnedBadges: garage.badges.filter(b => b.earned)
+      .map(b => b.icon + " " + b.label),
+    championWeeks: champions.weeks,
+    mostTitles: champions.mostTitles, latestChampion: champions.latest,
+    seasonLeader: season.leader, seasonWeeks: season.weeks,
+    dailyStreak: daily.streak || 0, dailyCorrect: daily.correctDays || 0,
+    dailyPlayed: daily.played || 0, studyStreakBest: studyBest,
+    score, rank};
+}
+function hallShareText(hall, count) {
+  if (!hall) return "";
+  return "🌟 قاعة مشاهيري في OBD Arabic\n" +
+    "اللقب: " + hall.rank + " | المستوى " + hall.level + " (" +
+    hall.title + ") | نقاط القاعة " + hall.score + "\n" +
+    "الشارات: " + hall.badgesEarned + " من " + hall.badgesTotal +
+    (hall.earnedBadges.length ? " — " + hall.earnedBadges.join("، ") : "") +
+    "\nأبطال الأسابيع المسجلون: " + hall.championWeeks +
+    (hall.mostTitles ? " | الأكثر تتويجا: " + hall.mostTitles.name +
+      " (" + hall.mostTitles.count + " لقبا)" : "") +
+    (hall.seasonLeader ? "\nمتصدر الموسم: " + hall.seasonLeader.name +
+      " (" + hall.seasonLeader.points + " نقطة)" : "") +
+    "\nجولة اليوم: " + hall.dailyCorrect + " يوما صحيحا، سلسلة حالية " +
+    hall.dailyStreak + " | أفضل سلسلة دراسة " + hall.studyStreakBest +
+    " يوم\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" +
+    SITE_URL;
+}
+
+// --- v2.6: hall of fame printable poster ---
+function posterHallData(count, hall) {
+  // One-sheet printable hall-of-fame poster from the local hall board.
+  // Always returns a poster (even a fresh board shows the starting
+  // rank). Local-only, no global ranking; decorative non-QR pattern.
+  if (!hall) return null;
+  const base = posterData(count);
+  const features = ["🌟 " + hall.rank + " — نقاط القاعة " + hall.score,
+    "المستوى " + hall.level + " (" + hall.title + ") | الشارات " +
+      hall.badgesEarned + " من " + hall.badgesTotal];
+  if (hall.earnedBadges.length)
+    features.push("الشارات المكتسبة: " + hall.earnedBadges.join("، "));
+  features.push("أبطال الأسابيع المسجلون: " + hall.championWeeks +
+    (hall.mostTitles ? " | الأكثر تتويجا: " + hall.mostTitles.name +
+      " (" + hall.mostTitles.count + " لقبا)" : ""));
+  if (hall.seasonLeader)
+    features.push("متصدر الموسم: " + hall.seasonLeader.name +
+      " (" + hall.seasonLeader.points + " نقطة)");
+  features.push("جولة اليوم: " + hall.dailyCorrect + " يوما صحيحا، " +
+    "سلسلة حالية " + hall.dailyStreak +
+    " | أفضل سلسلة دراسة " + hall.studyStreakBest + " يوم");
+  features.push("قاعة محلية على هذا الجهاز فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "hall", hall,
+    tagline: "🌟 قاعة المشاهير — " + hall.rank + " (" + hall.score + " نقطة)",
+    features,
+    pattern: posterPattern("poster-hall-" + hall.rank + "-" + hall.score, 12)};
 }
 function weeklyChallenge(dateStr) {
   const d = new Date(String(dateStr) + "T00:00:00Z");
@@ -2095,6 +2177,84 @@ function posterYearShareText(count, dateStr) {
     "\n" + count + " كودا مشروحا بالعربية، يعمل دون إنترنت:\n" + SITE_URL;
 }
 
+// --- v2.2: season standings share text ---
+function seasonShareText(history, year, daily) {
+  // Spoiler-free local season table as shareable text: ranked players
+  // with points/titles/appearances. Local-only, no global ranking.
+  const season = seasonStandings(history, year);
+  if (!season.weeks) return "";
+  let text = "🏆 ترتيب موسم " + season.year + " في OBD Arabic (" +
+    season.weeks + " أسبوعا، 10 نقاط للقب ونقطة للمشاركة):\n" +
+    season.ranked.map((r, i) => (i + 1) + ". " + r.name + " — " +
+      r.points + " نقطة (" + r.titles + " لقبا، " + r.appearances +
+      " مشاركة)").join("\n");
+  if (daily && daily.correctDays)
+    text += "\nأيامي الصحيحة في جولة اليوم: " + daily.correctDays +
+      " (سلسلة حالية " + daily.streak + ")";
+  return text + "\nترتيب محلي على جهازي فقط، لا ترتيب عالمي. " +
+    "العب بطولة الأسبوع وتحدَّ أصدقاءك:\n" + SITE_URL;
+}
+
+// --- v2.3: season standings printable poster ---
+function posterSeasonData(count, history, year, daily) {
+  // Printable one-sheet season poster from the local champion history.
+  // Returns null for an empty season. Local-only, no global ranking;
+  // the square pattern stays decorative and explicitly not a QR code.
+  const season = seasonStandings(history, year);
+  if (!season.weeks) return null;
+  const base = posterData(count);
+  const features = season.ranked.map((r, i) => (i + 1) + ". " + r.name +
+    " — " + r.points + " نقطة (" + r.titles + " لقبا، " +
+    r.appearances + " مشاركة)");
+  if (daily && daily.correctDays)
+    features.push("أيامي الصحيحة في جولة اليوم: " + daily.correctDays +
+      " (سلسلة حالية " + daily.streak + ")");
+  features.push("ترتيب محلي على هذا الجهاز فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "season", year: season.year,
+    weeks: season.weeks, ranked: season.ranked,
+    tagline: "ترتيب موسم " + season.year + " — " + season.weeks +
+      " أسبوعا من بطولة الأسبوع",
+    features,
+    pattern: posterPattern("poster-season-" + season.year + "-" +
+      season.weeks, 12)};
+}
+
+
+// --- v2.4: champion poster variant ---
+function posterChampionData(count, history, year) {
+  // One-sheet poster honouring the season champion (season points
+  // leader this year). Returns null when no weekly
+  // tournament has finished this year. Local-only, no global ranking;
+  // the square pattern stays decorative and explicitly not a QR code.
+  const season = seasonStandings(history, year);
+  if (!season.weeks || !season.ranked.length) return null;
+  const champ = season.ranked[0];
+  const base = posterData(count);
+  const features = ["👑 بطل موسم " + season.year + ": " + champ.name,
+    champ.titles + " لقبا أسبوعيا في " + season.weeks + " أسبوعا، " +
+      champ.appearances + " مشاركة، " + champ.points + " نقطة"];
+  if (season.ranked[1])
+    features.push("الوصيف: " + season.ranked[1].name + " — " +
+      season.ranked[1].points + " نقطة");
+  features.push("ترتيب محلي على هذا الجهاز فقط، لا ترتيب عالمي");
+  features.push(count + " كودا مشروحا بالعربية، يعمل دون إنترنت");
+  return {...base, variant: "champion", year: season.year,
+    weeks: season.weeks, champion: champ,
+    tagline: "👑 بطل موسم " + season.year + ": " + champ.name,
+    features,
+    pattern: posterPattern("poster-champion-" + season.year + "-" +
+      champ.name, 12)};
+}
+function posterChampionShareText(count, history, year) {
+  const d = posterChampionData(count, history, year);
+  if (!d) return "";
+  return "👑 بطل موسم " + d.year + " في OBD Arabic: " + d.champion.name +
+    " — " + d.champion.titles + " لقبا، " + d.champion.points +
+    " نقطة في " + d.weeks + " أسبوعا.\nترتيب محلي على جهازي فقط، " +
+    "لا ترتيب عالمي. تحدَّ البطل في بطولة الأسبوع:\n" + SITE_URL;
+}
+
 // __PURE_END__
 
 if (typeof document !== "undefined") {
@@ -2859,6 +3019,30 @@ function renderGarage() {
     "<h3>الشارات (" + stats.earnedCount + " من " + stats.badges.length + ")</h3>" +
     stats.badges.map(b => '<span class="badge-card ' + (b.earned ? "earned" : "locked") +
       '">' + b.icon + " " + esc(b.label) + (b.earned ? " ✓" : "") + "</span>").join("");
+  const todayHall = new Date().toISOString().slice(0, 10);
+  const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), todayHall),
+    year: todayHall.slice(0, 4)});
+  $("hallOut").innerHTML = "<p><strong>" + esc(hall.rank) +
+    "</strong> — نقاط القاعة <strong>" + hall.score + "</strong> | المستوى " +
+    hall.level + " (" + esc(hall.title) + ") | الشارات " +
+    hall.badgesEarned + " من " + hall.badgesTotal + "</p><p>" +
+    (hall.earnedBadges.length ? esc(hall.earnedBadges.join("، ")) :
+      "لا شارات بعد — أكمل درسا أو تحديا لتبدأ.") + "</p><p>" +
+    "أبطال الأسابيع: " + hall.championWeeks +
+    (hall.mostTitles ? " | الأكثر تتويجا: <strong>" +
+      esc(hall.mostTitles.name) + "</strong> (" + hall.mostTitles.count +
+      " لقبا)" : "") +
+    (hall.seasonLeader ? " | متصدر الموسم: <strong>" +
+      esc(hall.seasonLeader.name) + "</strong> (" +
+      hall.seasonLeader.points + " نقطة)" : "") + "</p><p>" +
+    "جولة اليوم: " + hall.dailyCorrect + " يوما صحيحا من " +
+    hall.dailyPlayed + "، سلسلة حالية " + hall.dailyStreak +
+    " | أفضل سلسلة دراسة " + hall.studyStreakBest + " يوم</p>";
   const wk = weeklyChallenge(new Date().toISOString().slice(0, 10));
   $("weeklyOut").innerHTML = "<p>" + esc(wk.text) + "</p>" +
     '<button type="button" class="btn ghost" id="weeklyGo">افتح مستكشف السيارة</button>';
@@ -2885,6 +3069,34 @@ $("boardBtn").onclick = () => {
   store.set("obd-garage-board", board); renderBoard();
 };
 renderGarage();
+$("hallShareBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), today),
+    year: today.slice(0, 4)});
+  const text = hallShareText(hall, DATA.length);
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("hallMsg").textContent = "نُسخ نص قاعة المشاهير ✓ الصقه لأصدقائك.";
+    }).catch(() => { $("hallMsg").textContent = text; });
+  else $("hallMsg").textContent = text;
+};
+$("hallPosterBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const hall = hallOfFame({garage: {lessonsDone: lessonsDone.length,
+      quizRight: quiz.right, flashKnown: flashState.known,
+      streakBest: streakState.best, sessions: sessions.length,
+      favs: favs.length},
+    champions: store.get("obd-champions", []),
+    daily: dailyStreak(store.get("obd-daily-history", []), today),
+    year: today.slice(0, 4)});
+  printPoster(posterHallData(DATA.length, hall));
+};
 // Interactive glossary
 function renderGlossary() {
   const terms = searchGlossary($("glossQ").value);
@@ -3520,6 +3732,48 @@ function renderChampions() {
 }
 renderTournament();
 renderChampions();
+$("seasonShareBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const text = seasonShareText(store.get("obd-champions", []),
+    today.slice(0, 4),
+    dailyStreak(store.get("obd-daily-history", []), today));
+  if (!text) {
+    $("seasonMsg").textContent =
+      "لا ترتيب موسم بعد — أنهِ بطولة أسبوع أولا ثم شارك الترتيب.";
+    return;
+  }
+  if (navigator.share) { navigator.share({text}).catch(() => {}); return; }
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(text).then(() => {
+      $("seasonMsg").textContent = "نُسخ نص ترتيب الموسم ✓ الصقه لأصدقائك.";
+    }).catch(() => { $("seasonMsg").textContent = text; });
+  else $("seasonMsg").textContent = text;
+};
+
+$("seasonPosterBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const poster = posterSeasonData(DATA.length,
+    store.get("obd-champions", []), today.slice(0, 4),
+    dailyStreak(store.get("obd-daily-history", []), today));
+  if (!poster) {
+    $("seasonMsg").textContent =
+      "لا ترتيب موسم بعد — أنهِ بطولة أسبوع أولا ثم اطبع الملصق.";
+    return;
+  }
+  printPoster(poster);
+};
+
+$("championPosterBtn").onclick = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const poster = posterChampionData(DATA.length,
+    store.get("obd-champions", []), today.slice(0, 4));
+  if (!poster) {
+    $("seasonMsg").textContent =
+      "لا بطل موسم بعد — أنهِ بطولة أسبوع أولا ثم اطبع ملصق البطل.";
+    return;
+  }
+  printPoster(poster);
+};
 
 // Printable poster / share card (decorative pattern, explicitly not QR)
 $("posterBtn").onclick = () => {
@@ -3667,7 +3921,7 @@ def main() -> None:
     )
     (OUT.parent / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
     (OUT.parent / "sw.js").write_text(
-        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v2.1.0"), encoding="utf-8"
+        SERVICE_WORKER.replace("__CACHE__", f"obd-arabic-{len(records)}-v2.6.0"), encoding="utf-8"
     )
     print(f"wrote {OUT} with {len(records)} codes ({len(html)} bytes) + PWA manifest/sw/icon")
 
