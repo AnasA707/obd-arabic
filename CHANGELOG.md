@@ -6,6 +6,105 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-14
+
+### Added
+
+- Wall milestone countdown in the garage tab: a
+  «العد التنازلي للمعلم القادم» button counts the
+  consecutive comparison wins still needed from the
+  current run to reach the next unearned 3/5/10 streak
+  milestone (a broken run restarts the countdown), and
+  the countdown line also appears in the milestones
+  text, share text, and printable poster; all-earned
+  and empty-history states explain themselves,
+  local-only, progress untouched.
+- 80 codes P0D84-P0DD7 (3150 -> 3230; P0D95-P0D98
+  skipped, no documented generic definition): charger
+  input intermittent, charging output voltage too high
+  (critical), coupler status indicators A-C, charger A
+  cooling performance, charger input frequency, coupler
+  lock control, coupler temperature sensor A, coupler
+  lock position sensor, drive motor B inverter voltage
+  sensor A, pack/inverter voltage correlation A/B,
+  isolation fault (critical), cell balancing
+  performance and balancing circuits A-K, all with HV
+  caveats.
+- Arabic guide
+  `docs/guides/wall-milestone-countdown-hybrid-coupler.md`
+  (47 guides), linked from the web-features guide.
+
+## [3.9.0] - 2026-12-14
+
+### Added
+
+- Wall streak milestones share text + printable poster:
+  "مشاركة معالم السلسلة" shares the local 3/5/10 milestone
+  summary with the site URL, and "طباعة ملصق معالم
+  السلسلة" prints a one-sheet milestones poster (earned/
+  locked with remaining consecutive wins and best streak;
+  empty history explains how to start instead). Pure
+  `wallStreakMilestonesShareText`/
+  `posterWallStreakMilestonesData`; local-only, no global
+  ranking, decorative pattern explicitly not a QR code,
+  progress untouched.
+- Dataset expanded from 3070 to 3150 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0D34-P0D83 — hybrid/EV battery system
+  current, battery charger A input current/voltage sensors,
+  14 volt output voltage/current sensors, charger output
+  voltage/current sensors to the hybrid battery, charging
+  connector proximity detection, charger 14V/output power
+  performance and system discharge time too short/long
+  (critical), battery pack cooling fan 2 sense and fan
+  enable circuits, battery charger control module A
+  performance, electric A/C compressor motor voltage
+  sensor/voltage/current, control-module internal and
+  output-driver temperature sensors, compressor phase
+  U/V/W currents, and battery charger input circuit.
+  Hybrid entries carry explicit high-voltage orange-circuit
+  caveats; charging entries say try a known-good EVSE/cable
+  and never use a damaged plug or bypass charging
+  protection. Audit warning-free; validation/audit floor
+  raised to 3150+; web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-streak-milestones-share-poster-hybrid-charger.md`
+  (46 guides total).
+
+## [3.8.0] - 2026-12-14
+
+### Added
+
+- Wall streak milestones: "معالم سلسلة التقدم" shows
+  local milestone badges for best streaks of 3, 5 and 10
+  consecutive comparison wins, with how many consecutive
+  wins remain for locked milestones; earned milestones
+  also appear in the streak share text and printable
+  streak poster. Pure `wallStreakMilestones`/
+  `wallStreakMilestonesText`; local-only, no global
+  ranking, progress untouched.
+- Dataset expanded from 2990 to 3070 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0CE4-P0D33 — battery pack coolant
+  valve position sensor, electronics coolant pump A
+  control/enable and temperature sensor A, control pilot
+  circuit/charging switch A/ventilation switch, battery
+  coolant pump A stuck (critical), charging positive and
+  negative contactor A stuck/control circuits, charging
+  high-voltage interlock, coolant valve B, control module
+  date/time synchronization, battery charger A output/
+  temperature/precharge/input voltage and current, charge
+  indicators, drive motor A inverter voltage sensor A,
+  and DC/DC converter over-temperature (critical) and
+  current high. Hybrid entries carry explicit
+  high-voltage orange-circuit caveats; stuck-closed
+  contactor and interlock entries say never bypass them.
+  Audit warning-free; validation/audit floor raised to
+  3070+; web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-streak-milestones-hybrid-charging.md`
+  (45 guides total).
+
 ## [3.7.0] - 2026-12-14
 
 ### Added
