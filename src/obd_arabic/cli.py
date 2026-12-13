@@ -72,8 +72,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="مفتاح النظام مثل ignition أو اسمه بالعربية، والأنظمة المتاحة: "
         + ", ".join(known_systems()),
     )
+    listing.add_argument(
+        "--severity",
+        choices=sorted(SEVERITY_AR),
+        help="تصفية حسب الخطورة: low, medium, high, critical",
+    )
     listing.add_argument("--json", action="store_true", help="إخراج بصيغة JSON")
+
+    stats = sub.add_parser("stats", help="إحصاءات قاعدة البيانات")
+    stats.add_argument("--json", action="store_true", help="إخراج بصيغة JSON")
     return parser
+
+
+def dataset_stats() -> dict:
+    """Counts of codes by system and severity, plus the total."""
+    records = load_codes()
+    by_system: dict[str, int] = {}
+    by_severity: dict[str, int] = {}
+    for record in records:
+        by_system[record["system"]] = by_system.get(record["system"], 0) + 1
+        by_severity[record["severity"]] = by_severity.get(record["severity"], 0) + 1
+    return {
+        "total": len(records),
+        "by_system": dict(sorted(by_system.items())),
+        "by_severity": {
+            key: by_severity[key] for key in SEVERITY_AR if key in by_severity
+        },
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -126,7 +151,26 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         else:
             results = list(load_codes())
+        if parsed.severity:
+            results = [r for r in results if r["severity"] == parsed.severity]
+            if not results:
+                print("لا أكواد مطابقة للتصفية المطلوبة.", file=sys.stderr)
+                return 1
         _emit(results, parsed.json)
+        return 0
+
+    if parsed.command == "stats":
+        stats = dataset_stats()
+        if parsed.json:
+            print(json.dumps(stats, ensure_ascii=False, indent=2))
+            return 0
+        print(f"إجمالي الأكواد: {stats['total']}")
+        print("حسب النظام:")
+        for system, count in stats["by_system"].items():
+            print(f"  {SYSTEMS_AR.get(system, system)} ({system}): {count}")
+        print("حسب الخطورة:")
+        for severity, count in stats["by_severity"].items():
+            print(f"  {SEVERITY_AR.get(severity, severity)} ({severity}): {count}")
         return 0
 
     parser.print_help()
