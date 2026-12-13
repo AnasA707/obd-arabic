@@ -142,6 +142,13 @@ def test_creative_web_features() -> None:
         "wallHistoryStreakBtn", "أطول سلسلة تقدم",
         "wallHistoryStreakShareText", "posterWallStreakData",
         "wallHistoryStreakShareBtn", "wallHistoryStreakPosterBtn",
+        "wallStreakMilestones", "wallStreakMilestonesText",
+        "wallHistoryStreakMilestonesBtn", "معالم سلسلة التقدم",
+        "wallStreakMilestonesShareText", "posterWallStreakMilestonesData",
+        "wallStreakMilestonesShareBtn", "wallStreakMilestonesPosterBtn",
+        "wallMilestoneCountdown", "wallMilestoneCountdownText",
+        "wallMilestoneCountdownBtn", "العد التنازلي للمعلم القادم",
+        "مشاركة معالم السلسلة", "طباعة ملصق معالم السلسلة",
         "مشاركة سلسلة التقدم", "طباعة ملصق سلسلة التقدم",
         "طباعة ملصق سجل المقارنات",
         # season standings share text
