@@ -116,6 +116,13 @@ def test_creative_web_features() -> None:
         "seasonStandings", "ترتيب الموسم",  # season standings
         "yearCodes", "posterYearData", "posterYearShareText",
         "تقويم أكواد السنة", "posterYearBtn",  # year calendar poster
+        "seasonShareText", "seasonShareBtn", "مشاركة ترتيب الموسم",
+        "posterSeasonData", "seasonPosterBtn", "طباعة ملصق ترتيب الموسم",
+        "posterChampionData", "posterChampionShareText",
+        "championPosterBtn", "طباعة ملصق بطل الموسم",  # champion poster
+        "hallOfFame", "hallShareText", "hallShareBtn", "قاعة المشاهير", "نقاط القاعة",
+        "posterHallData", "hallPosterBtn", "طباعة ملصق قاعة المشاهير",
+        # season standings share text
     ]:
         assert marker in html, marker
     # Still self-contained: no external scripts/styles.
