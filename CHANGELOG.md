@@ -6,6 +6,170 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-14
+
+### Added
+
+- Achievement wall comparison: importing a wall JSON file now
+  also shows your local wall side by side with the imported
+  snapshot — earned/total, percent and hall score for both,
+  a verdict (yours ahead / imported ahead / tie, by percent
+  then score) with signed percent/score differences, and the
+  tiles only you have, only they have, and shared. Pure
+  `wallCompare`/`wallCompareText`; read-only, local progress
+  untouched, no global ranking.
+- Dataset expanded from 2430 to 2510 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): hybrid completion P0AB4-P0AFF — battery
+  air-temperature sensor B completion, engine mount B, hybrid
+  system performance, battery voltage-sense A and current
+  sensor A, powertrain MIL request, battery temperature
+  sensors B/C/D, cooling fan 3, battery airflow and airflow
+  valve A, positive/negative contactor control and precharge
+  contactor circuits (stuck closed/open), drive-motor
+  inverter temperature sensors A/B, 14-volt module internal
+  over-temperature, battery system voltage (unstable/low/
+  high), pack sensor module, pack temperature too low, and
+  voltage too low for step-up/step-down conversion — plus
+  auxiliary transmission fluid pump phase U/V currents
+  P0B00-P0B03. All hybrid entries carry explicit
+  high-voltage orange-circuit caveats (contactors/precharge
+  critical: start from the 12V battery, never bypass a
+  contactor, stuck-closed means HV present when off).
+  Audit warning-free; validation/audit floor raised to 2510+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/wall-compare-hybrid-contactors.md`
+  (38 guides total).
+
+## [3.0.0] - 2026-12-14
+
+### Added
+
+- Achievement wall progress import: a «استيراد تقدم الجدار JSON»
+  button beside the wall export button reads a previously exported
+  `obd-arabic-wall-<date>.json` file, validates it (app/kind/
+  localOnly/tiles), and displays a read-only snapshot summary
+  (earned/total, percent, rank, hall score, earned tiles, next
+  locked goal, export date) for comparison with classmates.
+  Import never overwrites local progress; invalid or foreign
+  files are rejected with an Arabic message.
+- Dataset expanded from 2350 to 2430 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  existing codes skipped): hybrid P0A51-P0AB3 — drive motor
+  A/B and generator current sensors, phase U/V/W currents,
+  inverter performance, battery-energy MIL request, motor
+  electronics over-temperature, battery cooling fan 1 stuck
+  on/low/high, 14-volt power module current/voltage, drive
+  motor/generator performance, inverter cooling performance,
+  DC/DC converter performance, high-voltage fuse, battery
+  temperature sensor A, isolation sensor, and battery air
+  temperature sensors A/B — all with explicit high-voltage
+  orange-circuit caveats (isolation/fuse critical: never
+  touch, never bypass, qualified hybrid technician).
+  Audit warning-free; validation/audit floor raised to 2430+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/wall-import-hybrid-currents.md`
+  (37 guides total).
+
+## [2.9.0] - 2026-12-14
+
+### Added
+
+- Achievement wall progress export: a «تصدير تقدم الجدار JSON»
+  button beside the wall share/poster buttons downloads a local
+  JSON file (`obd-arabic-wall-<date>.json`) with completion
+  percent, earned/total tiles, rank, hall score, next locked
+  goal, and per-tile earned/detail state. Explicitly local-only
+  (`localOnly: true`), no account or server; clipboard/message
+  fallback if download fails.
+- Dataset expanded from 2270 to 2350 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  reserved codes skipped): chassis stability/indicator
+  completion C0054-C008A (steering signals C/D, multi-axis
+  acceleration, stability active-too-long/general, 2/4WD
+  status, brake temperature, delivered/requested torque, TCS
+  PWM/switch/mode, low tire pressure/diameter, variable-effort
+  steering, ABS/brake/TPMS/traction/dynamics indicators) with
+  brake-fluid-first, tire-pressure-first and level-ground
+  calibration checks; plus hybrid P0A10-P0A50 (DC/DC converter
+  status/enable, engine mount A, motor/generator torque,
+  temperature and position sensors incl. over-temperature and
+  overspeed, drive motor B control module) and P0A98/P0AA4/
+  P0AA5 (battery cooling fan 2 stuck on, negative contactor
+  stuck closed/open), all with explicit high-voltage orange-
+  circuit caveats. Exact C meaning can vary by manufacturer.
+  Audit warning-free; validation/audit floor raised to 2350+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/wall-export-chassis-hybrid.md`
+  (36 guides total).
+
+## [2.8.0] - 2026-12-14
+
+### Added
+
+- Achievement wall printable poster: a «طباعة ملصق الإنجازات»
+  button beside the wall share button prints (or saves as PDF) a
+  one-sheet poster of the local achievement wall — completion
+  percent and earned/total tiles, rank and hall score, earned
+  tile names, and the next locked goal (or wall complete) — with
+  the site URL as plain text. Even a fresh wall prints at 0%
+  with the first goal. Explicitly local-only, no global ranking;
+  the square pattern stays decorative and explicitly not a QR
+  code.
+- Dataset expanded from 2194 to 2270 codes (+76, original
+  Arabic, titles verified against generic-code references): the
+  remaining generic body codes B00B7-B00E8 (driver/passenger
+  seat occupant position sensors A-E, passenger occupant
+  classification A-E with track/recline sensors, seatbelt and
+  restraint malfunction/disable indicators and switch, and
+  second/third-row pretensioners B/C), all with explicit SRS
+  safety caveats (never probe deployment loops with a
+  multimeter, disconnect battery and wait per the manufacturer
+  manual, qualified technician); plus generic chassis codes
+  C0001-C0053 (TCS channel valves, ABS inlet/outlet/hydraulic
+  release per wheel, ABS pump motor, brake booster and stop
+  lamp control, tone wheels/wheel-speed sensors and supplies,
+  brake pedal/pressure/booster sensors, brake fluid and lining
+  wear, steering wheel position sensor signals A/B) with
+  brake-fluid-first and qualified-brake-technician checks.
+  Exact B/C meaning can vary by manufacturer more than
+  powertrain codes. Audit warning-free; validation/audit floor
+  raised to 2270+; web/PWA cache bumped.
+- Arabic guide `docs/guides/achievement-poster-body-chassis.md`
+  (35 guides total).
+
+## [2.7.0] - 2026-12-14
+
+### Added
+
+- Achievement wall («جدار الإنجازات 🧱») in the garage tab:
+  one tile per study badge (earned/locked) plus weekly-champion,
+  season-leader, daily-round streak and hall-score tiles, with a
+  completion percentage, the next locked goal, and share text
+  (Web Share/clipboard). Explicitly local-only, no global ranking.
+- Dataset expanded from 2114 to 2194 codes (+80, original
+  Arabic, titles verified against generic-code references):
+  the control-module/power/ignition family U3000-U3035 (module
+  internal/shutdown/wake-up, VIN mismatch, battery voltage,
+  accessory/retained power, input power A-D and ground A-D,
+  ignition switch and input/output position circuits, wake-up
+  A/B, power correlation, module disable/feedback, and message
+  authentication/security-certificate codes), with voltage-drop
+  under load, battery/charging-first, parasitic-draw and
+  software/configuration-matching first checks; plus restraints
+  completion B002A/B003A-B/B004A-B, pretensioner B/C
+  B007A-B007F, side restraints sensors 4-6 B009A-B009F,
+  occupant classification/position B00A0-B00A1 and driver-seat
+  classification/track/recline sensors B00B0-B00B6, all with
+  explicit SRS safety caveats (never probe deployment loops
+  with a multimeter, disconnect battery and wait per the
+  manufacturer manual, qualified technician). Exact meaning of
+  U3xxx codes depends on which module stored them. Audit
+  warning-free; validation/audit floor raised to 2190+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/achievement-wall-module-codes.md`
+  (34 guides total).
+
 ## [2.6.0] - 2026-12-14
 
 ### Added
