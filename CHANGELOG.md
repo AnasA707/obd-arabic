@@ -6,6 +6,190 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-14
+
+### Added
+
+- Wall streak share text + printable poster: "مشاركة سلسلة
+  التقدم" shares the local best/current streak summary with
+  the site URL, and "طباعة ملصق سلسلة التقدم" prints a
+  one-sheet streak poster (best/current streak, wins of
+  total; empty history explains how to start instead).
+  Pure `wallHistoryStreakShareText`/`posterWallStreakData`;
+  local-only, no global ranking, decorative pattern
+  explicitly not a QR code, progress untouched.
+- Dataset expanded from 2910 to 2990 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0C94-P0CE3 — hybrid battery temperature
+  sensors K completion and L-P, 14 volt power module
+  current sensor B and A/B correlation, drive motor control
+  module requested MIL, DC/DC converter step down/up
+  voltage performance, hybrid battery charging/discharging
+  voltage and current high (critical), drive motor A
+  coolant temperature sensor and coolant pump control,
+  charge port door A switch/position/unlock circuits,
+  battery pack coolant temperature sensor B, drive motor A
+  position sensor circuit C, and battery pack coolant
+  control valve A. Hybrid entries carry explicit
+  high-voltage orange-circuit caveats; charge-port entries
+  say never force the door or bypass charging protection.
+  Audit warning-free; validation/audit floor raised to
+  2990+; web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-streak-share-poster-hybrid-charge.md`
+  (44 guides total).
+
+## [3.6.0] - 2026-12-14
+
+### Added
+
+- Wall comparison history best streak: "أطول سلسلة تقدم"
+  shows the longest run of consecutive comparisons you won
+  in the local history plus your current run; the streak is
+  also highlighted in the history text, its share text and
+  the printable history poster. Pure
+  `wallHistoryBestStreak`/`wallHistoryStreakText`;
+  local-only, no global ranking, progress untouched.
+- Dataset expanded from 2830 to 2910 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0C44-P0C93 — hybrid battery pack
+  coolant temperature sensor completion and coolant pump
+  control/supply, drive motor A/B position exceeded
+  learning limit, drive motor A/B and generator position
+  sensor circuits A/B, hybrid battery temperature sensor
+  correlations A/B through G/H and temperature sensors
+  G-K, motor electronics coolant pump A/B performance,
+  battery discharge/precharge time too short/long
+  (critical), and drive motor/generator inverter voltage
+  too high (critical). All entries carry explicit
+  high-voltage orange-circuit caveats; precharge and
+  inverter-voltage entries say do not keep restarting.
+  Audit warning-free; validation/audit floor raised to
+  2910+; web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-history-streak-hybrid-position.md`
+  (43 guides total).
+
+## [3.5.0] - 2026-12-14
+
+### Added
+
+- Wall comparison history printable poster: "طباعة ملصق سجل
+  المقارنات" prints/saves a one-sheet poster of the local
+  history (ahead/tied/behind summary, latest comparisons
+  with dates/percents/scores/verdicts, site URL as plain
+  text; empty history explains how to start instead).
+  Pure `posterWallHistoryData`; local-only, no global
+  ranking, decorative pattern explicitly not a QR code.
+- Dataset expanded from 2750 to 2830 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0BF4-P0C43 — drive motor B phase
+  V/W current sensors completing B, U-V-W correlation,
+  drive motor A/B current, phase circuits, inverter power
+  supply and per-phase over-temperature (critical),
+  position-sensor-not-learned, torque-delivered
+  performance, auxiliary transmission fluid pump module/
+  phase/current/driver/stall/feedback, hybrid battery
+  state-of-charge high, inverter/battery cooling
+  performance, battery temperature sensor F, DC/DC
+  converter temperature sensors A/B, and pack coolant
+  temperature sensor. All entries carry explicit
+  high-voltage orange-circuit caveats; over-temperature
+  and stall entries say stop safely and do not keep
+  restarting. Audit warning-free; validation/audit floor
+  raised to 2830+; web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-history-poster-hybrid-phase.md`
+  (42 guides total).
+
+## [3.4.0] - 2026-12-14
+
+### Added
+
+- Wall comparison history share + clear: "مشاركة سجل
+  المقارنات" shares/copies a summary of the local history
+  (count, ahead/tied/behind, one line per comparison, site
+  URL and code count; empty history explains how to start
+  instead of sharing nothing), and "مسح سجل المقارنات"
+  clears only the history key after a confirmation showing
+  the saved count — progress itself is untouched. Pure
+  `wallHistoryShareText`/`wallHistoryClear`; local-only, no
+  global ranking.
+- Dataset expanded from 2670 to 2750 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0BA4-P0BF3 — hybrid battery
+  voltage-sense channels V-Z completing A-U, pack voltage
+  variation (load-test guidance: a weak module can look
+  fine at rest), cooling-fan supply voltage and fan sense,
+  battery temperature sensor E, generator inverter
+  temperature sensor, drive motor inverter temperature
+  sensors C-F, and drive motor phase U/V/W current sensors
+  (A complete, B started). All entries carry explicit
+  high-voltage orange-circuit caveats; a lone odd channel
+  points to its wiring, not a dead cell. Audit
+  warning-free; validation/audit floor raised to 2750+;
+  web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-history-share-clear-hybrid-vz.md`
+  (41 guides total).
+
+## [3.3.0] - 2026-12-14
+
+### Added
+
+- Wall comparison history: importing a classmate's wall JSON
+  now also saves the comparison to a local history (newest
+  first, capped at 20) under the achievement wall — the
+  "سجل مقارنات الجدارين" button lists past comparisons with
+  dates, both percents/scores and verdicts, plus a
+  ahead/tied/behind summary. Pure
+  `wallCompareHistoryAdd`/`wallCompareHistoryText`; stored
+  locally only, included in progress export/import/reset,
+  no global ranking, local progress untouched.
+- Dataset expanded from 2590 to 2670 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): hybrid battery voltage-sense channels
+  F-U, P0B54-P0BA3 (circuit/range/low/high/intermittent per
+  channel), continuing channels A-E from v3.2.0. All entries
+  carry explicit high-voltage orange-circuit caveats; a
+  lone odd channel points to its wiring, not a dead cell.
+  Audit warning-free; validation/audit floor raised to 2670+;
+  web/PWA cache bumped.
+- Arabic guide `docs/guides/wall-history-hybrid-sense-fu.md`
+  (40 guides total).
+
+## [3.2.0] - 2026-12-14
+
+### Added
+
+- Wall comparison share text + printable poster: after
+  importing a classmate's wall JSON, two new buttons appear
+  beside the import button — "مشاركة مقارنة الجدارين"
+  (Web Share/clipboard text with both sides' tiles/percent/
+  hall score, verdict with signed percent/score differences,
+  only-mine/only-theirs tiles, site URL) and "طباعة ملصق
+  مقارنة الجدارين" (one-sheet printable comparison poster,
+  decorative non-QR pattern). Pure `wallCompareShareText`/
+  `posterWallCompareData`; read-only, local progress
+  untouched, no global ranking.
+- Dataset expanded from 2510 to 2590 codes (+80, original
+  Arabic, titles verified against generic-code references;
+  pure additions): P0B04-P0B53 — auxiliary transmission
+  fluid pump completion (phase V/W currents, supply voltage,
+  hydraulic leakage, control module), hybrid battery pack
+  current sensor B + A/B correlation, pack voltage sense
+  B/C/D, hybrid battery A-D voltage (unstable/low/high),
+  high-voltage service disconnect circuit (critical: never
+  bypass the disconnect or its safety lock), motor
+  electronics coolant pump B control, and hybrid battery
+  voltage sense A-E channels. All hybrid entries carry
+  explicit high-voltage orange-circuit caveats.
+  Audit warning-free; validation/audit floor raised to 2590+;
+  web/PWA cache bumped.
+- Arabic guide
+  `docs/guides/wall-compare-share-poster-hybrid-sense.md`
+  (39 guides total).
+
 ## [3.1.0] - 2026-12-14
 
 ### Added
