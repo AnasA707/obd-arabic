@@ -69,3 +69,14 @@ def test_filter_by_system_key_and_arabic_name():
 
 def test_filter_by_unknown_system_returns_empty():
     assert filter_by_system("warp-drive") == []
+
+
+def test_related_codes_same_family_first():
+    from obd_arabic import related_codes
+
+    record = lookup_code("P0300")
+    related = related_codes(record, limit=5)
+    assert len(related) == 5
+    assert all(other["code"] != "P0300" for other in related)
+    assert related[0]["code"].startswith("P03")
+    assert related_codes(record, limit=0) == []
